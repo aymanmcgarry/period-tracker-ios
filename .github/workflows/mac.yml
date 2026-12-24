@@ -1,5 +1,5 @@
 name: Mac
-# Uses free Mac minutes shared by all the apps, so it runs only when ci/mac-run.txt changes.
+# Mac jobs are shared by all the apps, so this runs only when ci/mac-run.txt changes.
 on:
   push:
     paths: [ci/mac-run.txt]
@@ -18,10 +18,11 @@ jobs:
       - run: swift test
   app:
     needs: rules
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - run: sudo xcode-select -s /Applications/Xcode_26.2.app
       - run: python3 scripts/mac_check.py
       - uses: actions/upload-artifact@v4
         if: always()
