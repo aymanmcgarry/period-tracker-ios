@@ -77,7 +77,7 @@ struct CalendarView: View {
             if let period = model.journal.period(on: day, today: model.today) { sheet = .edit(period) } else { sheet = .add(day) }
         } label: {
             Text("\(day.parts.day)").font(.text(17, .bold))
-                .foregroundStyle(mark == .logged ? .white : mark == .expected ? Theme.onExpected : mark == .fertile ? Theme.wine : Theme.ink)
+                .foregroundStyle(mark == .logged ? .white : mark == .expected ? Theme.onExpected : mark == .fertile ? Theme.wine : day > model.today ? Theme.soft : Theme.ink)
                 .frame(width: 37, height: 37)
                 .background {
                     switch mark {
@@ -90,7 +90,7 @@ struct CalendarView: View {
                 .background { if isToday { Drop().stroke(Theme.ink, lineWidth: 7); Drop().stroke(Theme.card, lineWidth: 3.5) } }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }
-        .buttonStyle(.plain).disabled(day > model.today)
+        .buttonStyle(DayButton()).disabled(day > model.today)
         .accessibilityLabel(Words.full(day) + (isToday ? ", today" : ""))
         .accessibilityValue(mark == .logged ? "Period" : mark == .expected ? "Period expected" : mark == .fertile ? "Fertile, estimated" : "")
         .accessibilityHint(day > model.today ? "" : mark == .logged ? "Change or delete" : "Add a period")
