@@ -8,6 +8,9 @@ Nothing here is submitted. The name still needs a trademark check, and the owner
 
 Left out because the app does neither: ovulation, PMS. Closest search to win: "private period tracker" (4 of the top 9 apps are small). Recheck them 4 weeks before launch, and make separate pages for the US, UK, Australia and Canada from each store's own searches. Spanish (Mexico), Portuguese (Brazil) and Japanese are written in `store-listing-languages.md` and stay out of version 1.0.
 
+**Plan name (30 characters at most):** Cyclamen Plus
+**Plan description (45 at most):** 12 months ahead, widgets, patterns, reports
+
 **First picture:** Today, with the caption "Your cycle, drawn as petals"
 
 **Description**

@@ -24,6 +24,8 @@ Not in version 1.0. The owner decided on Dec 24, 2026 that they go live in the f
 **Name:** Cyclamen: Calendario menstrual
 **Subtitle:** Periodo, ciclo y días fértiles
 **Keywords:** mi,regla,menstruacion,control,registro,seguimiento,diario,mujer,privado,simple,widget,recordatorio
+**Plan name:** Cyclamen Plus
+**Plan description:** 12 meses, widgets, patrones e informes
 
 **Description**
 
@@ -58,6 +60,8 @@ Términos: https://jobcatcherapp.com/terms
 **Name:** Cyclamen: Calendário Menstrual
 **Subtitle:** Menstruação e período fértil
 **Keywords:** meu,ciclo,controle,registro,diário,acompanhar,monitorar,mulher,feminino,privado,simples,lembrete
+**Plan name:** Cyclamen Plus
+**Plan description:** 12 meses, widgets, padrões e relatórios
 
 **Description**
 
@@ -92,6 +96,8 @@ Termos: https://jobcatcherapp.com/terms
 **Name:** Cyclamen: 生理管理カレンダー
 **Subtitle:** 生理日と周期が花びらでわかる
 **Keywords:** 生理アプリ,生理周期,生理記録,生理日予測,月経,せいり,周期管理,妊娠しやすい時期,シンプル,女性,日記,リマインダー,ウィジェット,オフライン,花
+**Plan name:** Cyclamen Plus
+**Plan description:** 12か月先の予定、ウィジェット、傾向、レポート
 
 **Description**
 
