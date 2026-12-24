@@ -13,6 +13,8 @@ A private period tracker for iPhone. You log when a period starts and ends. It s
 
 - Fill in the two placeholders in `App/Links.swift`: a contact address and the public privacy page. Neither may show the owner's name. `python3 scripts/before_submitting.py` fails until both are set.
 - Pass on a real iPhone and a real iPad, with each permission refused once.
+- Keep the Apple Health line in `design/store-listing.md`, and use Apple's own iPhone frames for the pictures.
+- Make the release build in Xcode Cloud. The signing key never goes into this repo or any other service.
 - Declare the medical device status, and get the owner's go-ahead.
 
 To build and test on GitHub's Mac, change `ci/mac-run.txt` and push. The pictures land in the run's `out` file.
