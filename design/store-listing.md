@@ -6,7 +6,7 @@ Nothing here is submitted. The name still needs a trademark check, and the owner
 **Subtitle:** Cycle calendar, fertile days
 **Keywords (US):** simple,private,offline,menstrual,log,fertility,women,diary,reminder,widget,late,lock,flower,monthly
 
-Left out because the app does neither: ovulation, PMS. Closest searches to win: "private period tracker" and "cycle calendar". Recheck them 4 weeks before launch, and make separate pages for the US, UK, Australia and Canada from each store's own searches. Spanish (Mexico), Portuguese (Brazil) and Japanese come with the first real update.
+Left out because the app does neither: ovulation, PMS. Closest search to win: "private period tracker" (4 of the top 9 apps are small). Recheck them 4 weeks before launch, and make separate pages for the US, UK, Australia and Canada from each store's own searches. Spanish (Mexico), Portuguese (Brazil) and Japanese are written in `store-listing-languages.md` and stay out of version 1.0.
 
 **First picture:** Today, with the caption "Your cycle, drawn as petals"
 

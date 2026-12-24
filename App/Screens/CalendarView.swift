@@ -25,7 +25,7 @@ struct CalendarView: View {
             LazyVStack(alignment: .leading, spacing: 26) {
                 ForEach(Month.list(from: first, through: last), id: \.self) { month in
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : "\(Words.month(month)) \(String(month.year))")
+                        Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
                             .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                             .frame(minHeight: 44, alignment: .leading)
                         WeekdayRow()
@@ -91,7 +91,7 @@ struct CalendarView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }
         .buttonStyle(DayButton()).disabled(day > model.today)
-        .accessibilityLabel(Words.full(day) + (isToday ? ", today" : ""))
+        .accessibilityLabel(isToday ? say("{0}, today", Words.atStart(Words.full(day))) : Words.atStart(Words.full(day)))
         .accessibilityValue(mark == .logged ? "Period" : mark == .expected ? "Period expected" : mark == .fertile ? "Fertile, estimated" : "")
         .accessibilityHint(day > model.today ? "" : mark == .logged ? "Change or delete" : "Add a period")
     }
@@ -115,13 +115,13 @@ struct CalendarView: View {
     }
 
     private func key(_ name: String, @ViewBuilder shape: () -> some View) -> some View {
-        HStack(spacing: 7) { shape().frame(width: 13, height: 13); Text(name).font(.text(14, .semibold, .footnote)).foregroundStyle(Theme.ink) }
+        HStack(spacing: 7) { shape().frame(width: 13, height: 13); Text(say(name)).font(.text(14, .semibold, .footnote)).foregroundStyle(Theme.ink) }
     }
 
     /// At most one suggestion at a time, the most useful first.
     @ViewBuilder private func card(_ estimate: Estimate) -> some View {
         if let gap = estimate.suspectedGaps.last {
-            suggestion("Was a period missed?", "\(gap.length) days passed between \(Words.short(gap.start)) and \(Words.short(gap.nextStart)), so that cycle is left out of your average.",
+            suggestion("Was a period missed?", say("{0} days passed between {1} and {2}, so that cycle is left out of your average.", gap.length, Words.short(gap.start), Words.short(gap.nextStart)),
                        yes: "Add it", { sheet = .addMissing(Month(gap.start + gap.length / 2)) },
                        no: "Nothing was missed", { model.change { $0.journal.confirmedGaps.insert(gap.nextStart) } })
         } else if model.journal.periods.count < 3, !model.settings.olderOffered {
@@ -135,10 +135,10 @@ struct CalendarView: View {
 
     private func suggestion(_ title: String, _ text: String, yes: String, _ accept: @escaping () -> Void, no: String, _ decline: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
-            Text(text).font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
-            Button(yes, action: accept).buttonStyle(BigButton()).padding(.top, 6)
-            Button(no, action: decline).buttonStyle(QuietButton())
+            Text(say(title)).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+            Text(say(text)).font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            Button(say(yes), action: accept).buttonStyle(BigButton()).padding(.top, 6)
+            Button(say(no), action: decline).buttonStyle(QuietButton())
         }
         .padding(20).background(Theme.card, in: .rect(cornerRadius: 24))
     }
@@ -147,7 +147,7 @@ struct CalendarView: View {
         Button { cover = .pay } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(Words.month(last.advanced(by: 1))) and later").font(.text(17, .bold)).foregroundStyle(.white)
+                    Text(say("{0} and later", Words.atStart(Words.month(last.advanced(by: 1))))).font(.text(17, .bold)).foregroundStyle(.white)
                     Text("See the next 12 months").font(.text(14.5)).foregroundStyle(Color(hex: 0xFFD0E4))
                 }
                 .multilineTextAlignment(.leading)
@@ -199,8 +199,8 @@ struct OlderView: View {
                 Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 50, height: 50).background(Theme.magenta, in: .rect(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.title(19, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
-                    Text(detail).font(.text(15.5)).foregroundStyle(Theme.soft)
+                    Text(say(title)).font(.title(19, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(say(detail)).font(.text(15.5)).foregroundStyle(Theme.soft)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

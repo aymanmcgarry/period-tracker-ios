@@ -8,7 +8,7 @@ struct CopyFile: FileDocument {
     init(_ journal: Journal) { data = (try? SavedCopy.write(journal)) ?? Data() }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
-    static func name(_ day: Day) -> String { "Cyclamen copy \(day)" }
+    static func name(_ day: Day) -> String { say("Cyclamen copy {0}", day) }
 }
 
 /// Steps 6 and 7: offered only after the first answer.
@@ -19,7 +19,7 @@ struct ReminderOffer: View {
 
     var body: some View {
         Page(close: skip) {
-            Headline("Want a heads-up?", "A quiet note \(Words.days(model.settings.reminderDaysBefore)) before your next period. It never says the word period.")
+            Headline("Want a heads-up?", say("A quiet note {0} before your next period. It never says the word period.", Words.days(model.settings.reminderDaysBefore)))
             HStack(spacing: 12) {
                 Image("Logo").resizable().frame(width: 42, height: 42).clipShape(.rect(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
@@ -61,7 +61,7 @@ struct ReminderTimes: View {
                 Text("Tell me").font(.text(17, .semibold))
                 Spacer()
                 Picker("Tell me", selection: Binding { model.settings.reminderDaysBefore } set: { days in model.change { $0.settings.reminderDaysBefore = days } }) {
-                    ForEach(1..<8) { Text("\(Words.days($0)) before").tag($0) }
+                    ForEach(1..<8) { Text(say("{0} before", Words.days($0))).tag($0) }
                 }
                 .labelsHidden()
             }
@@ -95,6 +95,10 @@ struct SettingsView: View {
     @State private var notice: String?
     @State private var managesPlan = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
+    // Either permission can be taken away later, in iPhone Settings or in Health. The switches then show what is true.
+    @State private var notificationsOff = false
+    @State private var healthRefused = false
 
     enum Cover: Identifiable { case how, privacy, older, pay, year, colors; var id: Self { self } }
 
@@ -102,7 +106,7 @@ struct SettingsView: View {
         Page(fill: Theme.screen, chip: Theme.card, title: "Settings", close: { dismiss() }) {
             VStack(spacing: 12) {
                 card {
-                    toggle("Lock with \(Lock.name)", on: model.settings.locked) { on in Task { await setLock(on) } }
+                    toggle(say("Lock with {0}", say(Lock.name)), on: model.settings.locked) { on in Task { await setLock(on) } }
                     line
                     toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
                     if !model.estimate.usesOwnDates {
@@ -112,12 +116,12 @@ struct SettingsView: View {
                             .frame(minHeight: 58)
                     }
                     line
-                    toggle("Reminder", "Before your next period", on: model.settings.reminderOn) { on in Task { await setReminder(on) } }
-                    if model.settings.reminderOn { ReminderTimes() }
+                    toggle("Reminder", notificationsOff ? "Notifications are off in iPhone Settings" : "Before your next period", on: model.settings.reminderOn && !notificationsOff) { on in Task { await setReminder(on) } }
+                    if model.settings.reminderOn, !notificationsOff { ReminderTimes() }
                 }
                 card {
                     if model.health.isAvailable {
-                        toggle("Apple Health", "Read and save period dates", on: model.settings.healthOn) { on in Task { await setHealth(on) } }
+                        toggle("Apple Health", healthRefused ? "Not allowed in Health, so nothing is saved there" : "Read and save period dates", on: model.settings.healthOn && !healthRefused) { on in Task { await setHealth(on) } }
                         line
                     }
                     link("Add older periods", "From Health, by hand or a saved copy") { cover = .older }
@@ -131,7 +135,9 @@ struct SettingsView: View {
                     line
                     link("Privacy") { cover = .privacy }
                     line
-                    link("Contact") { openURL(Links.contact) }
+                    link("Send feedback", "By email. Please leave out health details.") {
+                        openURL(Links.contact) { opened in if !opened { notice = say("Write to {0}", Links.contactAddress) } }
+                    }
                     line
                     link("New each month", "Flower colors and cycle reports") { cover = .colors }
                     line
@@ -153,6 +159,10 @@ struct SettingsView: View {
             .padding(.top, 16).padding(.horizontal, -8)
         } bottom: { EmptyView() }
         .tint(Theme.accent)
+        .task(id: phase) {
+            healthRefused = model.settings.healthOn && !model.health.mayWrite
+            notificationsOff = await Reminder.isRefused()
+        }
         // Apple's own sheet. Afterwards the plan may have changed.
         .manageSubscriptionsSheet(isPresented: $managesPlan)
         .onChange(of: managesPlan) { _, isOpen in if !isOpen { Task { await unlock.check() } } }
@@ -175,13 +185,13 @@ struct SettingsView: View {
             Text(model.settings.healthOn ? "This can’t be undone. Dates already saved in Apple Health stay there until you delete them in Health." : "This can’t be undone.")
         }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
-        .alert(notice ?? "", isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
+        .alert(say(notice ?? ""), isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
     }
 
     private func planDetail(_ plan: Plan) -> String {
-        if plan.paymentProblem { return "Apple couldn’t charge your card. Update it in Manage subscription to keep Plus." }
+        if plan.paymentProblem { return say("Apple couldn’t charge your card. Update it in Manage subscription to keep Plus.") }
         let day = Words.long(Day(plan.until))
-        return plan.renews ? "Renews \(day)" : "Cancelled. Stays on until \(day)."
+        return plan.renews ? say("Renews {0}", day) : say("Cancelled. Stays on until {0}.", day)
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }
@@ -192,8 +202,8 @@ struct SettingsView: View {
 
     private func label(_ title: String, _ detail: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.text(17, .semibold)).foregroundStyle(Theme.ink)
-            if let detail { Text(detail).font(.text(14.5, .medium, .subheadline)).foregroundStyle(Theme.soft) }
+            Text(say(title)).font(.text(17, .semibold)).foregroundStyle(Theme.ink)
+            if let detail { Text(say(detail)).font(.text(14.5, .medium, .subheadline)).foregroundStyle(Theme.soft) }
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 9)
     }
@@ -212,7 +222,7 @@ struct SettingsView: View {
 
     private func setLock(_ on: Bool) async {
         // Asks both ways, so nobody else can turn it off.
-        if await lock.check() { model.change { $0.settings.locked = on } } else if on { notice = "The lock was not turned on. It needs \(Lock.name) or an iPhone passcode." }
+        if await lock.check() { model.change { $0.settings.locked = on } } else if on { notice = say("The lock was not turned on. It needs {0} or an iPhone passcode.", say(Lock.name)) }
     }
 
     private func setReminder(_ on: Bool) async {
@@ -231,6 +241,7 @@ struct SettingsView: View {
                 return
             }
             model.change { $0.settings.healthOn = true }
+            healthRefused = false
             if count > 0 { notice = AppModel.added(count) }
         } catch {
             notice = "Apple Health could not be reached. Please try again."
@@ -257,8 +268,8 @@ struct HowView: View {
 
     private func part(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.title(19, .headline)).tracking(-0.3).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            Text(text).font(.text(16)).foregroundStyle(Theme.soft)
+            Text(say(title)).font(.title(19, .headline)).tracking(-0.3).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text(say(text)).font(.text(16)).foregroundStyle(Theme.soft)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -281,5 +292,5 @@ struct PrivacyView: View {
             .padding(.top, 20)
         } bottom: { EmptyView() }
     }
-    private func text(_ value: String) -> some View { Text(value).font(.text(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true) }
+    private func text(_ value: String) -> some View { Text(say(value)).font(.text(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true) }
 }

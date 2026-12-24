@@ -38,7 +38,7 @@ TARGETS = {
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Cyclamen.app/Cyclamen",
         "BUNDLE_LOADER": "$(TEST_HOST)",
     }),
-    "CyclamenUITests": ("CyclamenUITests.xctest", "bundle.ui-testing", "wrapper.cfbundle", ["UITests", "TestStore"], ["Cyclamen"], {
+    "CyclamenUITests": ("CyclamenUITests.xctest", "bundle.ui-testing", "wrapper.cfbundle", ["UITests", "TestStore", "translations"], ["Cyclamen"], {
         "PRODUCT_BUNDLE_IDENTIFIER": f"{APP_ID}.uitests",
         "TEST_TARGET_NAME": "Cyclamen",
     }),
@@ -115,7 +115,7 @@ def build():
     project.add("project", "PBXProject", attributes={"LastUpgradeCheck": "2600", "TargetAttributes": {
         key(t): {"TestTargetID": key("Cyclamen")} for t in ("CyclamenTests", "CyclamenUITests")}},
         buildConfigurationList=project.configurations("project", WHOLE_PROJECT, per_flavor=True), compatibilityVersion="Xcode 16.0",
-        developmentRegion="en", knownRegions=["en", "Base"], mainGroup=main, productRefGroup=products,
+        developmentRegion="en", knownRegions=["en", "Base", "es-MX", "pt-BR", "ja"], mainGroup=main, productRefGroup=products,
         projectDirPath="", projectRoot="", targets=[key(t) for t in TARGETS])
     return {"archiveVersion": "1", "classes": {}, "objectVersion": "77", "objects": project.objects, "rootObject": key("project")}
 

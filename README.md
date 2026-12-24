@@ -17,7 +17,8 @@ A private period tracker for iPhone. You log when a period starts and ends. It s
 - Make the release build in Xcode Cloud. The signing key never goes into this repo or any other service.
 - In App Store Connect: one monthly plan, product `app.cyclamen.ios.plus.monthly`, and turn on the billing grace period. Put the "Coming" list in the notes for the reviewer.
 - Check the search words in `design/store-listing.md` against each country's App Store.
-- Get the app's sentences ready for translation, and ask for a rating with Apple's own prompt right after a period is logged as over, never on first open.
+- Version 1.0 is English only. `translations/words.json` holds Spanish (Mexico), Portuguese (Brazil) and Japanese, and `python3 scripts/words.py on` puts them in for the first update. A fluent reader checks them first.
+- Go through `docs/interruptions.md`.
 - Declare the medical device status, and get the owner's go-ahead.
 
 To build and test on GitHub's Mac, change `ci/mac-run.txt` and push. The pictures land in the run's `out` file.

@@ -12,7 +12,7 @@ struct StartSheet: View {
         let today = model.today, day = picked ?? today
         SheetPage(title: "When did it start?") {
             HStack(spacing: 10) {
-                chip(Words.weekday(today - 1), Words.short(today - 1), on: !other && day == today - 1) { other = false; picked = today - 1 }
+                chip(Words.atStart(Words.weekday(today - 1)), Words.short(today - 1), on: !other && day == today - 1) { other = false; picked = today - 1 }
                 chip("Today", Words.short(today), on: !other && day == today) { other = false; picked = today }
                 chip("Other", "Pick", on: other) { other = true; if day >= today - 1 { picked = today - 2 } }
             }
@@ -32,8 +32,8 @@ struct StartSheet: View {
     private func chip(_ top: String, _ bottom: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 2) {
-                Text(top).font(.text(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(bottom).font(.title(21, .headline)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
+                Text(say(top)).font(.text(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(say(bottom)).font(.title(21, .headline)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 74).padding(.horizontal, 6)
             .background(on ? Theme.red : Theme.pink, in: .rect(cornerRadius: 20)).foregroundStyle(on ? .white : Theme.ink)
@@ -53,11 +53,11 @@ struct EndedSheet: View {
         if changes {
             EditSheet(period: period)
         } else {
-            SheetPage(title: "Saved. \(Words.days(period.length ?? 1)).") {
+            SheetPage(title: say("Saved. {0}.", Words.days(period.length ?? 1))) {
                 VStack(spacing: 0) {
                     line("Started", Words.medium(period.start))
                     line("Ended", period.end.map(Words.medium) ?? "")
-                    line("Next period", model.estimate.nextPeriod.map { "about \(Words.short($0))" } ?? "", last: true)
+                    line("Next period", model.estimate.nextPeriod.map { say("about {0}", Words.short($0)) } ?? "", last: true)
                 }
             } bottom: {
                 Button("Done") { dismiss() }.buttonStyle(BigButton())
@@ -68,7 +68,7 @@ struct EndedSheet: View {
 
     private func line(_ label: String, _ value: String, last: Bool = false) -> some View {
         VStack(spacing: 0) {
-            HStack { Text(label).font(.text(17, .semibold)); Spacer(); Text(value).font(.text(17, .bold)) }
+            HStack { Text(say(label)).font(.text(17, .semibold)); Spacer(); Text(value).font(.text(17, .bold)) }
                 .foregroundStyle(Theme.ink).padding(.vertical, 14)
             if !last { Rectangle().fill(Theme.line).frame(height: 1.5) }
         }
@@ -94,7 +94,7 @@ struct EditSheet: View {
 
     var body: some View {
         let today = model.today
-        SheetPage(title: end.map { $0 >= start ? Words.range(start...$0) : "Fix the dates" } ?? "Started \(Words.short(start))",
+        SheetPage(title: end.map { $0 >= start ? Words.range(start...$0) : "Fix the dates" } ?? say("Started {0}", Words.short(start)),
                   detail: end.map { $0 >= start ? Words.days($0 - start + 1) : "The last day is before the first day." } ?? "Not over yet") {
             DateField(label: "Started", day: $start, range: Day(2000, 1, 1)...today)
             if let last = end {
@@ -168,8 +168,8 @@ private struct SheetPage<Content: View, Bottom: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.title(30)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                    if let detail { Text(detail).font(.text(18)).foregroundStyle(Theme.soft) }
+                    Text(say(title)).font(.title(30)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                    if let detail { Text(say(detail)).font(.text(18)).foregroundStyle(Theme.soft) }
                 }
                 .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
                 content

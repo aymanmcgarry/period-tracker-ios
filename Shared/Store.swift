@@ -18,6 +18,8 @@ struct Settings: Codable, Equatable {
     var firstVisit: Day?
     /// The paid screen has been open, whoever opened it.
     var planShown: Bool?
+    /// The last day Apple’s rating question was asked for.
+    var ratingAsked: Day?
 }
 
 /// The answers given so far, so closing the app halfway through setup loses nothing.

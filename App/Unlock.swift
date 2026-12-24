@@ -42,14 +42,14 @@ final class Unlock {
                 let outcome = try await item.purchase()
                 if case .success(let result) = outcome {
                     await self.receive(result)
-                    if !self.model.paid { self.notice = "Apple has not confirmed this payment yet. Try Restore in a minute." }
+                    if !self.model.paid { self.notice = say("Apple has not confirmed this payment yet. Try Restore in a minute.") }
                 } else if case .pending = outcome {
-                    self.notice = "Waiting for approval. It starts by itself once approved."
+                    self.notice = say("Waiting for approval. It starts by itself once approved.")
                 }
             } catch StoreKitError.userCancelled {
                 return
             } catch {
-                self.notice = "The payment did not go through, so nothing was started. Please try again."
+                self.notice = say("The payment did not go through, so nothing was started. Please try again.")
             }
         }
     }
@@ -59,11 +59,11 @@ final class Unlock {
         await whileWorking {
             do { try await AppStore.sync() } catch {
                 if case StoreKitError.userCancelled = error { return }
-                self.notice = "The App Store can’t be reached right now."
+                self.notice = say("The App Store can’t be reached right now.")
                 return
             }
             await self.check()
-            self.notice = self.model.paid ? "Restored. Cyclamen Plus is on." : "This Apple Account has no active plan for this app."
+            self.notice = self.model.paid ? say("Restored. Cyclamen Plus is on.") : say("This Apple Account has no active plan for this app.")
         }
     }
 

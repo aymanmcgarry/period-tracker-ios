@@ -47,7 +47,7 @@ final class AppModel {
         edit(&new)
         guard new != saved else { return }
         do { try Store.save(new) } catch {
-            alert = "Your change could not be saved. Your iPhone may be out of space."
+            alert = say("Your change could not be saved. Your iPhone may be out of space.")
             return
         }
         let datesChanged = new.journal != saved.journal, healthTurnedOn = new.settings.healthOn && !saved.settings.healthOn
@@ -65,6 +65,11 @@ final class AppModel {
         return switch estimate.moment { case .beforeWindow, .fertile, .waiting: true; default: false }
     }
 
+    /// Apple's own rating question, right after someone logs the end of a period. From the third one they have finished, at most every 180 days.
+    var mayAskForRating: Bool {
+        journal.periods.filter { $0.end != nil }.count >= 3 && settings.ratingAsked.map { today - $0 >= 180 } ?? true
+    }
+
     func noteVisit() { if settings.firstVisit == nil, !journal.periods.isEmpty { change { $0.settings.firstVisit = today } } }
 
     // MARK: Periods
@@ -74,7 +79,7 @@ final class AppModel {
     func save(_ period: Period, replacing old: Period? = nil) -> String? {
         var journal = saved.journal
         do { try journal.save(period, replacing: old, today: today) } catch {
-            return (error as? Journal.Problem).map(Words.problem) ?? "That could not be saved."
+            return (error as? Journal.Problem).map(Words.problem) ?? say("That could not be saved.")
         }
         change { $0.journal = journal }
         return nil
@@ -101,7 +106,7 @@ final class AppModel {
         let allowed = url.startAccessingSecurityScopedResource()
         defer { if allowed { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url), let copy = try? SavedCopy.read(data) else {
-            return "That file isn’t a copy saved by this app."
+            return say("That file isn’t a copy saved by this app.")
         }
         let count = merge(copy.periods)
         change {
@@ -112,7 +117,7 @@ final class AppModel {
     }
 
     static func added(_ count: Int) -> String {
-        count == 0 ? "No new periods were found." : count == 1 ? "1 period added." : "\(count) periods added."
+        count == 0 ? say("No new periods were found.") : say(count, one: "1 period added.", many: "{0} periods added.")
     }
 
     // MARK: Reminder

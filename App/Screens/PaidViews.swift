@@ -19,7 +19,7 @@ struct PayView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Cyclamen Plus").font(.text(16, .bold)).foregroundStyle(Theme.gold)
-                        Text("Plan 12 months ahead").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Text("Plan the year ahead").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     }
                     Spacer()
                     CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
@@ -58,7 +58,7 @@ struct PayView: View {
                 VStack(spacing: -2) {
                     Flower.plain
                     // The next period's date is free, so it is the only one that shows here.
-                    Text(next.map { Month($0) == month } ?? false ? Words.short(next!) : Words.shortMonth(month)).font(.text(14, .bold, .footnote))
+                    Text(next.map { Month($0) == month } ?? false ? Words.short(next!) : Words.atStart(Words.shortMonth(month))).font(.text(14, .bold, .footnote))
                 }
             }
         }
@@ -69,13 +69,13 @@ struct PayView: View {
     /// Names only a color that is already in the app.
     private var newColor: String {
         let color = PetalColor.allCases.first { $0.isNew(on: model.today) } ?? PetalColor.coming(after: model.today).first
-        return "A new flower color each month" + (color.map { ", \($0.name) in \(Words.month($0.month!))" } ?? "")
+        return color.map { say("A new flower color each month, {0} in {1}", Words.inside($0.name), Words.month($0.month!)) } ?? say("A new flower color each month")
     }
 
     private func gain(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: symbol).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.gold).frame(width: 24).accessibilityHidden(true)
-            Text(text).font(.text(16)).fixedSize(horizontal: false, vertical: true)
+            Text(say(text)).font(.text(16)).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -86,7 +86,7 @@ struct PayView: View {
                     Text(price).font(.title(34)).tracking(-1)
                     Text("a month").font(.text(18, .bold))
                 }
-                .accessibilityElement(children: .ignore).accessibilityLabel("\(price) a month")
+                .accessibilityElement(children: .ignore).accessibilityLabel(say("{0} a month", price))
             }
             payButton.buttonStyle(BigButton(Theme.gold, Theme.wine)).padding(.top, 6)
             Text("Renews every month until you cancel. Logging and privacy stay free.")
@@ -115,7 +115,7 @@ struct PayView: View {
     }
 
     private func link(_ name: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(name).font(.text(13.5, .semibold, .footnote)).foregroundStyle(Color(hex: 0xFFD0E4)).padding(.horizontal, 8).frame(minHeight: 44) }
+        Button(action: action) { Text(say(name)).font(.text(13.5, .semibold, .footnote)).foregroundStyle(Color(hex: 0xFFD0E4)).padding(.horizontal, 8).frame(minHeight: 44) }
     }
 }
 
@@ -127,7 +127,7 @@ struct YearView: View {
     var body: some View {
         let months = (1...12).map { Month(model.today).advanced(by: $0) }
         let ahead = model.estimate.ahead(through: months[11].last)
-        let title = months[0].year == months[11].year ? String(months[0].year) : "\(months[0].year) to \(months[11].year)"
+        let title = months[0].year == months[11].year ? String(months[0].year) : say("{0} to {1}", months[0].year, months[11].year)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
@@ -142,16 +142,17 @@ struct YearView: View {
                     ForEach(Array(months.enumerated()), id: \.element) { index, month in
                         let starts = ahead.map(\.period.lowerBound).filter { Month($0) == month }
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(Words.shortMonth(month) + (starts.isEmpty ? "" : " " + starts.map { String($0.parts.day) }.joined(separator: " & "))).font(.text(15, .bold))
+                            Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { String($0.parts.day) }.joined(separator: " & "))).font(.text(15, .bold))
                             dots(month, ahead.map(\.period), strength: 1 - Double(index) * 0.05)
                         }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Words.month(month))
-                        .accessibilityValue(starts.isEmpty ? "No period expected to start" : "Period expected around " + starts.map(Words.long).joined(separator: " and "))
+                        .accessibilityValue(starts.isEmpty ? say("No period expected to start") : say("Period expected around {0}", starts.map(Words.long).formatted(.list(type: .and).locale(Words.locale))))
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge).padding(.top, 26)
-                Text("These are estimates from \(model.estimate.usesOwnDates ? "your own cycles" : "a \(model.estimate.cycleLength) day cycle"). Real dates move, often by several days.")
+                Text(model.estimate.usesOwnDates ? say("These are estimates from your own cycles. Real dates move, often by several days.")
+                    : say("These are estimates from a {0} day cycle. Real dates move, often by several days.", model.estimate.cycleLength))
                     .font(.text(15)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true).padding(.vertical, 28)
             }
             .foregroundStyle(.white).padding(.horizontal, 28)
@@ -215,7 +216,7 @@ struct PatternsView: View {
         if let report = model.reports.first {
             ReportCard(report: report, title: "Your last cycle")
                 .onAppear { model.change { $0.settings.reportSeen = report.start } }
-            if model.reports.count > 1 { Button("All \(model.reports.count) cycle reports") { cover = .reports }.buttonStyle(QuietButton()) }
+            if model.reports.count > 1 { Button(say("All {0} cycle reports", model.reports.count)) { cover = .reports }.buttonStyle(QuietButton()) }
         }
         let shortest = estimate.shortest!, longest = estimate.longest!, recent = Array(estimate.used.suffix(5))
         HStack(spacing: 10) {
@@ -223,10 +224,10 @@ struct PatternsView: View {
             stat("\(estimate.periodDays)", estimate.periodDays == 1 ? "day, period" : "days, period")
         }
         VStack(alignment: .leading, spacing: 14) {
-            Text(recent.count == 1 ? "Your last cycle, in days" : "Your last \(recent.count) cycles, in days").font(.text(17, .bold))
+            Text(recent.count == 1 ? say("Your last cycle, in days") : say("Your last {0} cycles, in days", recent.count)).font(.text(17, .bold))
             ForEach(recent, id: \.start) { cycle in
                 HStack(spacing: 12) {
-                    Text(Words.shortMonth(Month(cycle.start))).font(.text(16, .semibold)).frame(minWidth: 36, alignment: .leading)
+                    Text(Words.atStart(Words.shortMonth(Month(cycle.start)))).font(.text(16, .semibold)).frame(minWidth: 36, alignment: .leading)
                     GeometryReader { space in
                         let width = space.size.width * CGFloat(cycle.length) / CGFloat(longest)
                         Rectangle().fill(Color(hex: 0xFF8FC0)).overlay(alignment: .leading) {
@@ -238,7 +239,7 @@ struct PatternsView: View {
                     Text("\(cycle.length)").font(.text(17, .bold)).frame(minWidth: 26, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Words.month(Month(cycle.start))), \(Words.days(cycle.length))")
+                .accessibilityLabel("\(Words.atStart(Words.month(Month(cycle.start)))), \(Words.days(cycle.length))")
             }
             Text("Red is your period.").font(.text(14, .medium, .footnote)).foregroundStyle(Theme.soft)
         }
@@ -257,7 +258,7 @@ struct PatternsView: View {
     private func stat(_ number: String, _ name: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(number).font(.title(30)).tracking(-0.9).foregroundStyle(Theme.accent)
-            Text(name).font(.text(14.5, .semibold, .subheadline)).foregroundStyle(Theme.soft)
+            Text(say(name)).font(.text(14.5, .semibold, .subheadline)).foregroundStyle(Theme.soft)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.card, in: .rect(cornerRadius: 22))
         .accessibilityElement(children: .combine)

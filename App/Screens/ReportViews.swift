@@ -14,7 +14,7 @@ struct ReportCard: View {
                 }
                 .frame(width: 116, height: 116).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(say(title)).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
                     Text(Words.range(report.start...report.end)).font(.text(15, .semibold, .subheadline)).foregroundStyle(Theme.soft)
                     Text(Words.days(report.length)).font(.text(18, .bold)).foregroundStyle(Theme.accent).padding(.top, 2)
                 }
@@ -44,7 +44,7 @@ struct ReportsView: View {
                 Text("Each cycle next to the ones before it. Only your own dates are compared, on this iPhone.")
                     .font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(model.reports) { report in
-                    ReportCard(report: report, title: Month(report.start).year == Month(model.today).year ? Words.month(Month(report.start)) : "\(Words.shortMonth(Month(report.start))) \(String(Month(report.start).year))")
+                    ReportCard(report: report, title: Words.atStart(Month(report.start).year == Month(model.today).year ? Words.month(Month(report.start)) : Words.monthAndYear(Month(report.start))))
                 }
             }
             .padding(.top, 14).padding(.horizontal, -8)
@@ -77,7 +77,7 @@ struct ColorsView: View {
 
     @ViewBuilder private func list(_ title: String, _ colors: [PetalColor]) -> some View {
         if !colors.isEmpty {
-            Text(title).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
+            Text(say(title)).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(colors) { color in
                     if color != colors.first { Rectangle().fill(Theme.line).frame(height: 1.5) }
@@ -94,7 +94,7 @@ struct ColorsView: View {
             Flower.whole(color).frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 2) {
                 Text(color.name).font(.text(18, .bold)).foregroundStyle(Theme.ink)
-                if let month = color.month { Text(isHere ? "\(Words.month(month)) \(String(month.year))" : "\(Words.month(month)) 1").font(.text(15, .medium, .subheadline)).foregroundStyle(Theme.soft) }
+                if let month = color.month { Text(isHere ? Words.atStart(Words.monthAndYear(month)) : Words.long(month.first)).font(.text(15, .medium, .subheadline)).foregroundStyle(Theme.soft) }
             }
             Spacer(minLength: 0)
             if isOn { Image(systemName: "checkmark.circle.fill").font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.accent) }

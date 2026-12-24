@@ -18,6 +18,7 @@ WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDue
 ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTests"]
 REFUSE = [UI + "RefusalTests"]
 RANDOM = [UI + "RandomTests"]
+LANGUAGES = [UI + "LanguageTests"]
 DARK = [UI + "DarkTests"]
 
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
@@ -28,6 +29,8 @@ PLANS = {
     "new": [("iPhone 17", "27.2", [REFUSE, ALL, DARK])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
+    # The finished translations, which stay out of version 1.0.
+    "languages": [("iPhone 17", "26.2", [LANGUAGES]), ("iPhone SE (3rd generation)", "26.2", [LANGUAGES])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -62,7 +65,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-today", b"-unlock", b"-tinted", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-tinted", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
@@ -78,6 +81,8 @@ plan = sys.argv[1]
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
+if plan == "languages":
+    subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on.
     runtime = next((r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")), None)

@@ -39,7 +39,7 @@ struct CircleButton: View {
             Image(systemName: symbol).font(.system(size: size * 0.38, weight: .bold)).foregroundStyle(ink)
                 .frame(width: size, height: size).background(fill, in: .circle)
         }
-        .accessibilityLabel(label)
+        .accessibilityLabel(say(label))
     }
 }
 
@@ -60,7 +60,7 @@ struct Page<Content: View, Bottom: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     if leading { button }
-                    if let title { Text(title).font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).padding(.top, 4).accessibilityAddTraits(.isHeader) }
+                    if let title { Text(say(title)).font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).padding(.top, 4).accessibilityAddTraits(.isHeader) }
                     Spacer()
                     if !leading { button }
                 }
@@ -93,8 +93,8 @@ struct Headline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.title(33)).tracking(-1).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            if let detail { Text(detail).font(.text(18)).foregroundStyle(Theme.soft) }
+            Text(say(title)).font(.title(33)).tracking(-1).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            if let detail { Text(say(detail)).font(.text(18)).foregroundStyle(Theme.soft) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 22)
@@ -106,8 +106,8 @@ struct Note: View {
     let text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            if let title { Text(title).font(.title(19, .headline)).tracking(-0.3) }
-            Text(text).font(.text(16.5, title == nil ? .semibold : .medium))
+            if let title { Text(say(title)).font(.title(19, .headline)).tracking(-0.3) }
+            Text(say(text)).font(.text(16.5, title == nil ? .semibold : .medium))
         }
         .foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -129,8 +129,8 @@ struct Field: View {
         .background(Theme.pink, in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
     }
-    private var name: some View { Text(label).font(.text(17, .semibold)).foregroundStyle(Theme.soft) }
-    private var date: some View { Text(value).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1).minimumScaleFactor(0.7) }
+    private var name: some View { Text(say(label)).font(.text(17, .semibold)).foregroundStyle(Theme.soft) }
+    private var date: some View { Text(say(value)).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1).minimumScaleFactor(0.7) }
 }
 
 /// "Started   [date]", where the date opens Apple's date picker.
@@ -141,9 +141,9 @@ struct DateField: View {
 
     var body: some View {
         HStack {
-            Text(label).font(.text(17, .semibold)).foregroundStyle(Theme.soft)
+            Text(say(label)).font(.text(17, .semibold)).foregroundStyle(Theme.soft)
             Spacer()
-            DatePicker(label, selection: Binding { day.date() } set: { day = Day($0) }, in: range.lowerBound.date(hour: 0)...range.upperBound.date(hour: 23), displayedComponents: .date)
+            DatePicker(say(label), selection: Binding { day.date() } set: { day = Day($0) }, in: range.lowerBound.date(hour: 0)...range.upperBound.date(hour: 23), displayedComponents: .date)
                 .labelsHidden().tint(Theme.accent)
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
@@ -155,7 +155,7 @@ struct Problem: View {
     let text: String?
     var body: some View {
         if let text {
-            Label(text, systemImage: "exclamationmark.circle.fill").font(.text(16, .semibold)).foregroundStyle(Theme.danger)
+            Label(say(text), systemImage: "exclamationmark.circle.fill").font(.text(16, .semibold)).foregroundStyle(Theme.danger)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -175,11 +175,18 @@ struct Drop: Shape {
 }
 
 struct WeekdayRow: View {
+    /// S M T W T F S, or 日 月 火 水 木 金 土
+    private static let letters: [String] = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Words.locale
+        return calendar.veryShortStandaloneWeekdaySymbols
+    }()
+
     var body: some View {
-        let first = Calendar.current.firstWeekday - 1
+        let first = Calendar.current.firstWeekday - 1, letters = Self.letters
         HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { index in
-                Text(["S", "M", "T", "W", "T", "F", "S"][(index + first) % 7])
+                Text(letters[(index + first) % 7])
                     .font(.text(13, .bold, .caption)).foregroundStyle(Theme.soft).frame(maxWidth: .infinity)
             }
         }

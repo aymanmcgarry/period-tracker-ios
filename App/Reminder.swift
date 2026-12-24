@@ -6,12 +6,16 @@ enum Reminder {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    static func isRefused() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    }
+
     static func text(daysBefore: Int) -> String {
         switch daysBefore {
-        case 1: "One day to go."
-        case 2: "Two days to go."
-        case 3: "Three days to go."
-        default: "\(daysBefore) days to go."
+        case 1: say("One day to go.")
+        case 2: say("Two days to go.")
+        case 3: say("Three days to go.")
+        default: say("{0} days to go.", daysBefore)
         }
     }
 

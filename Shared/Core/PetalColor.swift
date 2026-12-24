@@ -6,7 +6,7 @@ enum PetalColor: String, Codable, CaseIterable, Identifiable {
     case cyclamen, iris, camellia, daffodil, tulip, poppy, hydrangea
 
     var id: Self { self }
-    var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+    var name: String { say(rawValue.prefix(1).uppercased() + rawValue.dropFirst()) }
 
     /// The month it arrives. Empty for the one everybody has.
     var month: Month? {

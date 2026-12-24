@@ -80,6 +80,39 @@ final class HabitTests: Robot {
         XCTAssertFalse(app.buttons["Restore"].exists, "a second time")
     }
 
+    /// A new person sees their cycle well within two minutes of the first open.
+    func testTheFirstAnswerComesWithinTwoMinutes() {
+        let began = Date.now
+        let app = open("-fresh", "-today", "2026-12-24")
+        for name in ["Add my last period", "Saturday, December 12", "Wednesday, December 16", "Save", "Continue", "Show my cycle"] {
+            need(app.buttons[name], 30)
+            app.buttons[name].tap()
+        }
+        need(app.staticTexts["Fertile window"])
+        let seconds = Date.now.timeIntervalSince(began)
+        let note = XCTAttachment(string: "First open to first answer: \(Int(seconds)) seconds")
+        note.name = "first-answer"; note.lifetime = .keepAlways
+        add(note)
+        XCTAssertLessThan(seconds, 120)
+    }
+
+    /// A phone call or another app in the middle of logging.
+    func testLeavingInTheMiddleOfLoggingComesBackToIt() {
+        let app = open("-demo", "five", "-today", "2027-01-09")
+        need(app.buttons["My period started"], 30)
+        app.buttons["My period started"].tap()
+        let yesterday = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friday'")).firstMatch
+        need(yesterday)
+        yesterday.tap()
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        app.activate()
+        need(yesterday)
+        XCTAssertTrue(yesterday.isSelected)
+        app.buttons["Save start date"].tap()
+        need(app.staticTexts["Day 2 of your period"])
+    }
+
     /// Logging a start takes two taps and nothing else.
     func testLoggingTakesTwoTaps() {
         let app = open("-demo", "five", "-today", "2027-01-09")
@@ -179,10 +212,19 @@ final class RefusalTests: Robot {
         need(app.alerts.firstMatch)
         app.alerts.buttons.firstMatch.tap()
         XCTAssertEqual(reminder.value as? String, "0")
+
+        // The same for a reminder that was on before the permission was taken away.
+        app = open("-demo", "five", "-reminder", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        let off = app.switches.matching(NSPredicate(format: "label CONTAINS 'Notifications are off'")).firstMatch
+        need(off)
+        XCTAssertEqual(off.value as? String, "0")
+        picture("63-notifications-taken-away")
     }
 
     func testRefusingAppleHealth() {
-        let app = open("-demo", "five", "-today", "2026-12-24")
+        var app = open("-demo", "five", "-today", "2026-12-24")
         need(app.buttons["Settings"], 30)
         app.buttons["Settings"].tap()
         let health = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health'")).firstMatch
@@ -196,6 +238,17 @@ final class RefusalTests: Robot {
         picture("62-health-refused")
         app.alerts.buttons.firstMatch.tap()
         XCTAssertEqual(health.value as? String, "0")
+        app.buttons["Close"].firstMatch.tap()
+        need(app.staticTexts["Fertile window"])
+
+        // The same when Health was on before the permission was taken away. The dates in the app stay.
+        app = open("-demo", "five", "-health", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        let off = app.switches.matching(NSPredicate(format: "label CONTAINS 'Not allowed in Health'")).firstMatch
+        need(off)
+        XCTAssertEqual(off.value as? String, "0")
+        picture("64-health-taken-away")
         app.buttons["Close"].firstMatch.tap()
         need(app.staticTexts["Fertile window"])
     }

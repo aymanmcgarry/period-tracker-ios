@@ -21,6 +21,8 @@ enum Demo {
         var saved = Saved()
         saved.settings.finishedSetup = true
         saved.settings.reminderOffered = !arguments.contains("-offer")
+        saved.settings.reminderOn = arguments.contains("-reminder")
+        saved.settings.healthOn = arguments.contains("-health")
         saved.settings.locked = arguments.contains("-lock")
         if arguments.contains("-paid") { saved.plan = Plan(until: .now + 30 * 86_400) }
         saved.settings.petals = value("-petals").flatMap(PetalColor.init(rawValue:))

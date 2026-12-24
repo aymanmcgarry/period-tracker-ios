@@ -16,3 +16,5 @@
 - The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.
 - Never put the owner's name or email in the app, its listing or its files.
 - Submitting to the App Store needs the owner's go-ahead.
+- Version 1.0 is English only. Spanish (Mexico), Portuguese (Brazil) and Japanese are in `translations/words.json` and go live in the first update after four weeks, if the English page gets downloads (owner, Dec 24, 2026). A fluent reader checks health and payment text first.
+- Every new sentence goes through `say(...)` or a plain SwiftUI literal, and into `translations/words.json` in all three languages. `python3 scripts/words.py check` fails otherwise.

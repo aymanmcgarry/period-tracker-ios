@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct TodayView: View {
@@ -8,6 +9,8 @@ struct TodayView: View {
     @Environment(Unlock.self) private var unlock
     @Environment(Lock.self) private var lock
     @Environment(\.scenePhase) private var phase
+    @Environment(\.requestReview) private var requestReview
+    @State private var justEnded = false
     let justOpened: Bool
 
     enum Sheet: Identifiable, Hashable {
@@ -21,7 +24,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text(Words.full(model.today)).font(.text(17, .semibold)).foregroundStyle(.white)
+                        Text(Words.atStart(Words.full(model.today))).font(.text(17, .semibold)).foregroundStyle(.white)
                         Spacer()
                         CircleButton(symbol: "slider.horizontal.3", label: "Settings", fill: Theme.magentaDeep, ink: .white) { showsSettings = true }
                     }
@@ -52,11 +55,11 @@ struct TodayView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(Theme.magenta.ignoresSafeArea())
-        .sheet(item: $sheet) { sheet in
+        .sheet(item: $sheet, onDismiss: askForRating) { sheet in
             Group {
                 switch sheet {
                 case .start: StartSheet()
-                case .ended(let period): EndedSheet(period: period)
+                case .ended(let period): EndedSheet(period: period).onAppear { justEnded = true }
                 case .fix(let period): EditSheet(period: period)
                 case .first: AddPeriodSheet()
                 }
@@ -66,6 +69,15 @@ struct TodayView: View {
         .fullScreenCover(isPresented: $showsSettings) { SettingsView() }
         .fullScreenCover(isPresented: $showsPlan) { PayView(cameByItself: true) { showsPlan = false } }
         .task(id: phase == .active && !lock.isLocked) { if phase == .active, !lock.isLocked { await showPlanOnce() } }
+    }
+
+    /// Only after the "Saved" page, so never in setup, on opening, or near the price.
+    private func askForRating() {
+        guard justEnded else { return }
+        justEnded = false
+        guard model.mayAskForRating, !showsPlan else { return }
+        model.change { $0.settings.ratingAsked = model.today }
+        requestReview()
     }
 
     private func flower(_ estimate: Estimate, side: CGFloat) -> some View {
@@ -81,7 +93,7 @@ struct TodayView: View {
         }
         .frame(width: side, height: side)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(estimate.cycleDay.map { "Day \($0) of a cycle of about \(estimate.cycleLength) days" } ?? "No dates yet")
+        .accessibilityLabel(estimate.cycleDay.map { say("Day {0} of a cycle of about {1} days", $0, estimate.cycleLength) } ?? say("No dates yet"))
     }
 
     private func flower(_ estimate: Estimate) -> Flower {

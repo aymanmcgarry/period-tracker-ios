@@ -35,6 +35,11 @@
 			path = "Widgets";
 			sourceTree = "<group>";
 		};
+		BE54405EDFF78652008A96D9 = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "translations";
+			sourceTree = "<group>";
+		};
 		5D082973D2F0F641AE3BB146 = {
 			isa = "PBXFileReference";
 			explicitFileType = "wrapper.application";
@@ -359,7 +364,7 @@
 			buildRules = ();
 			buildConfigurationList = "4D45268EBCC80529C5776E81";
 			dependencies = ("C725E60D38B53EF71A40AAE8");
-			fileSystemSynchronizedGroups = ("0E6A890B132E10620959AB13", "52C56EC2C2723419F3CB062D");
+			fileSystemSynchronizedGroups = ("0E6A890B132E10620959AB13", "52C56EC2C2723419F3CB062D", "BE54405EDFF78652008A96D9");
 		};
 		86024CAD1E83101D97359D73 = {
 			isa = "PBXGroup";
@@ -369,7 +374,7 @@
 		};
 		50A0C24BC240259233E3471D = {
 			isa = "PBXGroup";
-			children = ("3D3D84B28CEE1D4C8C8A60FF", "A879141329B7758D15ABE976", "52C56EC2C2723419F3CB062D", "586D645E4B8187A6FD14ABD1", "0E6A890B132E10620959AB13", "BADEDF42F830266AC6F8635C", "86024CAD1E83101D97359D73");
+			children = ("3D3D84B28CEE1D4C8C8A60FF", "A879141329B7758D15ABE976", "52C56EC2C2723419F3CB062D", "586D645E4B8187A6FD14ABD1", "0E6A890B132E10620959AB13", "BADEDF42F830266AC6F8635C", "BE54405EDFF78652008A96D9", "86024CAD1E83101D97359D73");
 			sourceTree = "<group>";
 		};
 		DDD47DF609F6B6EE5BADE2EE = {
@@ -434,7 +439,7 @@
 			buildConfigurationList = "F4AA72DFA4BF3299CDD7CE70";
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = "en";
-			knownRegions = ("en", "Base");
+			knownRegions = ("en", "Base", "es-MX", "pt-BR", "ja");
 			mainGroup = "50A0C24BC240259233E3471D";
 			productRefGroup = "86024CAD1E83101D97359D73";
 			projectDirPath = "";

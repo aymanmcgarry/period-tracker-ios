@@ -88,7 +88,7 @@ struct SetupView: View {
             }
             .padding(.vertical, 44)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Usual cycle length").accessibilityValue("\(answers.length) days")
+            .accessibilityLabel("Usual cycle length").accessibilityValue(Words.days(answers.length))
             .accessibilityAdjustableAction { answers.length = min(60, max(20, answers.length + ($0 == .increment ? 1 : -1))) }
             Text("After two periods, the app uses your own dates instead.").font(.text(16.5)).foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(18).background(Theme.pink, in: .rect(cornerRadius: 20))
@@ -117,8 +117,8 @@ struct SetupView: View {
         return Button { answers.showsFertile = value } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(title).font(.title(21, .headline)).tracking(-0.4)
-                    Text(detail).font(.text(16))
+                    Text(say(title)).font(.title(21, .headline)).tracking(-0.4)
+                    Text(say(detail)).font(.text(16))
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -172,7 +172,7 @@ struct PeriodPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("\(Words.month(shown)) \(String(shown.year))").font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
                 Spacer()
                 CircleButton(symbol: "chevron.left", label: "Month before") { shown = shown.advanced(by: -1) }
                 CircleButton(symbol: "chevron.right", label: "Month after") { shown = shown.advanced(by: 1) }
@@ -201,6 +201,6 @@ struct PeriodPicker: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }
         .buttonStyle(.plain).disabled(day > latest)
-        .accessibilityLabel(Words.full(day)).accessibilityValue(isLogged ? "Already logged" : "").accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityLabel(Words.atStart(Words.full(day))).accessibilityValue(isLogged ? "Already logged" : "").accessibilityAddTraits(on ? .isSelected : [])
     }
 }

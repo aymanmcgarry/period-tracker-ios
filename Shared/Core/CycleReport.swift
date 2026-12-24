@@ -32,32 +32,34 @@ struct CycleReport: Equatable, Identifiable {
 
     private static func mean(_ numbers: [Int]) -> Double { Double(numbers.reduce(0, +)) / Double(numbers.count) }
 
-    private static func days(_ count: Int) -> String { count == 1 ? "1 day" : "\(count) days" }
-
     var lengthLine: String {
-        guard let usualLength else { return "Your first full cycle here. The next report compares with it." }
+        guard let usualLength else { return say("Your first full cycle here. The next report compares with it.") }
         let more = length - usualLength
-        return more == 0 ? "The same as your usual." : "\(Self.days(abs(more))) \(more > 0 ? "longer" : "shorter") than your usual \(usualLength)."
+        if more == 0 { return say("The same as your usual.") }
+        return more > 0 ? say(more, one: "1 day longer than your usual {1}.", many: "{0} days longer than your usual {1}.", usualLength)
+            : say(-more, one: "1 day shorter than your usual {1}.", many: "{0} days shorter than your usual {1}.", usualLength)
     }
 
     var periodLine: String? {
         guard let periodDays else { return nil }
-        guard let usualPeriodDays else { return "Your period lasted \(Self.days(periodDays))." }
+        let lasted = say(periodDays, one: "Your period lasted 1 day", many: "Your period lasted {0} days")
+        guard let usualPeriodDays else { return say("{0}.", lasted) }
         let more = periodDays - usualPeriodDays
-        return "Your period lasted \(Self.days(periodDays)), " + (more == 0 ? "your usual." : "\(abs(more)) \(more > 0 ? "more" : "fewer") than usual.")
+        return more == 0 ? say("{0}, your usual.", lasted) : more > 0 ? say("{0}, {1} more than usual.", lasted, more) : say("{0}, {1} fewer than usual.", lasted, -more)
     }
 
     var timingLine: String {
-        daysLate == 0 ? "Your next period came on the expected day."
-            : "Your next period came \(Self.days(abs(daysLate))) \(daysLate > 0 ? "after" : "before") the expected day."
+        if daysLate == 0 { return say("Your next period came on the expected day.") }
+        return daysLate > 0 ? say(daysLate, one: "Your next period came 1 day after the expected day.", many: "Your next period came {0} days after the expected day.")
+            : say(-daysLate, one: "Your next period came 1 day before the expected day.", many: "Your next period came {0} days before the expected day.")
     }
 
     /// Only once there is enough to compare with.
     var placeLine: String? {
         guard earlier.count >= 3, let shortest = earlier.min(), let longest = earlier.max() else { return nil }
-        if length > longest { return "The longest of your last \(earlier.count + 1) cycles." }
-        if length < shortest { return "The shortest of your last \(earlier.count + 1) cycles." }
-        return shortest == longest ? nil : "Within your recent range of \(shortest) to \(longest) days."
+        if length > longest { return say("The longest of your last {0} cycles.", earlier.count + 1) }
+        if length < shortest { return say("The shortest of your last {0} cycles.", earlier.count + 1) }
+        return shortest == longest ? nil : say("Within your recent range of {0} to {1} days.", shortest, longest)
     }
 
     var lines: [String] { [periodLine, timingLine, placeLine].compactMap(\.self) }

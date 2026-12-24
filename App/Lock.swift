@@ -22,7 +22,7 @@ final class Lock {
         #endif
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Open your dates")) ?? false
+        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: say("Open your dates"))) ?? false
     }
 
     func lock() { isLocked = true; asksByItself = true; showWindow(true) }
@@ -72,7 +72,7 @@ struct LockView: View {
                 Text("Locked").font(.title(31)).foregroundStyle(.white).padding(.top, 16)
                 Spacer()
                 if lock.isLocked {
-                    Button("Unlock with \(Lock.name)") { Task { await lock.unlock() } }.buttonStyle(BigButton(.white, Theme.magenta))
+                    Button(say("Unlock with {0}", say(Lock.name))) { Task { await lock.unlock() } }.buttonStyle(BigButton(.white, Theme.magenta))
                 }
             }
             .padding(.horizontal, 28).padding(.bottom, 28)

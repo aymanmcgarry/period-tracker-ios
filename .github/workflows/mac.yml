@@ -21,8 +21,14 @@ jobs:
       - run: swift test
       - id: pick
         run: echo "plans=[$(head -1 ci/mac-run.txt | sed -E 's/([a-z]+)/"\1"/g; s/ +/,/g')]" >> "$GITHUB_OUTPUT"
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/words.py check
   app:
-    needs: rules
+    needs: [rules, words]
     strategy:
       fail-fast: false
       max-parallel: 1

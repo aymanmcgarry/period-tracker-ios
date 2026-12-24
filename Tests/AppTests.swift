@@ -32,6 +32,17 @@ final class AppTests: XCTestCase {
         XCTAssertThrowsError(try Store.load(), "a file that would not open is never replaced")
     }
 
+    /// A full phone: the app says so, and what was saved before is still there.
+    func testAFullPhoneLosesNothing() throws {
+        let model = filled(), before = model.saved, folder = Store.file.deletingLastPathComponent().path
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        model.change { $0.settings.reminderHour = 20 }
+        XCTAssertNotNil(model.alert)
+        XCTAssertEqual(model.saved, before)
+        XCTAssertEqual(try Store.load(), before)
+    }
+
     /// Exactly what version 1.0 writes. Never edit it: later versions must keep opening it.
     func testAFileFromVersionOneStillOpens() throws {
         let file = """
@@ -149,6 +160,18 @@ final class AppTests: XCTestCase {
         model.change { $0.settings.planShown = nil; $0.journal = Journal() }
         XCTAssertNil(model.save(Period(start: model.today - 31, end: model.today - 27)))
         XCTAssertFalse(model.mayShowPlan, "never when a period is late")
+    }
+
+    func testTheRatingQuestionWaitsForTheThirdPeriod() {
+        let model = AppModel()
+        for back in [70, 42] { XCTAssertNil(model.save(Period(start: model.today - back, end: model.today - back + 4))) }
+        XCTAssertFalse(model.mayAskForRating)
+        XCTAssertNil(model.save(Period(start: model.today - 12, end: model.today - 8)))
+        XCTAssertTrue(model.mayAskForRating)
+        model.change { $0.settings.ratingAsked = model.today - 179 }
+        XCTAssertFalse(model.mayAskForRating)
+        model.change { $0.settings.ratingAsked = model.today - 180 }
+        XCTAssertTrue(model.mayAskForRating)
     }
 
     func testANewReportIsMarkedUntilItIsOpened() {

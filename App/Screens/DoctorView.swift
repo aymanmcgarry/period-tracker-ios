@@ -37,7 +37,7 @@ struct DoctorPage: View {
         let periods = Array(estimate.journal.periods.suffix(20))
         VStack(alignment: .leading, spacing: 0) {
             Text("Menstrual history").font(.custom("EpilogueRoman-Bold", fixedSize: 28))
-            if let first = periods.first { Text("\(Words.dated(first.start)) to \(Words.dated(estimate.today))").font(face(14)).foregroundStyle(grey).padding(.top, 6) }
+            if let first = periods.first { Text(say("{0} to {1}", Words.dated(first.start), Words.dated(estimate.today))).font(face(14)).foregroundStyle(grey).padding(.top, 6) }
             row(["Start", "End", "Days", "Cycle"], bold: true).padding(.top, 22)
             ForEach(periods.reversed()) { period in
                 let cycle = estimate.cycles.first { $0.start == period.start }
@@ -45,7 +45,7 @@ struct DoctorPage: View {
                      cycle.map { "\($0.length)\(estimate.suspectedGaps.contains($0) ? " *" : "")" } ?? "Now"])
             }
             if let shortest = estimate.shortest, let longest = estimate.longest {
-                Text("Recent cycles: \(shortest == longest ? "\(shortest)" : "\(shortest) to \(longest)") days, average \(estimate.cycleLength). Period: about \(Words.days(estimate.periodDays)).")
+                Text(say("Recent cycles: {0} days, average {1}. Period: about {2}.", shortest == longest ? "\(shortest)" : say("{0} to {1}", shortest, longest), estimate.cycleLength, Words.days(estimate.periodDays)))
                     .font(face(14, bold: true)).padding(.top, 20)
             }
             if !estimate.suspectedGaps.isEmpty { Text("* A period may not have been logged in this gap, so it is left out of the average.").font(face(12)).foregroundStyle(grey).padding(.top, 8) }
@@ -64,7 +64,7 @@ struct DoctorPage: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, text in
-                    Text(text).font(face(14.5, bold: bold)).frame(maxWidth: index < 2 ? .infinity : 90, alignment: .leading)
+                    Text(say(text)).font(face(14.5, bold: bold)).frame(maxWidth: index < 2 ? .infinity : 90, alignment: .leading)
                 }
             }
             .frame(height: 25)
@@ -74,7 +74,7 @@ struct DoctorPage: View {
     }
 
     @MainActor func pdf() -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Cycle history.pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(say("Cycle history") + ".pdf")
         var box = CGRect(origin: .zero, size: Self.size), done = false
         ImageRenderer(content: self).render { _, draw in
             guard let context = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
