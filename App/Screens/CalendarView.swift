@@ -109,7 +109,7 @@ struct CalendarView: View {
     @ViewBuilder private var keys: some View {
         key("Period") { Drop().fill(Theme.red) }
         key("Expected") { Drop().fill(Theme.expected).overlay(Drop().stroke(Theme.onExpected.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))) }
-        if model.journal.showsFertileWindow {
+        if model.mayShowFertileWindow, model.journal.showsFertileWindow {
             key("Fertile, est.") { Drop().fill(Theme.gold).overlay(Circle().fill(Theme.wine).frame(width: 3, height: 3)) }
         }
     }

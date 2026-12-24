@@ -11,6 +11,8 @@ enum Demo {
 
     /// `-today 2026-12-24` pretends it is that day.
     static var today: Day? { value("-today").flatMap(Day.init(text:)) }
+    /// `-store DEU` pretends the App Store is the German one.
+    static var store: String? { value("-store") }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }
     static var tintsWidgets: Bool { arguments.contains("-tinted") }
     static var showsWidgets: Bool { arguments.contains("-widgets") }

@@ -23,10 +23,11 @@ final class AppModel {
     var journal: Journal { saved.journal }
     var settings: Settings { saved.settings }
     var paid: Bool { saved.isPaid(at: .now) }
+    var mayShowFertileWindow: Bool { saved.withoutFertileWindow != true }
     var petals: PetalColor { saved.petals(at: .now) }
     var reports: [CycleReport] { CycleReport.all(estimate) }
     var hasNewReport: Bool { paid && reports.first.map { $0.start > settings.reportSeen ?? $0.start - 1 } ?? false }
-    var estimate: Estimate { Estimate(saved.journal, today: today) }
+    var estimate: Estimate { Estimate(saved.shownJournal, today: today) }
 
     func load() {
         do { saved = try Store.load(); cannotRead = false } catch { cannotRead = true }
@@ -70,6 +71,12 @@ final class AppModel {
         journal.periods.filter { $0.end != nil }.count >= 3 && settings.ratingAsked.map { today - $0 >= 180 } ?? true
     }
 
+    /// Offline, the last answer stays. Before the first one, the iPhone’s own region decides.
+    func noteStore(_ country: String?) {
+        guard let code = country ?? (saved.withoutFertileWindow == nil ? Locale.current.region?.identifier : nil) else { return }
+        change { $0.withoutFertileWindow = StoreCountry.hidesFertileWindow(code) }
+    }
+
     func noteVisit() { if settings.firstVisit == nil, !journal.periods.isEmpty { change { $0.settings.firstVisit = today } } }
 
     // MARK: Periods
@@ -96,8 +103,8 @@ final class AppModel {
     }
 
     func deleteEverything() {
-        let plan = saved.plan
-        change { $0 = Saved(plan: plan) }
+        let plan = saved.plan, without = saved.withoutFertileWindow
+        change { $0 = Saved(plan: plan, withoutFertileWindow: without) }
     }
 
     // MARK: Saved copy

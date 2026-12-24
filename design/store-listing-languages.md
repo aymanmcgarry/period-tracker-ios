@@ -6,7 +6,7 @@ None of these is in version 1.0. The owner decided on Dec 24, 2026: the first up
 - A fluent reader of each language checks this page, the purchase screen and every health sentence in `translations/words.json`. A separate check translated all nine back to English on Dec 24, 2026 and its findings are fixed, but no fluent person has read them yet.
 - Search the words again in each country's App Store. The ones below come from the suggestions each store gave on Dec 24, 2026.
 - Take the pictures in that language.
-- German, French, Spanish (Spain) and Italian also wait for the check of EU privacy and medical device rules.
+- German, French, Spanish (Spain) and Italian never mention fertile days. The owner decided on Dec 24, 2026 to sell in the EU without the fertile window. The pictures for these four come from an app opened with `-store DEU`.
 
 **Words left out on purpose:** ovulation everywhere (the app can't see it), "tabelinha" in Brazil and "安全期" in Taiwan (people use them for avoiding pregnancy, and Cyclamen can't do that), "regla" in Mexico's name and subtitle (that search mostly shows rulers), "free" in any language, rival names, and searches for girls or teenagers.
 
@@ -141,8 +141,8 @@ Cyclamen Plus（月額プラン）：
 ## Deutsch
 
 **Name:** Periodenkalender: Cyclamen
-**Subtitle:** Zyklus und fruchtbare Tage
-**Keywords:** menstruationskalender,menstruation,perioden,tracker,regelkalender,tagebuch,privat,einfach,widget
+**Subtitle:** Zykluskalender und Tagebuch
+**Keywords:** menstruationskalender,menstruation,perioden,tracker,regelkalender,regelblutung,privat,einfach,widget
 **Plan name:** Cyclamen Plus
 **Plan description:** 12 Monate, Widgets, Berichte, neue Farben
 
@@ -150,11 +150,11 @@ Cyclamen Plus（月額プラン）：
 
 Dein Zyklus als Blüte. Ein Blütenblatt ist ein Tag, und das von heute ist weiß. So siehst du auf einen Blick, wo du stehst.
 
-Du trägst zwei Daten im Monat ein: den Tag, an dem deine Periode beginnt, und den Tag, an dem sie endet. Cyclamen zeigt dir deinen Zyklustag, deine geschätzten fruchtbaren Tage und wann deine nächste Periode erwartet wird.
+Du trägst zwei Daten im Monat ein: den Tag, an dem deine Periode beginnt, und den Tag, an dem sie endet. Cyclamen zeigt dir deinen Zyklustag und wann deine nächste Periode erwartet wird.
 
 Kostenlos, ohne Zeitlimit:
 - Unbegrenzt eintragen, auch alle früheren Perioden
-- Zyklustag, geschätzte fruchtbare Tage dieses Zyklus und nächste Periode
+- Zyklustag und nächste Periode
 - Eine unauffällige Erinnerung, die nie sagt, worum es geht
 - Sperre mit Face ID, gesicherte Kopien und „Alles löschen“
 - Funktioniert mit Apple Health: Wenn du es einschaltest, liest und sichert Cyclamen dort deine Periodendaten
@@ -179,7 +179,7 @@ Nutzungsbedingungen: https://jobcatcherapp.com/terms
 
 **Name:** Calendrier menstruel Cyclamen
 **Subtitle:** Suivi des règles et du cycle
-**Keywords:** menstruation,mes,jours,fertiles,journal,femme,privé,simple,rappel,widget,agenda,appli,fleur
+**Keywords:** menstruation,mes,dates,journal,femme,privé,simple,rappel,widget,agenda,appli,fleur
 **Plan name:** Cyclamen Plus
 **Plan description:** 12 mois, widgets, bilans, couleur du mois
 
@@ -187,11 +187,11 @@ Nutzungsbedingungen: https://jobcatcherapp.com/terms
 
 Votre cycle, dessiné comme une fleur. Un pétale est un jour et celui d’aujourd’hui est blanc : un coup d’œil suffit pour savoir où vous en êtes.
 
-Vous notez deux dates par mois : le jour où vos règles commencent et le jour où elles finissent. Cyclamen affiche votre jour de cycle, votre fenêtre fertile estimée et la date prévue de vos prochaines règles.
+Vous notez deux dates par mois : le jour où vos règles commencent et le jour où elles finissent. Cyclamen affiche votre jour de cycle et la date prévue de vos prochaines règles.
 
 Gratuit, sans limite de temps :
 - Saisies illimitées, avec toutes vos règles passées
-- Jour du cycle, fenêtre fertile estimée de ce cycle et prochaines règles
+- Jour du cycle et prochaines règles
 - Un rappel discret qui ne dit jamais de quoi il s’agit
 - Verrouillage avec Face ID, copies enregistrées et « Tout supprimer »
 - Fonctionne avec Santé d’Apple : si vous l’activez, Cyclamen y lit et y enregistre vos dates de règles
@@ -215,8 +215,8 @@ Conditions : https://jobcatcherapp.com/terms
 ## Español (España)
 
 **Name:** Calendario menstrual: Cyclamen
-**Subtitle:** Regla, ciclo y días fértiles
-**Keywords:** mi,periodo,menstruación,diario,control,registro,seguimiento,mujer,privado,simple,widget,aviso
+**Subtitle:** Regla, ciclo y diario
+**Keywords:** mi,periodo,menstruación,fechas,control,registro,seguimiento,mujer,privado,simple,widget,aviso
 **Plan name:** Cyclamen Plus
 **Plan description:** 12 meses, widgets, informes y color mensual
 
@@ -224,11 +224,11 @@ Conditions : https://jobcatcherapp.com/terms
 
 Tu ciclo, dibujado como una flor. Un pétalo es un día y el pétalo de hoy es blanco, así que con una mirada sabes en qué punto estás.
 
-Apuntas dos fechas al mes: el día que te viene la regla y el día que se va. Cyclamen te muestra tu día del ciclo, tu ventana fértil estimada y para cuándo está previsto tu próximo periodo.
+Apuntas dos fechas al mes: el día que te viene la regla y el día que se va. Cyclamen te muestra tu día del ciclo y para cuándo está previsto tu próximo periodo.
 
 Gratis, sin límite de tiempo:
 - Apuntes ilimitados, con todos tus periodos anteriores
-- Día del ciclo, ventana fértil estimada de este ciclo y próximo periodo
+- Día del ciclo y próximo periodo
 - Un recordatorio discreto que nunca dice de qué se trata
 - Bloqueo con Face ID, copias guardadas y borrar todo
 - Funciona con Salud de Apple: si lo activas, Cyclamen lee y guarda ahí las fechas de tu periodo
@@ -252,8 +252,8 @@ Condiciones: https://jobcatcherapp.com/terms
 ## Italiano
 
 **Name:** Calendario mestruale: Cyclamen
-**Subtitle:** Ciclo, diario e giorni fertili
-**Keywords:** mestruazioni,mio,promemoria,donna,privato,semplice,widget,registro,mensile,previsione,fiore
+**Subtitle:** Ciclo, diario e promemoria
+**Keywords:** mestruazioni,mio,avviso,donna,privato,semplice,widget,registro,mensile,previsione,fiore
 **Plan name:** Cyclamen Plus
 **Plan description:** 12 mesi, widget, resoconti, nuovi colori
 
@@ -261,11 +261,11 @@ Condiciones: https://jobcatcherapp.com/terms
 
 Il tuo ciclo, disegnato come un fiore. Un petalo è un giorno e quello di oggi è bianco: basta uno sguardo per sapere a che punto sei.
 
-Registri due date al mese: il giorno in cui iniziano le mestruazioni e il giorno in cui finiscono. Cyclamen mostra il giorno del ciclo, la finestra fertile stimata e la data prevista delle prossime mestruazioni.
+Registri due date al mese: il giorno in cui iniziano le mestruazioni e il giorno in cui finiscono. Cyclamen mostra il giorno del ciclo e la data prevista delle prossime mestruazioni.
 
 Gratis, senza limiti di tempo:
 - Registrazioni illimitate, con tutte le mestruazioni passate
-- Giorno del ciclo, finestra fertile stimata di questo ciclo e prossime mestruazioni
+- Giorno del ciclo e prossime mestruazioni
 - Un promemoria discreto che non dice mai di cosa si tratta
 - Blocco con Face ID, copie salvate ed Elimina tutto
 - Funziona con Salute di Apple: se lo attivi, Cyclamen legge e salva lì le date delle mestruazioni

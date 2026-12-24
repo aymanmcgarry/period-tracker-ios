@@ -41,7 +41,15 @@ struct Saved: Codable, Equatable {
     var settings = Settings()
     var plan: Plan?
     var setup: SetupAnswers?
+    /// Set from the country of their App Store. Nothing until the App Store has answered once.
+    var withoutFertileWindow: Bool?
 
+    /// The journal every estimate starts from.
+    var shownJournal: Journal {
+        var shown = journal
+        if withoutFertileWindow == true { shown.showsFertileWindow = false }
+        return shown
+    }
     func isPaid(at now: Date) -> Bool { plan?.isOn(at: now) ?? false }
     func petals(at now: Date) -> PetalColor { .shown(chosen: settings.petals, paid: isPaid(at: now)) }
 }

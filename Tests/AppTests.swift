@@ -79,6 +79,20 @@ final class AppTests: XCTestCase {
         }
     }
 
+    /// Someone with an EU App Store never sees a fertile date, and gets their own choice back if they move.
+    func testTheEUVersionHasNoFertileWindow() {
+        let model = filled()
+        model.noteStore("DEU")
+        XCTAssertFalse(model.mayShowFertileWindow || model.estimate.journal.showsFertileWindow)
+        XCTAssertTrue(model.journal.showsFertileWindow)
+        model.noteStore(nil)
+        XCTAssertFalse(model.mayShowFertileWindow, "offline keeps the last answer")
+        model.deleteEverything()
+        XCTAssertFalse(model.mayShowFertileWindow)
+        model.noteStore("USA")
+        XCTAssertTrue(model.mayShowFertileWindow)
+    }
+
     func testDeleteEverythingKeepsOnlyThePurchase() throws {
         let model = filled()
         let plan = Plan(until: .now + 86_400)

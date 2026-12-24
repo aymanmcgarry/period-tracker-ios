@@ -23,8 +23,16 @@ final class Unlock {
             Task { [weak self] in for await result in Transaction.updates { await self?.receive(result) } },
             // Cancelling, a card that failed, and the end of the plan.
             Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
+            Task { [weak self] in for await store in Storefront.updates { self?.model.noteStore(store.countryCode) } },
         ]
-        Task { await check(); await fetchPrice() }
+        Task { await noteStore(); await check(); await fetchPrice() }
+    }
+
+    private func noteStore() async {
+        #if DEBUG
+        if let country = Demo.store { return model.noteStore(country) }
+        #endif
+        model.noteStore(await Storefront.current?.countryCode)
     }
 
     func fetchPrice() async {

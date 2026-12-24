@@ -107,8 +107,10 @@ struct SettingsView: View {
             VStack(spacing: 12) {
                 card {
                     toggle(say("Lock with {0}", say(Lock.name)), on: model.settings.locked) { on in Task { await setLock(on) } }
-                    line
-                    toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
+                    if model.mayShowFertileWindow {
+                        line
+                        toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
+                    }
                     if !model.estimate.usesOwnDates {
                         line
                         let length = model.journal.usualLength ?? Estimate.defaultLength
@@ -250,13 +252,14 @@ struct SettingsView: View {
 }
 
 struct HowView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
             Headline("How estimates work")
             VStack(alignment: .leading, spacing: 18) {
                 part("Next period", "Your last start date plus your average cycle, from up to six recent cycles.")
-                part("Fertile window", "Six days, ending about 13 days before your next expected period. If your cycles vary, it gets wider.")
+                if model.mayShowFertileWindow { part("Fertile window", "Six days, ending about 13 days before your next expected period. If your cycles vary, it gets wider.") }
                 part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
                 part("See a doctor if", "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.")
                 Note(text: "Not birth control, and not medical advice.")

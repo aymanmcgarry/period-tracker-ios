@@ -38,6 +38,13 @@ final class PlusTests: XCTestCase {
         XCTAssertNil(read(.unknown, expires: -4))
     }
 
+    // MARK: The EU version
+
+    func testOnlyAppStoresUnderEURulesHideTheFertileWindow() {
+        for code in ["DEU", "DE", "FRA", "ESP", "ITA", "IRL", "MLT", "NOR", "CHE", "SWE"] { XCTAssertTrue(StoreCountry.hidesFertileWindow(code), code) }
+        for code in ["USA", "US", "GBR", "GB", "CAN", "AUS", "MEX", "BRA", "JPN", "KOR", "TWN", ""] { XCTAssertFalse(StoreCountry.hidesFertileWindow(code), code) }
+    }
+
     // MARK: Reports
 
     private func reports(_ lengths: [Int], days: [Int]? = nil, usual: Int? = nil) -> [CycleReport] {

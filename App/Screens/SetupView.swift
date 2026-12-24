@@ -23,7 +23,7 @@ struct SetupView: View {
         case .open: open
         case .dates: dates
         case .length: usualLength
-        case .fertile: fertile
+        case .fertile: if model.mayShowFertileWindow { fertile } else { usualLength }
         }
     }
 
@@ -93,10 +93,12 @@ struct SetupView: View {
             Text("After two periods, the app uses your own dates instead.").font(.text(16.5)).foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(18).background(Theme.pink, in: .rect(cornerRadius: 20))
         } bottom: {
-            Button("Continue") { answers.knowsLength = true; answers.step = .fertile }.buttonStyle(BigButton())
-            Button("I’m not sure") { answers.knowsLength = false; answers.step = .fertile }.buttonStyle(QuietButton())
+            Button("Continue") { answers.knowsLength = true; afterLength() }.buttonStyle(BigButton())
+            Button("I’m not sure") { answers.knowsLength = false; afterLength() }.buttonStyle(QuietButton())
         }
     }
+
+    private func afterLength() { if model.mayShowFertileWindow { answers.step = .fertile } else { finish() } }
 
     private var fertile: some View {
         Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .length }) {
