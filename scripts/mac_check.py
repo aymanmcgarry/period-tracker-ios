@@ -18,13 +18,14 @@ WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDue
 ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTests"]
 REFUSE = [UI + "RefusalTests"]
 RANDOM = [UI + "RandomTests"]
+DARK = [UI + "DarkTests"]
 
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
 PLANS = {
-    "main": [("iPhone 17", "26.2", [REFUSE, ALL])],
+    "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR]), ("iPhone 16", "18.6", [WALK])],
     "random": [("iPhone 17", "26.2", [RANDOM])],
-    "new": [("iPhone 17", "27.2", [REFUSE, ALL])],
+    "new": [("iPhone 17", "27.2", [REFUSE, ALL, DARK])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
 }
@@ -93,6 +94,7 @@ for model, version, runs in PLANS[plan]:
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
         sim("uninstall", device, BUNDLE)
+        sim("ui", device, "appearance", "dark" if tests is DARK else "light")
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO",
                       "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=25):
             failed.append(name)

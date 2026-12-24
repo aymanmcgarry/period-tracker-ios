@@ -12,7 +12,7 @@ final class Unlock {
 
     @ObservationIgnored private var item: Product?
     @ObservationIgnored private var listener: Task<Void, Never>?
-    private unowned let model: AppModel
+    private let model: AppModel
 
     init(_ model: AppModel) { self.model = model }
 

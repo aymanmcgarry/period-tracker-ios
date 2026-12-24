@@ -48,6 +48,7 @@ struct Page<Content: View, Bottom: View>: View {
     let close: () -> Void
     @ViewBuilder let content: Content
     @ViewBuilder let bottom: Bottom
+    @State private var isShort = false
 
     var body: some View {
         ScrollView {
@@ -68,9 +69,16 @@ struct Page<Content: View, Bottom: View>: View {
             VStack(spacing: 6) { bottom }.padding(.horizontal, 28).padding(.vertical, 8).frame(maxWidth: .infinity).background(fill)
         }
         .background(fill.ignoresSafeArea())
+        .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { isShort = $0 }
+        .environment(\.isShort, isShort)
     }
 
     private var button: some View { CircleButton(symbol: symbol, label: label, fill: chip, action: close) }
+}
+
+extension EnvironmentValues {
+    /// True on small iPhones and in the iPad window, where a page has little height.
+    @Entry var isShort = false
 }
 
 struct Headline: View {
@@ -106,17 +114,18 @@ struct Note: View {
 struct Field: View {
     let label: String, value: String
     var isSet = true
+    var isStacked = false
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack { name; Spacer(minLength: 12); date }
+            if !isStacked { HStack { name; Spacer(minLength: 12); date } }
             VStack(alignment: .leading) { name; date }.frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20).padding(.vertical, 15)
+        .padding(.horizontal, isStacked ? 14 : 20).padding(.vertical, isStacked ? 10 : 15)
         .background(Theme.pink, in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
     }
     private var name: some View { Text(label).font(.text(17, .semibold)).foregroundStyle(Theme.soft) }
-    private var date: some View { Text(value).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1) }
+    private var date: some View { Text(value).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1).minimumScaleFactor(0.7) }
 }
 
 /// "Started   [date]", where the date opens Apple's date picker.

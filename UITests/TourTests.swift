@@ -62,6 +62,7 @@ final class TourTests: Robot {
         need(day)
         sleep(1)
         picture("08-calendar")
+        XCTAssertTrue(day.isHittable, "the calendar opens on this month")
         XCTAssertEqual(day.value as? String, "Period")
         day.tap()
         need(app.staticTexts["Dec 12 to 16"])
@@ -100,7 +101,7 @@ final class TourTests: Robot {
         need(app.staticTexts["Saved. 5 days."])
         sleep(1)
         picture("15-log-the-end")
-        app.buttons["Change dates"].tap()
+        app.buttons.matching(identifier: "Change dates").allElementsBoundByIndex.first { $0.isHittable }?.tap()
         need(app.buttons["Save changes"])
     }
 
@@ -189,7 +190,7 @@ final class TourTests: Robot {
         picture("33-long-ago")
     }
 
-    func testBigTextAndDarkMode() {
+    func testBiggestText() {
         let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         let app = XCUIApplication()
         app.launchArguments = ["-fresh", "-today", "2026-12-24"] + large
@@ -203,17 +204,5 @@ final class TourTests: Robot {
         app.buttons["Calendar"].tap()
         sleep(1)
         picture("42-big-text-calendar")
-
-        XCUIDevice.shared.appearance = .dark
-        app.launchArguments = ["-demo", "five", "-paid", "-today", "2026-12-24"]
-        app.launch()
-        need(app.buttons["Calendar"], 30)
-        app.buttons["Calendar"].tap()
-        sleep(1)
-        picture("43-dark-calendar")
-        app.buttons["Patterns"].tap()
-        sleep(1)
-        picture("44-dark-patterns")
-        XCUIDevice.shared.appearance = .light
     }
 }

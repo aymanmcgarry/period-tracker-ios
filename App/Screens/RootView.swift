@@ -59,7 +59,7 @@ struct MainView: View {
         Group {
             switch tab {
             case .today: TodayView()
-            case .calendar: CalendarView()
+            case .calendar: CalendarView(today: model.today)
             case .patterns: PatternsView()
             }
         }

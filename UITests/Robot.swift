@@ -23,5 +23,9 @@ class Robot: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
-    func need(_ element: XCUIElement, _ timeout: TimeInterval = 10, line: UInt = #line) { XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(element)", line: line) }
+    func need(_ element: XCUIElement, _ timeout: TimeInterval = 10, line: UInt = #line) {
+        guard !element.waitForExistence(timeout: timeout) else { return }
+        picture("99-failed-at-line-\(line)")
+        XCTFail("\(element)", line: line)
+    }
 }

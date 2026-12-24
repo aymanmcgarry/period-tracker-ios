@@ -1,12 +1,12 @@
 import XCTest
 
 /// Apple's own accessibility check on every screen: contrast, tap size, cut-off text and missing names.
-final class ScreenCheckTests: Robot {
-    private var found: [String] = []
+class ScreenCheck: Robot {
+    var found: [String] = []
 
     override func setUp() { super.setUp(); found = [] }
 
-    private func check(_ app: XCUIApplication, _ screen: String) throws {
+    func check(_ app: XCUIApplication, _ screen: String) throws {
         sleep(1)
         try app.performAccessibilityAudit { issue in
             let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
@@ -15,14 +15,16 @@ final class ScreenCheckTests: Robot {
         }
     }
 
-    private func report() {
+    func report() {
         let list = XCTAttachment(string: found.joined(separator: "\n"))
         list.name = "accessibility-\(name)"
         list.lifetime = .keepAlways
         add(list)
         XCTAssertTrue(found.isEmpty, "\n" + found.joined(separator: "\n"))
     }
+}
 
+final class ScreenCheckTests: ScreenCheck {
     func testSetup() throws {
         let app = open("-fresh", "-today", "2026-12-24")
         need(app.buttons["Add my last period"], 30)
@@ -113,6 +115,39 @@ final class ScreenCheckTests: Robot {
         app = open("-demo", "five", "-lock", "-today", "2026-12-24")
         sleep(2)
         try check(app, "locked")
+        report()
+    }
+}
+
+/// The Mac script switches the iPhone to dark mode before these run.
+final class DarkTests: ScreenCheck {
+    func testDarkMode() throws {
+        var app = open("-demo", "five", "-paid", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Saturday, December 12"])
+        try check(app, "dark calendar")
+        picture("43-dark-calendar")
+        app.buttons["Patterns"].tap()
+        need(app.buttons["Page for my doctor"])
+        try check(app, "dark patterns")
+        picture("44-dark-patterns")
+        app.buttons["Today"].tap()
+        app.buttons["Settings"].tap()
+        need(row(app, "Add older periods"))
+        try check(app, "dark settings")
+        picture("45-dark-settings")
+        app = open("-fresh", "-today", "2026-12-24")
+        need(app.buttons["Add my last period"], 30)
+        app.buttons["Add my last period"].tap()
+        app.buttons["Saturday, December 12"].tap()
+        try check(app, "dark last period")
+        picture("46-dark-last-period")
+        app.buttons["Wednesday, December 16"].tap()
+        app.buttons["Save"].tap()
+        app.buttons["Continue"].tap()
+        need(app.buttons["Show my cycle"])
+        picture("47-dark-fertile-question")
         report()
     }
 }

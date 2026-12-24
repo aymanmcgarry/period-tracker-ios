@@ -12,32 +12,37 @@ struct CalendarView: View {
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var copy: CopyFile?
+    @State private var shown: Month?
+
+    init(today: Day) { _shown = State(initialValue: Month(today)) }
 
     var body: some View {
         let estimate = model.estimate, now = Month(model.today)
         let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
         let last = model.paid ? max(now.advanced(by: 12), estimate.freeThrough) : estimate.freeThrough
         let marks = estimate.marks(in: first.first...last.last)
-        ScrollViewReader { scroll in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 26) {
-                    ForEach(Month.list(from: first, through: last), id: \.self) { month in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : "\(Words.month(month)) \(String(month.year))")
-                                .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                                .frame(minHeight: 44, alignment: .leading)
-                            WeekdayRow()
-                            MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none) }
-                            if month == now { card(estimate).padding(.top, 10) }
-                        }
-                        .id(month)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 26) {
+                ForEach(Month.list(from: first, through: last), id: \.self) { month in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : "\(Words.month(month)) \(String(month.year))")
+                            .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                            .frame(minHeight: 44, alignment: .leading)
+                        WeekdayRow()
+                        MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none) }
+                        if month == now { card(estimate).padding(.top, 10) }
                     }
-                    if !model.paid { lookAhead(last) }
+                    .id(month)
                 }
-                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
+                if !model.paid { lookAhead(last) }
             }
-            .onAppear { scroll.scrollTo(now, anchor: .top) }
+            .scrollTargetLayout()
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
         }
+        // Opens on this month however many years come before it.
+        .scrollPosition(id: $shown, anchor: .top)
+        // Keeps the days from showing through the clock.
+        .safeAreaInset(edge: .top, spacing: 0) { Theme.screen.frame(height: 1).ignoresSafeArea(edges: .top) }
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 10) {
                 if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }

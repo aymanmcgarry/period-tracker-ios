@@ -161,6 +161,8 @@ struct PeriodPicker: View {
     /// Already logged, so they show paler.
     var logged: [Period] = []
     @State private var shown: Month
+    @Environment(\.isShort) private var isShort
+    @Environment(\.dynamicTypeSize) private var textSize
 
     init(picked: Binding<PickedDays>, latest: Day, logged: [Period] = [], month: Month? = nil) {
         _picked = picked; self.latest = latest; self.logged = logged
@@ -178,8 +180,12 @@ struct PeriodPicker: View {
             }
             WeekdayRow()
             MonthGrid(month: shown, rowHeight: 44, cell: cell).frame(minHeight: 264, alignment: .top)
-            Field(label: "Started", value: picked.start.map(Words.medium) ?? "Tap the first day", isSet: picked.start != nil)
-            Field(label: "Ended", value: picked.end.map(Words.medium) ?? (picked.start == nil ? "Then the last day" : "Tap the last day"), isSet: picked.end != nil)
+            // Side by side when there is little height, so the next step is never hidden under the buttons.
+            let fields = isShort && !textSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 12))
+            fields {
+                Field(label: "Started", value: picked.start.map(Words.medium) ?? "Tap the first day", isSet: picked.start != nil, isStacked: isShort)
+                Field(label: "Ended", value: picked.end.map(Words.medium) ?? (picked.start == nil ? "Then the last day" : "Tap the last day"), isSet: picked.end != nil, isStacked: isShort)
+            }
             if let start = picked.start, let end = picked.end {
                 Text(Words.days(end - start + 1)).font(.text(16, .semibold)).foregroundStyle(Theme.soft).frame(maxWidth: .infinity)
             }
