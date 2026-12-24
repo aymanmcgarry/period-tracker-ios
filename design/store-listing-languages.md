@@ -33,7 +33,7 @@ Captions are bold, with the key word larger.
 **Subtitle:** Periodo, ciclo y días fértiles
 **Keywords:** mi,regla,menstruacion,control,registro,seguimiento,diario,mujer,privado,simple,widget,recordatorio
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 meses, widgets, patrones e informes
+**Plan description:** 12 meses, widgets, informes y color mensual
 
 **Description**
 
@@ -61,6 +61,7 @@ Tus fechas se quedan en tu iPhone. Sin cuenta, sin anuncios, sin rastreo.
 
 Las fechas de Cyclamen son estimaciones a partir de lo que anotas. No es un método anticonceptivo ni un consejo médico. Habla con un médico antes de tomar decisiones de salud.
 
+Privacidad: https://jobcatcherapp.com/privacy/cyclamen
 Términos: https://jobcatcherapp.com/terms
 
 ## Português (Brasil)
@@ -69,7 +70,7 @@ Términos: https://jobcatcherapp.com/terms
 **Subtitle:** Menstruação e período fértil
 **Keywords:** meu,ciclo,controle,registro,diário,acompanhar,monitorar,mulher,feminino,privado,simples,lembrete
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 meses, widgets, padrões e relatórios
+**Plan description:** 12 meses, widgets, relatórios, cor do mês
 
 **Description**
 
@@ -97,6 +98,7 @@ Suas datas ficam no seu iPhone. Sem conta, sem anúncios, sem rastreamento.
 
 As datas do Cyclamen são estimativas a partir do que você registra. Ele não é um método anticoncepcional nem orientação médica. Fale com um médico antes de tomar decisões de saúde.
 
+Privacidade: https://jobcatcherapp.com/privacy/cyclamen
 Termos: https://jobcatcherapp.com/terms
 
 ## 日本語
@@ -105,7 +107,7 @@ Termos: https://jobcatcherapp.com/terms
 **Subtitle:** 生理日と周期が花びらでわかる
 **Keywords:** 生理アプリ,生理周期,生理記録,生理日予測,月経,せいり,周期管理,妊娠しやすい時期,シンプル,女性,日記,リマインダー,ウィジェット,オフライン,花
 **Plan name:** Cyclamen Plus
-**Plan description:** 12か月先の予定、ウィジェット、傾向、レポート
+**Plan description:** 12か月先の予定、ウィジェット、レポート、毎月の新色
 
 **Description**
 
@@ -133,6 +135,7 @@ Cyclamen Plus（月額プラン）：
 
 表示される日付は、記録をもとにした推定です。避妊には使えません。医学的な助言でもありません。健康に関する判断の前に、医師に相談してください。
 
+プライバシー：https://jobcatcherapp.com/privacy/cyclamen
 利用規約：https://jobcatcherapp.com/terms
 
 ## Deutsch
@@ -141,7 +144,7 @@ Cyclamen Plus（月額プラン）：
 **Subtitle:** Zyklus und fruchtbare Tage
 **Keywords:** menstruationskalender,menstruation,perioden,tracker,regelkalender,tagebuch,privat,einfach,widget
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 Monate, Widgets, Muster und Berichte
+**Plan description:** 12 Monate, Widgets, Berichte, neue Farben
 
 **Description**
 
@@ -169,6 +172,7 @@ Deine Daten bleiben auf deinem iPhone. Kein Konto, keine Werbung, kein Tracking.
 
 Die Termine in Cyclamen sind Schätzungen aus dem, was du einträgst. Die App ist kein Verhütungsmittel und kein medizinischer Rat. Sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst.
 
+Datenschutz: https://jobcatcherapp.com/privacy/cyclamen
 Nutzungsbedingungen: https://jobcatcherapp.com/terms
 
 ## Français (France et Canada)
@@ -177,7 +181,7 @@ Nutzungsbedingungen: https://jobcatcherapp.com/terms
 **Subtitle:** Suivi des règles et du cycle
 **Keywords:** menstruation,mes,jours,fertiles,journal,femme,privé,simple,rappel,widget,agenda,appli,fleur
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 mois, widgets, tendances et bilans
+**Plan description:** 12 mois, widgets, bilans, couleur du mois
 
 **Description**
 
@@ -205,6 +209,7 @@ Vos dates restent sur votre iPhone. Pas de compte, pas de publicité, pas de sui
 
 Les dates de Cyclamen sont des estimations à partir de ce que vous notez. L’app n’est ni une contraception ni un avis médical. Parlez à un médecin avant de prendre une décision médicale.
 
+Confidentialité: https://jobcatcherapp.com/privacy/cyclamen
 Conditions : https://jobcatcherapp.com/terms
 
 ## Español (España)
@@ -213,7 +218,7 @@ Conditions : https://jobcatcherapp.com/terms
 **Subtitle:** Regla, ciclo y días fértiles
 **Keywords:** mi,periodo,menstruación,diario,control,registro,seguimiento,mujer,privado,simple,widget,aviso
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 meses, widgets, patrones e informes
+**Plan description:** 12 meses, widgets, informes y color mensual
 
 **Description**
 
@@ -241,6 +246,7 @@ Tus fechas se quedan en tu iPhone. Sin cuenta, sin anuncios, sin rastreo.
 
 Las fechas de Cyclamen son estimaciones a partir de lo que apuntas. No es un método anticonceptivo ni un consejo médico. Habla con un médico antes de tomar decisiones de salud.
 
+Privacidad: https://jobcatcherapp.com/privacy/cyclamen
 Condiciones: https://jobcatcherapp.com/terms
 
 ## Italiano
@@ -249,7 +255,7 @@ Condiciones: https://jobcatcherapp.com/terms
 **Subtitle:** Ciclo, diario e giorni fertili
 **Keywords:** mestruazioni,mio,promemoria,donna,privato,semplice,widget,registro,mensile,previsione,fiore
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 mesi, widget, andamento e resoconti
+**Plan description:** 12 mesi, widget, resoconti, nuovi colori
 
 **Description**
 
@@ -277,6 +283,7 @@ Le tue date restano sul tuo iPhone. Nessun account, nessuna pubblicità, nessun 
 
 Le date di Cyclamen sono stime basate su ciò che registri. Non è un contraccettivo né un consiglio medico. Parla con un medico prima di prendere decisioni sulla salute.
 
+Privacy: https://jobcatcherapp.com/privacy/cyclamen
 Termini: https://jobcatcherapp.com/terms
 
 ## 한국어
@@ -285,7 +292,7 @@ Termini: https://jobcatcherapp.com/terms
 **Subtitle:** 생리주기와 가임기를 꽃잎으로 한눈에
 **Keywords:** 생리캘린더,생리기록,생리어플,월경주기,월경,생리일,주기,다이어리,여성,알림,위젯,심플,오프라인,꽃
 **Plan name:** Cyclamen Plus
-**Plan description:** 12개월 예정일, 위젯, 패턴, 리포트
+**Plan description:** 12개월 예정일, 위젯, 리포트, 매달 새 색상
 
 **Description**
 
@@ -313,6 +320,7 @@ Cyclamen Plus, 월간 구독:
 
 Cyclamen의 날짜는 기록을 바탕으로 한 예상이에요. 피임법도, 의학적 조언도 아니에요. 건강에 관한 결정을 하기 전에 의사와 상담하세요.
 
+개인정보 처리방침: https://jobcatcherapp.com/privacy/cyclamen
 이용 약관: https://jobcatcherapp.com/terms
 
 ## 繁體中文
@@ -321,7 +329,7 @@ Cyclamen의 날짜는 기록을 바탕으로 한 예상이에요. 피임법도, 
 **Subtitle:** 生理期與週期，一朵花看懂
 **Keywords:** 月經,生理期記錄,月經週期,經期追蹤,經期日曆,經期月曆,易孕期,日記,提醒,小工具,女性,簡單,離線,花
 **Plan name:** Cyclamen Plus
-**Plan description:** 12 個月預計日期、小工具、規律、報告
+**Plan description:** 12 個月預計日期、小工具、報告、每月新顏色
 
 **Description**
 
@@ -349,4 +357,5 @@ Cyclamen Plus（每月訂閱）：
 
 Cyclamen 的日期是依據你的記錄推算而來，不能用來避孕，也不是醫療建議。做出健康相關決定前，請先諮詢醫師。
 
+隱私權政策：https://jobcatcherapp.com/privacy/cyclamen
 條款：https://jobcatcherapp.com/terms

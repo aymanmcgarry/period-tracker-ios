@@ -6,10 +6,10 @@ Nothing here is submitted. The name still needs a trademark check, and the owner
 **Subtitle:** Cycle calendar, fertile days
 **Keywords (US):** simple,private,offline,menstrual,log,fertility,women,diary,reminder,widget,late,lock,flower,monthly
 
-Left out because the app does neither: ovulation, PMS. Closest search to win: "private period tracker" (4 of the top 9 apps are small). Recheck them 4 weeks before launch, and make separate pages for the US, UK, Australia and Canada from each store's own searches. Nine more languages are written in `store-listing-languages.md` and stay out of version 1.0.
+Left out because the app does neither: ovulation, PMS. Closest search to win: "private period tracker" (4 of the top 9 apps are small). Search again when gate 3 passes. The UK, Australia and Canada pages are below. Nine more languages are written in `store-listing-languages.md` and stay out of version 1.0.
 
 **Plan name (30 characters at most):** Cyclamen Plus
-**Plan description (45 at most):** 12 months ahead, widgets, patterns, reports
+**Plan description (45 at most):** 12 months, widgets, reports, monthly color
 
 **First picture:** Today, with the caption "Your cycle, drawn as petals"
 
@@ -39,6 +39,9 @@ Your dates stay on your iPhone. No account, no ads, no tracking.
 
 Cyclamen's dates are estimates from what you log. It is not birth control and not medical advice. Talk to a doctor before making medical decisions.
 
+Privacy: https://jobcatcherapp.com/privacy/cyclamen
+Terms: https://jobcatcherapp.com/terms
+
 **Rules for the pictures:** Apple's own iPhone frames, real screens from the app, no prices, bold captions with the key word larger, and "Apple Health" written exactly like that with no Apple logo.
 
 **Notes for the reviewer**
@@ -47,4 +50,16 @@ What subscribers get new each month: a report when a cycle ends, made from their
 
 The free app is complete without the plan. The purchase screen opens by itself once, on the first quiet day after the person has seen their cycle, with a Close button. After that it opens only from Calendar (Look ahead), Patterns, Settings or a widget. No review account is needed.
 
-**Links:** privacy https://jobcatcherapp.com/privacy/cyclamen, support https://jobcatcherapp.com/support/cyclamen, terms https://jobcatcherapp.com/terms (put the terms link at the end of the description too)
+**Links:** privacy https://jobcatcherapp.com/privacy/cyclamen, support https://jobcatcherapp.com/support/cyclamen, terms https://jobcatcherapp.com/terms
+
+## UK, Australia and Canada
+
+Same name, pictures and description as the US page, with "colour" for "color". The words come from the suggestions each store gave on Dec 24, 2026. The fertile window stays in the description but out of the subtitle and keywords, until the medical device answer for that country is settled.
+
+| Country | Subtitle | Keywords | Why these words |
+|---|---|---|---|
+| UK | Cycle calendar and diary | menstrual,simple,private,offline,my,log,women,dates,reminder,widget,lock,late,flower,monthly | "period diary" and "menstrual diary" are suggested here |
+| Australia | Menstrual cycle calendar | my,simple,private,offline,log,women,diary,dates,reminder,widget,lock,late,flower,monthly | "menstrual cycle calendar" is suggested here |
+| Canada | Menstrual cycle calendar, log | my,simple,private,offline,diary,women,dates,reminder,widget,lock,late,flower,monthly | "menstrual period tracker" and "my period log" are suggested here |
+
+Version 1.0 stays out of the EU countries.
