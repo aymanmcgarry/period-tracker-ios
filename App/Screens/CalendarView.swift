@@ -12,40 +12,45 @@ struct CalendarView: View {
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var copy: CopyFile?
-    @State private var shown: Month?
-
-    init(today: Day) { _shown = State(initialValue: Month(today)) }
+    @State private var isPlaced = false
 
     var body: some View {
         let estimate = model.estimate, now = Month(model.today)
         let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
         let last = model.paid ? max(now.advanced(by: 12), estimate.freeThrough) : estimate.freeThrough
         let marks = estimate.marks(in: first.first...last.last), noted = Set((model.journal.notes ?? []).map(\.day))
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 26) {
-                ForEach(Month.list(from: first, through: last), id: \.self) { month in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
-                            .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                            .frame(minHeight: 44, alignment: .leading)
-                        WeekdayRow()
-                        MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
-                        if month == now {
-                            if !model.journal.periods.isEmpty { planAround }
-                            card(estimate).padding(.top, 10)
+        ScrollViewReader { place in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 26) {
+                    ForEach(Month.list(from: first, through: last), id: \.self) { month in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
+                                .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                                .frame(minHeight: 44, alignment: .leading)
+                            WeekdayRow()
+                            MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
+                            if month == now {
+                                if !model.journal.periods.isEmpty { planAround }
+                                card(estimate).padding(.top, 10)
+                            }
                         }
+                        // Inside each month, so a month fills the width and scrolling to it never moves the page sideways.
+                        .padding(.horizontal, 24).id(month)
                     }
-                    .id(month)
+                    if !model.paid { lookAhead(last).padding(.horizontal, 24) }
                 }
-                if !model.paid { lookAhead(last) }
+                .padding(.top, 8).padding(.bottom, 20)
             }
-            .scrollTargetLayout()
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
+            // Opens on this month however many years come before it. The first jump only guesses how tall the months above are, so it jumps again once they are drawn.
+            .task {
+                guard !isPlaced else { return }
+                place.scrollTo(now, anchor: .top)
+                for _ in 0..<2 { try? await Task.sleep(for: .milliseconds(40)); place.scrollTo(now, anchor: .top) }
+                isPlaced = true
+            }
         }
-        // Opens on this month however many years come before it.
-        .scrollPosition(id: $shown, anchor: .top)
         // Keeps the days from showing through the clock.
-        .safeAreaInset(edge: .top, spacing: 0) { Theme.screen.frame(height: 1).ignoresSafeArea(edges: .top) }
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background { Theme.screen.ignoresSafeArea(edges: .top) } }
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 10) {
                 if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }

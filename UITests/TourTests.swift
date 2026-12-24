@@ -59,8 +59,7 @@ final class TourTests: Robot {
         need(app.buttons["Calendar"], 30)
         app.buttons["Calendar"].tap()
         let day = app.buttons["Saturday, December 12"]
-        need(day)
-        sleep(1)
+        needMonthOnTop(app, "December")
         picture("08-calendar")
         XCTAssertTrue(day.isHittable, "the calendar opens on this month")
         XCTAssertEqual(day.value as? String, "Period")
@@ -218,8 +217,7 @@ final class TourTests: Robot {
         need(app.buttons["Calendar"], 30)
         app.buttons["Calendar"].tap()
         let day = app.buttons["Sunday, December 13"]
-        need(day)
-        sleep(1)
+        needMonthOnTop(app, "December")
         picture("30-calendar-with-notes")
         XCTAssertEqual(day.value as? String, "Period, Has a note")
         day.tap()

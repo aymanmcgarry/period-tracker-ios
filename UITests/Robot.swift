@@ -25,6 +25,14 @@ class Robot: XCTestCase {
         return all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
     }
 
+    /// The calendar opens with this month at the top and the page straight.
+    func needMonthOnTop(_ app: XCUIApplication, _ month: String, line: UInt = #line) {
+        need(app.staticTexts[month], line: line)
+        sleep(1)
+        let place = app.staticTexts[month].frame
+        XCTAssertTrue((20...160).contains(place.minY) && place.minX >= 20, "\(month) is at \(place)", line: line)
+    }
+
     /// Rows made of a title and a smaller line read as one label.
     func row(_ app: XCUIApplication, _ title: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch

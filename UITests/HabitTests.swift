@@ -153,6 +153,7 @@ final class HabitTests: Robot {
         app.buttons["Calendar"].tap()
         need(app.staticTexts["December"], 5)
         print("Calendar with 40 years of dates opened in \(Date.now.timeIntervalSince(before)) seconds")
+        needMonthOnTop(app, "December")
         for _ in 0..<5 { app.swipeDown(velocity: .fast) }
         for _ in 0..<5 { app.swipeUp(velocity: .fast) }
         app.buttons["Patterns"].tap()
