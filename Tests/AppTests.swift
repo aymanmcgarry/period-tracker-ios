@@ -104,6 +104,32 @@ final class AppTests: XCTestCase {
         }
     }
 
+    /// iPhone keeps only how see-through each spot is when it tints a widget, so nothing solid may sit behind the petals.
+    func testTintedWidgetsStillShowToday() throws {
+        var state = WidgetState.sample
+        state.oneColor = true
+        for (name, face, size) in [("small", AnyView(SmallFace(state: state)), CGSize(width: 158, height: 158)), ("medium", AnyView(MediumFace(state: state)), CGSize(width: 338, height: 158))] {
+            let picture = try XCTUnwrap(ImageRenderer(content: face.frame(width: size.width, height: size.height)).cgImage)
+            let width = picture.width, height = picture.height
+            var alpha = [UInt8](repeating: 0, count: width * height)
+            let context = try XCTUnwrap(CGContext(data: &alpha, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue))
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+            let clear = alpha.filter { $0 == 0 }.count, solid = alpha.filter { $0 > 250 }.count
+            let shades = alpha.filter { (40...180).contains($0) }.count
+            XCTAssertGreaterThan(clear, alpha.count / 8, "\(name): something is painted behind everything")
+            XCTAssertGreaterThan(solid, alpha.count / 200, "\(name): today and the words stand out")
+            XCTAssertGreaterThan(shades, alpha.count / 10, "\(name): the other petals are lighter")
+        }
+    }
+
+    func testDatesAreSavedAsPlainDays() throws {
+        let model = AppModel()
+        XCTAssertNil(model.save(Period(start: Day(2026, 1, 5), end: Day(2026, 1, 9))))
+        let text = try String(contentsOf: Store.file, encoding: .utf8)
+        XCTAssertTrue(text.contains("\"2026-01-05\"") && text.contains("\"2026-01-09\""), text)
+    }
+
     func testTheDoctorPageIsOnePageAndSaysNoName() throws {
         let url = try XCTUnwrap(DoctorPage(estimate: filled().estimate).pdf())
         let document = try XCTUnwrap(CGPDFDocument(url as CFURL))
