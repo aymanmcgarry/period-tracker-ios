@@ -1,0 +1,14 @@
+# Cyclamen
+
+A private period tracker for iPhone. You log when a period starts and ends. It shows your cycle day, your estimated fertile window and your next period.
+
+- `Shared/Core`: the date rules, with no Apple frameworks. `swift test` runs their tests on any computer.
+- `Shared`: storage, colors, the flower and widget faces, used by the app and the widgets.
+- `App`: the screens. `Widgets`: Home and Lock Screen widgets.
+- `Tests`, `UITests`: run on a Mac. The UI tests walk through all 24 steps and take a picture of each.
+- `scripts/make_project.py` writes the Xcode project. New Swift files are picked up without running it.
+- `design`: the approved look, logo and steps.
+
+To build and test on GitHub's Mac, change `ci/mac-run.txt` and push. The pictures land in the run's `out` file.
+
+Fonts: Epilogue and Hanken Grotesk, both under the SIL Open Font License (see `Shared/Fonts`).

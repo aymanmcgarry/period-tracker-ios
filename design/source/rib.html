@@ -1,0 +1,24 @@
+<body style="margin:0;background:transparent"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search);const S=+(q.get('s')||900);const day=+(q.get('day')||13);const mode=q.get('m')||'ring';
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(S,S);r.toneMapping=T.NoToneMapping;document.body.appendChild(r.domElement);
+const sc=new T.Scene();const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.75;
+const cam=new T.PerspectiveCamera(28,1,.1,100);cam.position.set(0,0,+(q.get('z')||9.6));
+const st=[[0,'#e4002b'],[4.6,'#ff1f3d'],[6,'#ff6a2b'],[9.6,'#ffa51f'],[10.8,'#12b5c9'],[13.5,'#0a6cff'],[16,'#2a4bff'],[18,'#7a35f0'],[23,'#c02be0'],[26.5,'#ff2b8f'],[28,'#e4002b']].map(([d,c])=>[d,new T.Color(c)]);
+const col=d=>{for(let i=1;i<st.length;i++)if(d<=st[i][0]){const t=(d-st[i-1][0])/(st[i][0]-st[i-1][0]);return st[i-1][1].clone().lerp(st[i][1],t)}return st[0][1]};
+const N=700,M=24,tw=+(q.get('tw')||3),W=+(q.get('w')||1.05);
+const P=[],C=[],I=[];
+const g=(u,v)=>{const a=Math.PI/2-u*2*Math.PI;const R=1.62+.05*Math.sin(3*u*2*Math.PI);const c=new T.Vector3(R*Math.cos(a),R*Math.sin(a),.22*Math.sin(tw*u*2*Math.PI));
+ const ph=u*2*Math.PI*tw/2*2/2+0.5+.45*Math.sin(u*2*Math.PI*tw);const n=new T.Vector3(Math.cos(a),Math.sin(a),0),b=new T.Vector3(0,0,1);
+ const x=(v-.5)*W;const bend=.16*Math.sin(v*Math.PI);
+ return c.add(n.clone().multiplyScalar(x*Math.cos(ph)-bend*Math.sin(ph))).add(b.clone().multiplyScalar(x*Math.sin(ph)+bend*Math.cos(ph)))};
+for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const p=g(i/N,j/M);P.push(p.x,p.y,p.z);const c=col(i/N*28);C.push(c.r,c.g,c.b)}
+for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,b,a+1,b,b+1,a+1)}
+const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);G.computeVertexNormals();
+const mt=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:0,sheen:.6,sheenRoughness:.4,sheenColor:new T.Color('#fff'),clearcoat:.35,clearcoatRoughness:.35});
+const m=new T.Mesh(G,mt);m.receiveShadow=true;sc.add(m);
+if(day>0){const p=g((day-.5)/28,.5);const b=new T.Mesh(new T.SphereGeometry(.27,64,64),new T.MeshPhysicalMaterial({color:'#fff',roughness:.18,clearcoat:1}));b.position.set(p.x*1.02,p.y*1.02,.72);b.castShadow=true;sc.add(b)}
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const L=new T.DirectionalLight('#fff',2.1);L.position.set(-3,4,6);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-3;L.shadow.camera.right=3;L.shadow.camera.top=3;L.shadow.camera.bottom=-3;L.shadow.radius=6;L.shadow.bias=-.002;L.shadow.normalBias=.03;sc.add(L);
+r.render(sc,cam);window.ok=1;
+</script></body>

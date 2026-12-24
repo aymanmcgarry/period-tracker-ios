@@ -1,0 +1,12 @@
+# Rules for this repo
+
+- Approved by the owner on Dec 24, 2026: look 1 (Petals), logo A (Bloom), $14.99 once with no subscription, and the 24 steps. A price change needs their approval.
+- Native SwiftUI and Apple frameworks only. No server, account, ads, tracking, analytics or outside package.
+- Free Mac build minutes only, shared by several apps. Batch changes, run `swift test` first, and never turn on paid overage.
+- Every fertile window says it is an estimate. Never say or hint that the app prevents pregnancy.
+- Widgets and reminders never say "period", "cycle" or "fertile".
+- Dates never go to iCloud. The file stays out of backups, and only logged dates (never estimates) go to Apple Health.
+- Logging, privacy, the lock, Apple Health and saved copies stay free.
+- The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.
+- Never put the owner's name or email in the app, its listing or its files.
+- Submitting to the App Store needs the owner's go-ahead.
