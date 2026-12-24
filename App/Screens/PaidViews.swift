@@ -3,7 +3,7 @@ import SwiftUI
 /// Step 17. Opens only when someone asks for a paid thing.
 struct PayView: View {
     @Environment(AppModel.self) private var model
-    @Environment(Purchases.self) private var purchases
+    @Environment(Unlock.self) private var unlock
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var showsPrivacy = false
@@ -37,15 +37,7 @@ struct PayView: View {
                     Spacer(minLength: 14)
                     Text("Every expected period with its date, plus widgets, patterns and a doctor page. Later dates are rougher.")
                         .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
-                    Button { Task { await purchases.buy() } } label: {
-                        if purchases.busy { ProgressView().tint(Theme.wine) } else {
-                            Text(purchases.product.map { "Unlock for \($0.displayPrice), once" } ?? (purchases.couldNotLoad ? "Price unavailable" : "Loading the price"))
-                        }
-                    }
-                    .buttonStyle(BigButton(Theme.gold, Theme.wine)).disabled(purchases.product == nil || purchases.busy).padding(.top, 16)
-                    if purchases.couldNotLoad {
-                        Button("The App Store can’t be reached. Try again") { Task { await purchases.load() } }.buttonStyle(QuietButton(ink: .white))
-                    }
+                    payButton.buttonStyle(BigButton(Theme.gold, Theme.wine)).padding(.top, 16)
                     Text("No subscription. Tracking stays free.").font(.text(13.5, .semibold, .footnote)).frame(maxWidth: .infinity).padding(.top, 10)
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 8) { links }
@@ -58,16 +50,24 @@ struct PayView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(Theme.wine.ignoresSafeArea())
-        .task { await purchases.load() }
+        .task { await unlock.fetchPrice() }
         .onChange(of: model.paid) { _, paid in if paid { unlocked() } }
-        .alert(purchases.message ?? "", isPresented: Binding { purchases.message != nil } set: { if !$0 { purchases.message = nil } }) {}
+        .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil } set: { if !$0 { unlock.notice = nil } }) {}
         .fullScreenCover(isPresented: $showsPrivacy) { PrivacyView() }
+    }
+
+    @ViewBuilder private var payButton: some View {
+        switch unlock.status {
+        case .ready(let price): Button("Unlock for \(price), once") { Task { await unlock.pay() } }
+        case .unreachable: Button("Can’t reach the App Store. Try again") { Task { await unlock.fetchPrice() } }
+        case .loading, .working: Button {} label: { ProgressView().tint(Theme.wine) }.disabled(true).accessibilityLabel("One moment")
+        }
     }
 
     @ViewBuilder private var links: some View {
         link("Not now") { dismiss() }
-        link("Restore") { Task { await purchases.restore() } }
-        link("Terms") { openURL(URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) }
+        link("Restore") { Task { await unlock.restore() } }
+        link("Terms") { openURL(Links.terms) }
         link("Privacy") { showsPrivacy = true }
     }
 

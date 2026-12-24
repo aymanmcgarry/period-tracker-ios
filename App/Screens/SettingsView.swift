@@ -87,12 +87,13 @@ struct ReminderTimes: View {
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(Lock.self) private var lock
-    @Environment(Purchases.self) private var purchases
+    @Environment(Unlock.self) private var unlock
     @Environment(\.dismiss) private var dismiss
     @State private var copy: CopyFile?
     @State private var asksDelete = false
     @State private var cover: Cover?
     @State private var notice: String?
+    @Environment(\.openURL) private var openURL
 
     enum Cover: Identifiable { case how, privacy, older, pay, year; var id: Self { self } }
 
@@ -128,13 +129,17 @@ struct SettingsView: View {
                     link("How estimates work") { cover = .how }
                     line
                     link("Privacy") { cover = .privacy }
+                    if let contact = Links.contact {
+                        line
+                        link("Contact") { openURL(contact) }
+                    }
                     line
                     if model.paid {
                         label("Everything is unlocked", "To add a widget, hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
                     } else {
                         link("See the next 12 months", "Plus widgets, patterns and a doctor page") { cover = .pay }
                         line
-                        link("Restore purchase") { Task { await purchases.restore() } }
+                        link("Restore purchase") { Task { await unlock.restore() } }
                     }
                 }
                 Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
@@ -160,7 +165,7 @@ struct SettingsView: View {
         } message: {
             Text(model.settings.healthOn ? "This can’t be undone. Dates already saved in Apple Health stay there until you delete them in Health." : "This can’t be undone.")
         }
-        .alert(purchases.message ?? "", isPresented: Binding { purchases.message != nil && cover == nil } set: { if !$0 { purchases.message = nil } }) {}
+        .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
         .alert(notice ?? "", isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
     }
 
@@ -229,7 +234,7 @@ struct HowView: View {
                 part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
                 part("See a doctor if", "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.")
                 Note(text: "Not birth control, and not medical advice.")
-                Link("The method, from Apple", destination: URL(string: "https://support.apple.com/120356")!).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
+                Link("The method, from Apple", destination: Links.method).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
             }
             .padding(.top, 20)
         } bottom: { EmptyView() }
@@ -256,6 +261,7 @@ struct PrivacyView: View {
                 text("A saved copy and a doctor page are ordinary files. Anyone you give them to can read them.")
                 text("Anyone who can unlock this iPhone could open the app. The lock in Settings adds one more step.")
                 text("Apple handles payments. We never see who paid.")
+                if let page = Links.privacyPage { Link("This page on the web", destination: page).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44) }
             }
             .padding(.top, 20)
         } bottom: { EmptyView() }

@@ -19,10 +19,10 @@ jobs:
   app:
     needs: rules
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/simulator.sh
+      - run: python3 scripts/mac_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out, path: out, retention-days: 5 }

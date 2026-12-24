@@ -53,6 +53,7 @@ struct MainView: View {
     @Environment(AppModel.self) private var model
     @State private var tab = Tab.today
     @State private var offersReminder = false
+    @State private var explainsWidgets = false
 
     var body: some View {
         Group {
@@ -65,6 +66,11 @@ struct MainView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) { bar }
         .fullScreenCover(isPresented: $offersReminder) { ReminderOffer() }
+        .onOpenURL { _ in
+            // A tap on a widget that isn't unlocked yet.
+            if !model.paid, !offersReminder { explainsWidgets = true }
+        }
+        .fullScreenCover(isPresented: $explainsWidgets) { PayView { explainsWidgets = false } }
         .onChange(of: tab) {
             // Offered once, after they have seen their answer and move on.
             if !model.settings.reminderOffered, !model.settings.reminderOn { offersReminder = true }

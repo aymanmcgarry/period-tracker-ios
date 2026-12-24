@@ -1,11 +1,11 @@
 {
-  "identifier": "C1C1A001",
+  "identifier": "7E1B40C2",
   "nonRenewingSubscriptions": [],
   "products": [
     {
       "displayPrice": "14.99",
       "familyShareable": false,
-      "internalID": "C1C1A002",
+      "internalID": "7E1B40C3",
       "localizations": [
         {
           "description": "12 months ahead, widgets, patterns, doctor page",

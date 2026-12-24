@@ -28,7 +28,7 @@ struct Provider: TimelineProvider {
 
 struct DayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "day", provider: Provider()) { DayWidgetView(state: $0.state) }
+        StaticConfiguration(kind: "day", provider: Provider()) { DayWidgetView(state: $0.state).widgetURL($0.state.link) }
             .configurationDisplayName("Day")
             .description("Your day and how many are left.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])

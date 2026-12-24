@@ -50,6 +50,13 @@ final class AppTests: XCTestCase {
         for days in 1..<8 { XCTAssertFalse(Reminder.text(daysBefore: days).lowercased().contains("period")) }
     }
 
+    func testWidgetsNeverSellAnything() {
+        let estimate = filled().estimate
+        for state in [WidgetState(), WidgetState(estimate: estimate), WidgetState(estimate: estimate, paid: true), WidgetState(paid: true)] {
+            for word in ["unlock", "buy", "pay", "$", "upgrade", "free"] { XCTAssertFalse(state.line.lowercased().contains(word), state.line) }
+        }
+    }
+
     func testTheDoctorPageIsOnePageAndSaysNoName() throws {
         let url = try XCTUnwrap(DoctorPage(estimate: filled().estimate).pdf())
         let document = try XCTUnwrap(CGPDFDocument(url as CFURL))

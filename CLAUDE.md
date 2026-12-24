@@ -4,7 +4,9 @@
 - Native SwiftUI and Apple frameworks only. No server, account, ads, tracking, analytics or outside package.
 - Free Mac build minutes only, shared by several apps. Batch changes, run `swift test` first, and never turn on paid overage.
 - Every fertile window says it is an estimate. Never say or hint that the app prevents pregnancy.
-- Widgets and reminders never say "period", "cycle" or "fertile".
+- Widgets and reminders never say "period", "cycle" or "fertile", and never mention a price, a purchase or an upgrade.
+- Contact address and privacy page are placeholders in `App/Links.swift`. `scripts/before_submitting.py` must pass before submission.
+- Don't copy starter code from the owner's other apps.
 - Dates never go to iCloud. The file stays out of backups, and only logged dates (never estimates) go to Apple Health.
 - Logging, privacy, the lock, Apple Health and saved copies stay free.
 - The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.

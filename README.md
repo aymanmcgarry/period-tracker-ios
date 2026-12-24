@@ -9,6 +9,12 @@ A private period tracker for iPhone. You log when a period starts and ends. It s
 - `scripts/make_project.py` writes the Xcode project. New Swift files are picked up without running it.
 - `design`: the approved look, logo and steps.
 
+## Before it goes to the App Store
+
+- Fill in the two placeholders in `App/Links.swift`: a contact address and the public privacy page. Neither may show the owner's name. `python3 scripts/before_submitting.py` fails until both are set.
+- Pass on a real iPhone and a real iPad, with each permission refused once.
+- Declare the medical device status, and get the owner's go-ahead.
+
 To build and test on GitHub's Mac, change `ci/mac-run.txt` and push. The pictures land in the run's `out` file.
 
 Fonts: Epilogue and Hanken Grotesk, both under the SIL Open Font License (see `Shared/Fonts`).
