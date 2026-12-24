@@ -132,16 +132,16 @@
    "zh-Hant": "自己保存的檔案，換手機時可用",
    "es": "Un archivo tuyo, para cambiar de móvil"
   },
-  "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.": {
-   "es-MX": "Un periodo dura más de 7 días, tus ciclos duran menos de 21 o más de 35 días, o dejas de tener periodos.",
-   "pt-BR": "Uma menstruação durar mais de 7 dias, os ciclos durarem menos de 21 ou mais de 35 dias, ou a menstruação parar de vir.",
-   "ja": "生理が7日より長い、周期が21日より短いか35日より長い、または生理が来なくなったとき。",
-   "de": "Eine Periode über 7 Tage dauert, Zyklen kürzer als 21 oder länger als 35 Tage sind oder deine Periode längere Zeit ausbleibt.",
-   "fr": "Vos règles durent plus de 7 jours, vos cycles font moins de 21 ou plus de 35 jours, ou vous n’avez plus vos règles.",
-   "it": "Le mestruazioni durano più di 7 giorni, i cicli durano meno di 21 o più di 35 giorni, oppure le mestruazioni non arrivano più.",
-   "ko": "생리가 7일보다 길거나, 주기가 21일보다 짧거나 35일보다 길거나, 생리를 더 이상 하지 않을 때.",
-   "zh-Hant": "經期超過 7 天、週期少於 21 天或超過 35 天，或月經停止。",
-   "es": "Un periodo dura más de 7 días, tus ciclos duran menos de 21 o más de 35 días, o dejas de tener periodos."
+  "A period lasts over 8 days, cycles run under 24 or over 38 days, or your periods stop.": {
+   "es-MX": "Un periodo dura más de 8 días, tus ciclos duran menos de 24 o más de 38 días, o dejas de tener periodos.",
+   "pt-BR": "Uma menstruação durar mais de 8 dias, os ciclos durarem menos de 24 ou mais de 38 dias, ou a menstruação parar de vir.",
+   "ja": "生理が8日より長い、周期が24日より短いか38日より長い、または生理が来なくなったとき。",
+   "de": "Eine Periode über 8 Tage dauert, Zyklen kürzer als 24 oder länger als 38 Tage sind oder deine Periode längere Zeit ausbleibt.",
+   "fr": "Vos règles durent plus de 8 jours, vos cycles font moins de 24 ou plus de 38 jours, ou vous n’avez plus vos règles.",
+   "it": "Le mestruazioni durano più di 8 giorni, i cicli durano meno di 24 o più di 38 giorni, oppure le mestruazioni non arrivano più.",
+   "ko": "생리가 8일보다 길거나, 주기가 24일보다 짧거나 38일보다 길거나, 생리를 더 이상 하지 않을 때.",
+   "zh-Hant": "經期超過 8 天、週期少於 24 天或超過 38 天，或月經停止。",
+   "es": "Un periodo dura más de 8 días, tus ciclos duran menos de 24 o más de 38 días, o dejas de tener periodos."
   },
   "A quiet note {0} before your next period. It never says the word period.": {
    "es-MX": "Un aviso discreto {0} antes de tu próximo periodo. Nunca dice la palabra periodo.",
@@ -660,16 +660,16 @@
    "zh-Hant": "週期報告",
    "es": "Informes de ciclo"
   },
-  "Cycles under 21 or over 35 days are worth telling a doctor.": {
-   "es-MX": "Vale la pena comentarle a un médico los ciclos de menos de 21 o más de 35 días.",
-   "pt-BR": "Vale contar a um médico sobre ciclos com menos de 21 ou mais de 35 dias.",
-   "ja": "周期が21日より短い、または35日より長いときは、医師に相談しましょう。",
-   "de": "Sprich bei Zyklen unter 21 oder über 35 Tagen mit einer Ärztin oder einem Arzt.",
-   "fr": "Parlez à un médecin des cycles de moins de 21 ou de plus de 35 jours.",
-   "it": "Vale la pena parlare con un medico dei cicli sotto i 21 o sopra i 35 giorni.",
-   "ko": "주기가 21일보다 짧거나 35일보다 길면 의사와 상담해 보세요.",
-   "zh-Hant": "週期少於 21 天或超過 35 天時，建議告訴醫師。",
-   "es": "Conviene comentar con un médico los ciclos de menos de 21 o más de 35 días."
+  "Cycles under 24 or over 38 days are worth telling a doctor.": {
+   "es-MX": "Vale la pena comentarle a un médico los ciclos de menos de 24 o más de 38 días.",
+   "pt-BR": "Vale contar a um médico sobre ciclos com menos de 24 ou mais de 38 dias.",
+   "ja": "周期が24日より短い、または38日より長いときは、医師に相談しましょう。",
+   "de": "Sprich bei Zyklen unter 24 oder über 38 Tagen mit einer Ärztin oder einem Arzt.",
+   "fr": "Parlez à un médecin des cycles de moins de 24 ou de plus de 38 jours.",
+   "it": "Vale la pena parlare con un medico dei cicli sotto i 24 o sopra i 38 giorni.",
+   "ko": "주기가 24일보다 짧거나 38일보다 길면 의사와 상담해 보세요.",
+   "zh-Hant": "週期少於 24 天或超過 38 天時，建議告訴醫師。",
+   "es": "Conviene comentar con un médico los ciclos de menos de 24 o más de 38 días."
   },
   "Day": {
    "es-MX": "Día",
@@ -1694,16 +1694,16 @@
    "zh-Hant": "其他日期",
    "es": "Otro día"
   },
-  "Over 7 days is worth telling a doctor.": {
-   "es-MX": "Si dura más de 7 días, vale la pena comentarlo con un médico.",
-   "pt-BR": "Se passar de 7 dias, vale contar a um médico.",
-   "ja": "7日を超えるときは、医師に相談しましょう。",
-   "de": "Dauert sie über 7 Tage, sprich mit einer Ärztin oder einem Arzt.",
-   "fr": "Au-delà de 7 jours, parlez-en à un médecin.",
-   "it": "Se superano i 7 giorni, parlane con un medico.",
-   "ko": "7일이 넘으면 의사와 상담해 보세요.",
-   "zh-Hant": "超過 7 天時，建議告訴醫師。",
-   "es": "Si dura más de 7 días, conviene comentarlo con un médico."
+  "Over 8 days is worth telling a doctor.": {
+   "es-MX": "Si dura más de 8 días, vale la pena comentarlo con un médico.",
+   "pt-BR": "Se passar de 8 dias, vale contar a um médico.",
+   "ja": "8日を超えるときは、医師に相談しましょう。",
+   "de": "Dauert sie über 8 Tage, sprich mit einer Ärztin oder einem Arzt.",
+   "fr": "Au-delà de 8 jours, parlez-en à un médecin.",
+   "it": "Se superano i 8 giorni, parlane con un medico.",
+   "ko": "8일이 넘으면 의사와 상담해 보세요.",
+   "zh-Hant": "超過 8 天時，建議告訴醫師。",
+   "es": "Si dura más de 8 días, conviene comentarlo con un médico."
   },
   "Page for my doctor": {
    "es-MX": "Página para mi médico",
@@ -1804,16 +1804,16 @@
    "zh-Hant": "經期 {0} 天後開始",
    "es": "Periodo en {0} días"
   },
-  "Periods over 7 days are worth telling a doctor.": {
-   "es-MX": "Vale la pena comentarle a un médico los periodos de más de 7 días.",
-   "pt-BR": "Vale contar a um médico sobre menstruações com mais de 7 dias.",
-   "ja": "生理が7日より長いときは、医師に相談しましょう。",
-   "de": "Sprich bei Perioden über 7 Tage mit einer Ärztin oder einem Arzt.",
-   "fr": "Parlez à un médecin des règles de plus de 7 jours.",
-   "it": "Vale la pena parlare con un medico delle mestruazioni oltre i 7 giorni.",
-   "ko": "생리가 7일보다 길면 의사와 상담해 보세요.",
-   "zh-Hant": "經期超過 7 天時，建議告訴醫師。",
-   "es": "Conviene comentar con un médico los periodos de más de 7 días."
+  "Periods over 8 days are worth telling a doctor.": {
+   "es-MX": "Vale la pena comentarle a un médico los periodos de más de 8 días.",
+   "pt-BR": "Vale contar a um médico sobre menstruações com mais de 8 dias.",
+   "ja": "生理が8日より長いときは、医師に相談しましょう。",
+   "de": "Sprich bei Perioden über 8 Tage mit einer Ärztin oder einem Arzt.",
+   "fr": "Parlez à un médecin des règles de plus de 8 jours.",
+   "it": "Vale la pena parlare con un medico delle mestruazioni oltre i 8 giorni.",
+   "ko": "생리가 8일보다 길면 의사와 상담해 보세요.",
+   "zh-Hant": "經期超過 8 天時，建議告訴醫師。",
+   "es": "Conviene comentar con un médico los periodos de más de 8 días."
   },
   "Pick": {
    "es-MX": "Elegir",
@@ -3475,6 +3475,17 @@
    "it": "L’app lascia un margine prima e dopo le mestruazioni previste. Il margine cresce più guardi lontano e più i tuoi cicli variano.",
    "ko": "앱은 예상되는 생리 앞뒤로 여유를 둬요. 먼 날짜일수록, 주기가 들쭉날쭉할수록 여유가 커져요.",
    "zh-Hant": "App 會在每次預計經期的前後預留幾天。看得越遠、週期變化越大，預留的天數就越多。"
+  },
+  "When to see a doctor, from the US Office on Women’s Health": {
+   "es-MX": "Cuándo consultar a un médico, según la Oficina para la Salud de la Mujer de EE. UU. (en inglés)",
+   "pt-BR": "Quando procurar um médico, segundo o Escritório de Saúde da Mulher dos EUA (em inglês)",
+   "ja": "医師に相談する目安：米国女性健康局（英語）",
+   "de": "Wann ärztlicher Rat sinnvoll ist, vom US-Amt für Frauengesundheit (Englisch)",
+   "fr": "Quand consulter, selon le Bureau de la santé des femmes des États-Unis (en anglais)",
+   "es": "Cuándo consultar a un médico, según la Oficina para la Salud de la Mujer de EE. UU. (en inglés)",
+   "it": "Quando consultare un medico, dall’Ufficio statunitense per la salute della donna (in inglese)",
+   "ko": "의사와 상담할 때: 미국 여성건강국 (영어)",
+   "zh-Hant": "何時該就醫：美國婦女健康辦公室（英文）"
   }
  },
  "permissions": {

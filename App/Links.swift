@@ -7,6 +7,8 @@ enum Links {
     static let privacyPage = URL(string: "https://jobcatcherapp.com/privacy/cyclamen")!
 
     static let terms = URL(string: "https://jobcatcherapp.com/terms")!
+    /// Where the numbers under "See a doctor if" come from: cycles of 24 to 38 days, bleeding of 8 days at most.
+    static let doctor = URL(string: "https://womenshealth.gov/menstrual-cycle/your-menstrual-cycle")!
     static let method = URL(string: "https://support.apple.com/120356")!
 
     static let contact = URL(string: "mailto:\(contactAddress)")!

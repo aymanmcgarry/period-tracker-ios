@@ -262,8 +262,9 @@ struct HowView: View {
                 if model.mayShowFertileWindow { part("Fertile window", "Six days, ending about 13 days before your next expected period. If your cycles vary, it gets wider.") }
                 part("Plan around it", "The app leaves room before and after each expected period. The room grows the further ahead you look and the more your cycles vary.")
                 part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
-                part("See a doctor if", "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.")
+                part("See a doctor if", "A period lasts over 8 days, cycles run under 24 or over 38 days, or your periods stop.")
                 Note(text: "Not birth control, and not medical advice.")
+                Link("When to see a doctor, from the US Office on Women’s Health", destination: Links.doctor).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
                 Link("The method, from Apple", destination: Links.method).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
             }
             .padding(.top, 20)
