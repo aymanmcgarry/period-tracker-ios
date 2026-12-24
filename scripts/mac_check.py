@@ -99,7 +99,7 @@ for model, version, runs in PLANS[plan]:
             sys.exit("The app did not build.")
         built = True
     sim("bootstatus", device, "-b")
-    sim("status_bar", device, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100")
+    sim("status_bar", device, "override", "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100", "--cellularMode", "active", "--cellularBars", "4", "--wifiBars", "3")
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
