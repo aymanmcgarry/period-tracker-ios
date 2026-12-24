@@ -79,7 +79,10 @@ struct Page<Content: View, Bottom: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .clockCover(fill)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 6) { bottom }.padding(.horizontal, 28).padding(.vertical, 8).frame(maxWidth: .infinity).background(fill)
+            // Without buttons there is no bar, so the text runs to the bottom of the screen.
+            if Bottom.self != EmptyView.self {
+                VStack(spacing: 6) { bottom }.padding(.horizontal, 28).padding(.vertical, 8).frame(maxWidth: .infinity).background(fill)
+            }
         }
         .background(fill.ignoresSafeArea())
         .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { isShort = $0 }

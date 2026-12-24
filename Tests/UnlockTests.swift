@@ -20,6 +20,14 @@ final class UnlockTests: XCTestCase {
         shop.resetToDefaultState()
         shop.disableDialogs = true
         shop.clearTransactions()
+        // A purchase from a robot that used this simulator before can take a moment to go.
+        for _ in 0..<40 {
+            var isEmpty = true
+            for await _ in Transaction.currentEntitlements { isEmpty = false }
+            if isEmpty { break }
+            shop.clearTransactions()
+            try await Task.sleep(for: .seconds(0.25))
+        }
         try Store.save(Saved())
         let model = AppModel(), unlock = Unlock(model)
         await unlock.fetchPrice()

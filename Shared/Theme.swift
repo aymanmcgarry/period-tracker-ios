@@ -7,7 +7,7 @@ enum Theme {
     static let gold = Color(hex: 0xFFB81C)
     static let red = Color(hex: 0xE5132B)
     static let blush = Color(hex: 0xFFE3EE)
-    static let onMagenta = Color(hex: 0xFFF2F7)
+    static let onMagenta = Color.white
 
     // These change in dark mode.
     static let paper = Color(light: 0xFFFFFF, dark: 0x24000F)

@@ -9,12 +9,14 @@ struct CalendarView: View {
     enum Cover: Identifiable { case older, pay, year, dates; var id: Self { self } }
 
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var size
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var copy: CopyFile?
     /// Another page is in front, so there is no use in scrolling yet.
     let isCovered: Bool
-    @State private var isPlaced = false
+    /// The text size this month was last placed for. A new size moves every month, so it is placed again.
+    @State private var placed: DynamicTypeSize?
     @State private var top: CGFloat?
 
     var body: some View {
@@ -47,8 +49,8 @@ struct CalendarView: View {
                 .padding(.top, 8).padding(.bottom, 20)
             }
             // Opens on this month however many years come before it. A jump only guesses how tall the months above are, so it repeats until the month stays put.
-            .task(id: isCovered) {
-                guard !isCovered, !isPlaced else { return }
+            .task(id: isCovered ? nil : size) {
+                guard !isCovered, placed != size else { return }
                 var last: CGFloat?
                 for _ in 0..<40 {
                     place.scrollTo(now, anchor: .top)
@@ -56,7 +58,7 @@ struct CalendarView: View {
                     if let top, let last, abs(top - last) < 1, abs(top) < 200 { break }
                     last = top
                 }
-                isPlaced = true
+                placed = size
             }
         }
         .clockCover(Theme.screen)
@@ -142,8 +144,10 @@ struct CalendarView: View {
     private var planAround: some View {
         Button { cover = .dates } label: {
             HStack(spacing: 14) {
-                Image(systemName: "suitcase.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 46, height: 46).background(Theme.magenta, in: .rect(cornerRadius: 15))
+                if !size.isAccessibilitySize {
+                    Image(systemName: "suitcase.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 46, height: 46).background(Theme.magenta, in: .rect(cornerRadius: 15))
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Plan around it").font(.text(18, .bold)).foregroundStyle(Theme.ink)
                     Text("Will a trip or a wedding land on your period?").font(.text(15)).foregroundStyle(Theme.soft)

@@ -9,6 +9,14 @@ class ScreenCheck: Robot {
 
     func check(_ app: XCUIApplication, _ screen: String) throws {
         sleep(1)
+        do { try audit(app, screen) } catch {
+            // Right after a launch the check sometimes can't find the app yet ("Invalid target app").
+            sleep(3)
+            try audit(app, screen)
+        }
+    }
+
+    private func audit(_ app: XCUIApplication, _ screen: String) throws {
         try app.performAccessibilityAudit { issue in
             let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
             let line = "\(screen): \(issue.compactDescription) | \(element)"
@@ -90,6 +98,10 @@ final class ScreenCheckTests: ScreenCheck {
         app.buttons["Calendar"].tap()
         need(app.buttons["Monday, December 14"])
         try check(app, "calendar with notes")
+        // The check changes the text size while it works, which moves the months. Leaving and coming back opens on this month.
+        app.buttons["Today"].tap()
+        app.buttons["Calendar"].tap()
+        needMonthOnTop(app, "December")
         app.buttons["Monday, December 14"].tap()
         need(app.buttons["Flow and symptoms, Dec 14"])
         app.buttons["Flow and symptoms, Dec 14"].tap()

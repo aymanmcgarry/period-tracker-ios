@@ -269,7 +269,9 @@ struct HowView: View {
                 part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
                 part("See a doctor if", "A period lasts over 8 days, cycles run under 24 or over 38 days, or your periods stop.")
                 Note(text: "Not birth control, and not medical advice.")
-                Link("When to see a doctor, from the US Office on Women’s Health", destination: Links.doctor).font(.text(16, .bold)).multilineTextAlignment(.leading).tint(Theme.accent).frame(minHeight: 44)
+                // The alignment goes on the text itself, because a link centers its own lines.
+                Link(destination: Links.doctor) { Text("When to see a doctor, from the US Office on Women’s Health").multilineTextAlignment(.leading) }
+                    .font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
                 Link("The method, from Apple", destination: Links.method).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
             }
             .padding(.top, 20)
