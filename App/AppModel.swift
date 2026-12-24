@@ -1,0 +1,117 @@
+import Observation
+import SwiftUI
+import WidgetKit
+
+@MainActor @Observable
+final class AppModel {
+    private(set) var saved = Saved()
+    private(set) var today = Day(.now)
+    /// The file is there but would not open. Nothing gets written until it does.
+    private(set) var cannotRead = false
+    var alert: String?
+
+    let health = Health()
+
+    init() {
+        #if DEBUG
+        Demo.prepare()
+        #endif
+        load()
+        refreshDay()
+    }
+
+    var journal: Journal { saved.journal }
+    var settings: Settings { saved.settings }
+    var paid: Bool { saved.paid }
+    var estimate: Estimate { Estimate(saved.journal, today: today) }
+
+    func load() {
+        do { saved = try Store.load(); cannotRead = false } catch { cannotRead = true }
+    }
+
+    func refreshDay() {
+        #if DEBUG
+        today = Demo.today ?? Day(.now)
+        #else
+        today = Day(.now)
+        #endif
+    }
+
+    /// The one way anything gets changed: saves, then updates the widgets, the reminder and Apple Health.
+    func change(_ edit: (inout Saved) -> Void) {
+        guard !cannotRead else { return }
+        var new = saved
+        edit(&new)
+        guard new != saved else { return }
+        do { try Store.save(new) } catch {
+            alert = "Your change could not be saved. Your iPhone may be out of space."
+            return
+        }
+        let datesChanged = new.journal != saved.journal, healthTurnedOn = new.settings.healthOn && !saved.settings.healthOn
+        saved = new
+        WidgetCenter.shared.reloadAllTimelines()
+        updateReminder()
+        if new.settings.healthOn, datesChanged || healthTurnedOn { health.write(new.journal.periods) }
+    }
+
+    // MARK: Periods
+
+    /// Returns what is wrong, or nothing once it is saved.
+    @discardableResult
+    func save(_ period: Period, replacing old: Period? = nil) -> String? {
+        var journal = saved.journal
+        do { try journal.save(period, replacing: old, today: today) } catch {
+            return (error as? Journal.Problem).map(Words.problem) ?? "That could not be saved."
+        }
+        change { $0.journal = journal }
+        return nil
+    }
+
+    func delete(_ period: Period) { change { $0.journal.delete(period) } }
+
+    /// Returns how many new periods were added.
+    func merge(_ periods: [Period]) -> Int {
+        var journal = saved.journal
+        let count = journal.merge(periods, today: today)
+        change { $0.journal = journal }
+        return count
+    }
+
+    func deleteEverything() {
+        let paid = saved.paid
+        change { $0 = Saved(paid: paid) }
+    }
+
+    // MARK: Saved copy
+
+    func openCopy(_ url: URL) -> String {
+        let allowed = url.startAccessingSecurityScopedResource()
+        defer { if allowed { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let copy = try? SavedCopy.read(data) else {
+            return "That file isn’t a copy saved by this app."
+        }
+        let count = merge(copy.periods)
+        change {
+            $0.journal.usualLength = $0.journal.usualLength ?? copy.usualLength
+            $0.journal.confirmedGaps.formUnion(copy.confirmedGaps)
+        }
+        return Self.added(count)
+    }
+
+    static func added(_ count: Int) -> String {
+        count == 0 ? "No new periods were found." : count == 1 ? "1 period added." : "\(count) periods added."
+    }
+
+    // MARK: Reminder
+
+    func updateReminder() {
+        let day = settings.reminderOn ? estimate.reminderDay(daysBefore: settings.reminderDaysBefore) : nil
+        Reminder.set(day: day, settings: settings)
+    }
+
+    func turnOnReminder() async -> Bool {
+        guard await Reminder.ask() else { return false }
+        change { $0.settings.reminderOn = true }
+        return true
+    }
+}

@@ -1,0 +1,264 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The saved copy as a file the person keeps wherever they like.
+struct CopyFile: FileDocument {
+    static let readableContentTypes = [UTType.json]
+    let data: Data
+    init(_ journal: Journal) { data = (try? SavedCopy.write(journal)) ?? Data() }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+    static func name(_ day: Day) -> String { "Cyclamen copy \(day)" }
+}
+
+/// Steps 6 and 7: offered only after the first answer.
+struct ReminderOffer: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var refused = false
+
+    var body: some View {
+        Page(close: skip) {
+            Headline("Want a heads-up?", "A quiet note \(Words.days(model.settings.reminderDaysBefore)) before your next period. It never says the word period.")
+            HStack(spacing: 12) {
+                Image("Logo").resizable().frame(width: 42, height: 42).clipShape(.rect(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Cyclamen").font(.system(size: 15, weight: .semibold))
+                    Text(Reminder.text(daysBefore: model.settings.reminderDaysBefore)).font(.system(size: 15))
+                }
+                Spacer()
+            }
+            .foregroundStyle(.black).padding(13).background(.white.opacity(0.94), in: .rect(cornerRadius: 22))
+            .padding(.horizontal, 14).padding(.vertical, 44)
+            .background(LinearGradient(colors: [Color(hex: 0x8E1BD1), Theme.magenta, Color(hex: 0xFF9A00)], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 26))
+            .padding(.vertical, 28)
+            .accessibilityElement(children: .combine)
+            ReminderTimes()
+        } bottom: {
+            Button("Turn on") {
+                Task {
+                    if await model.turnOnReminder() { skip() } else { refused = true }
+                }
+            }
+            .buttonStyle(BigButton())
+            Button("Not now", action: skip).buttonStyle(QuietButton())
+        }
+        .alert("Notifications are off for this app. You can turn them on in iPhone Settings.", isPresented: $refused) { Button("OK", action: skip) }
+    }
+
+    private func skip() {
+        model.change { $0.settings.reminderOffered = true }
+        dismiss()
+    }
+}
+
+struct ReminderTimes: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Tell me").font(.text(17, .semibold))
+                Spacer()
+                Picker("Tell me", selection: Binding { model.settings.reminderDaysBefore } set: { days in model.change { $0.settings.reminderDaysBefore = days } }) {
+                    ForEach(1..<8) { Text("\(Words.days($0)) before").tag($0) }
+                }
+                .labelsHidden()
+            }
+            .frame(minHeight: 52)
+            Rectangle().fill(Theme.line).frame(height: 1.5)
+            HStack {
+                Text("At").font(.text(17, .semibold))
+                Spacer()
+                DatePicker("At", selection: Binding {
+                    model.today.date(hour: model.settings.reminderHour, minute: model.settings.reminderMinute)
+                } set: { time in
+                    let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+                    model.change { $0.settings.reminderHour = parts.hour ?? 9; $0.settings.reminderMinute = parts.minute ?? 0 }
+                }, displayedComponents: .hourAndMinute).labelsHidden()
+            }
+            .frame(minHeight: 52)
+        }
+        .foregroundStyle(Theme.ink).tint(Theme.accent)
+    }
+}
+
+/// Steps 22 and 23. Nothing here is ever paid.
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Lock.self) private var lock
+    @Environment(Purchases.self) private var purchases
+    @Environment(\.dismiss) private var dismiss
+    @State private var copy: CopyFile?
+    @State private var asksDelete = false
+    @State private var cover: Cover?
+    @State private var notice: String?
+
+    enum Cover: Identifiable { case how, privacy, older, pay, year; var id: Self { self } }
+
+    var body: some View {
+        Page(fill: Theme.screen, chip: Theme.card, title: "Settings", close: { dismiss() }) {
+            VStack(spacing: 12) {
+                card {
+                    toggle("Lock with \(Lock.name)", on: model.settings.locked) { on in Task { await setLock(on) } }
+                    line
+                    toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
+                    if !model.estimate.usesOwnDates {
+                        line
+                        let length = model.journal.usualLength ?? Estimate.defaultLength
+                        Stepper(value: Binding { length } set: { new in model.change { $0.journal.usualLength = new } }, in: 20...60) { label("Usual cycle length", Words.days(length)) }
+                            .frame(minHeight: 58)
+                    }
+                    line
+                    toggle("Reminder", "Before your next period", on: model.settings.reminderOn) { on in Task { await setReminder(on) } }
+                    if model.settings.reminderOn { ReminderTimes() }
+                }
+                card {
+                    if model.health.isAvailable {
+                        toggle("Apple Health", "Read and save period dates", on: model.settings.healthOn) { on in Task { await setHealth(on) } }
+                        line
+                    }
+                    link("Add older periods", "From Health, by hand or a saved copy") { cover = .older }
+                    line
+                    link("Save a copy", "A file you keep, to move phones") { copy = CopyFile(model.journal) }
+                    line
+                    link("Delete everything", "Erases every date in this app") { asksDelete = true }
+                }
+                card {
+                    link("How estimates work") { cover = .how }
+                    line
+                    link("Privacy") { cover = .privacy }
+                    line
+                    if model.paid {
+                        label("Everything is unlocked", "To add a widget, hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
+                    } else {
+                        link("See the next 12 months", "Plus widgets, patterns and a doctor page") { cover = .pay }
+                        line
+                        link("Restore purchase") { Task { await purchases.restore() } }
+                    }
+                }
+                Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.center).padding(.top, 10)
+            }
+            .padding(.top, 16).padding(.horizontal, -8)
+        } bottom: { EmptyView() }
+        .tint(Theme.accent)
+        .fullScreenCover(item: $cover) { cover in
+            switch cover {
+            case .how: HowView()
+            case .privacy: PrivacyView()
+            case .older: OlderView()
+            case .pay: PayView { self.cover = .year }
+            case .year: YearView()
+            }
+        }
+        .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
+            if case .success = result { model.change { $0.settings.copyOffered = true } }
+        }
+        .confirmationDialog("Delete every date in this app?", isPresented: $asksDelete, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive) { model.deleteEverything(); dismiss() }
+        } message: {
+            Text(model.settings.healthOn ? "This can’t be undone. Dates already saved in Apple Health stay there until you delete them in Health." : "This can’t be undone.")
+        }
+        .alert(purchases.message ?? "", isPresented: Binding { purchases.message != nil && cover == nil } set: { if !$0 { purchases.message = nil } }) {}
+        .alert(notice ?? "", isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
+    }
+
+    private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }
+
+    private func card(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(spacing: 0, content: content).padding(.horizontal, 18).padding(.vertical, 3).background(Theme.card, in: .rect(cornerRadius: 24))
+    }
+
+    private func label(_ title: String, _ detail: String?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.text(17, .semibold)).foregroundStyle(Theme.ink)
+            if let detail { Text(detail).font(.text(14.5, .medium, .subheadline)).foregroundStyle(Theme.soft) }
+        }
+        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 9)
+    }
+
+    private func toggle(_ title: String, _ detail: String? = nil, on: Bool, set: @escaping (Bool) -> Void) -> some View {
+        Toggle(isOn: Binding { on } set: { set($0) }) { label(title, detail) }.tint(Theme.magenta).frame(minHeight: 52)
+    }
+
+    private func link(_ title: String, _ detail: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack { label(title, detail); Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.soft) }
+                .frame(minHeight: 52).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func setLock(_ on: Bool) async {
+        // Asks both ways, so nobody else can turn it off.
+        if await lock.check() { model.change { $0.settings.locked = on } } else if on { notice = "The lock was not turned on. It needs \(Lock.name) or an iPhone passcode." }
+    }
+
+    private func setReminder(_ on: Bool) async {
+        if !on { model.change { $0.settings.reminderOn = false } } else if await !model.turnOnReminder() {
+            notice = "Notifications are off for this app. You can turn them on in iPhone Settings."
+        }
+    }
+
+    private func setHealth(_ on: Bool) async {
+        guard on else { model.change { $0.settings.healthOn = false }; return }
+        do {
+            try await model.health.askToReadAndWrite()
+            let count = model.merge(try await model.health.periods(today: model.today))
+            guard model.health.mayWrite else {
+                notice = "This app may not save to Apple Health. You can change that in Health, under your picture, Apps."
+                return
+            }
+            model.change { $0.settings.healthOn = true }
+            if count > 0 { notice = AppModel.added(count) }
+        } catch {
+            notice = "Apple Health could not be reached. Please try again."
+        }
+    }
+}
+
+struct HowView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
+            Headline("How estimates work")
+            VStack(alignment: .leading, spacing: 18) {
+                part("Next period", "Your last start date plus your average cycle, from up to six recent cycles.")
+                part("Fertile window", "Six days, ending about 13 days before your next expected period. If your cycles vary, it gets wider.")
+                part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
+                part("See a doctor if", "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.")
+                Note(text: "Not birth control, and not medical advice.")
+                Link("The method, from Apple", destination: URL(string: "https://support.apple.com/120356")!).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
+            }
+            .padding(.top, 20)
+        } bottom: { EmptyView() }
+    }
+
+    private func part(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.title(19, .headline)).tracking(-0.3).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text(text).font(.text(16)).foregroundStyle(Theme.soft)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct PrivacyView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
+            Headline("Privacy")
+            VStack(alignment: .leading, spacing: 16) {
+                text("We collect nothing. There is no account, no server, no ads and no tracking. Your dates never leave this iPhone unless you send them somewhere.")
+                text("iPhone encrypts the file with your dates. It is left out of iCloud and computer backups, so if you lose this iPhone, only a saved copy or Apple Health can bring them back.")
+                text("Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates.")
+                text("A saved copy and a doctor page are ordinary files. Anyone you give them to can read them.")
+                text("Anyone who can unlock this iPhone could open the app. The lock in Settings adds one more step.")
+                text("Apple handles payments. We never see who paid.")
+            }
+            .padding(.top, 20)
+        } bottom: { EmptyView() }
+    }
+    private func text(_ value: String) -> some View { Text(value).font(.text(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true) }
+}

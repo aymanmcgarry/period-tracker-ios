@@ -1,0 +1,28 @@
+name: Mac
+# Uses free Mac minutes shared by all the apps, so it runs only when ci/mac-run.txt changes.
+on:
+  push:
+    paths: [ci/mac-run.txt]
+permissions:
+  contents: read
+concurrency:
+  group: mac
+  cancel-in-progress: true
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+  app:
+    needs: rules
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, retention-days: 5 }

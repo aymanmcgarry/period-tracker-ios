@@ -1,0 +1,35 @@
+#if DEBUG
+import Foundation
+
+/// Starting points for tests and pictures. Not part of the App Store version.
+@MainActor
+enum Demo {
+    private static let arguments = ProcessInfo.processInfo.arguments
+    private static func value(_ name: String) -> String? {
+        arguments.firstIndex(of: name).flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
+    }
+
+    /// `-today 2026-12-24` pretends it is that day.
+    static var today: Day? { value("-today").flatMap(Day.init(text:)) }
+    static var unlocksByItself: Bool { arguments.contains("-unlock") }
+    static var showsWidgets: Bool { arguments.contains("-widgets") }
+
+    static func prepare() {
+        if arguments.contains("-fresh") { try? Store.save(Saved()) }
+        guard let name = value("-demo") else { return }
+        var saved = Saved()
+        saved.settings.finishedSetup = true
+        saved.settings.reminderOffered = !arguments.contains("-offer")
+        saved.settings.locked = arguments.contains("-lock")
+        saved.paid = arguments.contains("-paid")
+        saved.journal.usualLength = 28
+        let starts = [Day(2026, 7, 24), Day(2026, 8, 20), Day(2026, 9, 18), Day(2026, 10, 17), Day(2026, 11, 14), Day(2026, 12, 12)]
+        for start in name == "one" ? starts.suffix(1) : starts[...] {
+            try? saved.journal.save(Period(start: start, end: start + 4), today: Day(2026, 12, 24))
+        }
+        if name == "gap" { saved.journal.delete(saved.journal.periods[2]) }
+        if name == "open" { try? saved.journal.save(Period(start: Day(2027, 1, 9)), today: Day(2027, 1, 9)) }
+        try? Store.save(saved)
+    }
+}
+#endif

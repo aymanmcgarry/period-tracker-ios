@@ -1,0 +1,30 @@
+{
+  "identifier": "C1C1A001",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "C1C1A002",
+      "localizations": [
+        {
+          "description": "12 months ahead, widgets, patterns, doctor page",
+          "displayName": "Look ahead",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "app.cyclamen.ios.lookahead",
+      "referenceName": "Look ahead",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

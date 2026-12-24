@@ -1,0 +1,219 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct CalendarView: View {
+    enum Sheet: Identifiable, Hashable {
+        case edit(Period), add(Day), addMissing(Month)
+        var id: Self { self }
+    }
+    enum Cover: Identifiable { case older, pay, year; var id: Self { self } }
+
+    @Environment(AppModel.self) private var model
+    @State private var sheet: Sheet?
+    @State private var cover: Cover?
+    @State private var copy: CopyFile?
+
+    var body: some View {
+        let estimate = model.estimate, now = Month(model.today)
+        let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
+        let last = model.paid ? max(now.advanced(by: 12), estimate.freeThrough) : estimate.freeThrough
+        let marks = estimate.marks(in: first.first...last.last)
+        ScrollViewReader { scroll in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 26) {
+                    ForEach(Month.list(from: first, through: last), id: \.self) { month in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : "\(Words.month(month)) \(String(month.year))")
+                                .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                                .frame(minHeight: 44, alignment: .leading)
+                            WeekdayRow()
+                            MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none) }
+                            if month == now { card(estimate).padding(.top, 10) }
+                        }
+                        .id(month)
+                    }
+                    if !model.paid { lookAhead(last) }
+                }
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
+            }
+            .onAppear { scroll.scrollTo(now, anchor: .top) }
+        }
+        .overlay(alignment: .topTrailing) {
+            HStack(spacing: 10) {
+                if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
+                CircleButton(symbol: "plus", label: "Add older periods", fill: Theme.card) { cover = .older }
+            }
+            .padding(.trailing, 24).padding(.top, 8)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { legend }
+        .background(Theme.screen.ignoresSafeArea())
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .edit(let period): EditSheet(period: period).sheetLook()
+            case .add(let day): AddPeriodSheet(startingAt: day).sheetLook(large: true)
+            case .addMissing(let month): AddPeriodSheet(month: month).sheetLook(large: true)
+            }
+        }
+        .fullScreenCover(item: $cover) { cover in
+            switch cover {
+            case .older: OlderView()
+            case .pay: PayView { self.cover = .year }
+            case .year: YearView()
+            }
+        }
+        .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
+            if case .success = result { model.change { $0.settings.copyOffered = true } }
+        }
+    }
+
+    private func cell(_ day: Day, _ mark: Estimate.Mark) -> some View {
+        let isToday = day == model.today
+        return Button {
+            if let period = model.journal.period(on: day, today: model.today) { sheet = .edit(period) } else { sheet = .add(day) }
+        } label: {
+            Text("\(day.parts.day)").font(.text(17, .bold))
+                .foregroundStyle(mark == .logged ? .white : mark == .expected ? Theme.onExpected : mark == .fertile ? Theme.wine : Theme.ink)
+                .frame(width: 37, height: 37)
+                .background {
+                    switch mark {
+                    case .logged: Drop().fill(Theme.red)
+                    case .expected: Drop().fill(Theme.expected).overlay(Drop().stroke(Theme.onExpected.opacity(0.55), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])))
+                    case .fertile: Drop().fill(Theme.gold).overlay(alignment: .bottom) { Circle().fill(Theme.wine).frame(width: 4, height: 4).padding(.bottom, 4) }
+                    case .none: EmptyView()
+                    }
+                }
+                .background { if isToday { Drop().stroke(Theme.ink, lineWidth: 7); Drop().stroke(Theme.card, lineWidth: 3.5) } }
+                .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
+        }
+        .buttonStyle(.plain).disabled(day > model.today)
+        .accessibilityLabel(Words.full(day) + (isToday ? ", today" : ""))
+        .accessibilityValue(mark == .logged ? "Period" : mark == .expected ? "Period expected" : mark == .fertile ? "Fertile, estimated" : "")
+        .accessibilityHint(day > model.today ? "" : mark == .logged ? "Change or delete" : "Add a period")
+    }
+
+    private var legend: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { keys }
+            VStack(alignment: .leading, spacing: 4) { keys }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 28).padding(.vertical, 12).background(Theme.screen)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var keys: some View {
+        key("Period") { Drop().fill(Theme.red) }
+        key("Expected") { Drop().fill(Theme.expected).overlay(Drop().stroke(Theme.onExpected.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))) }
+        if model.journal.showsFertileWindow {
+            key("Fertile, est.") { Drop().fill(Theme.gold).overlay(Circle().fill(Theme.wine).frame(width: 3, height: 3)) }
+        }
+    }
+
+    private func key(_ name: String, @ViewBuilder shape: () -> some View) -> some View {
+        HStack(spacing: 7) { shape().frame(width: 13, height: 13); Text(name).font(.text(14, .semibold, .footnote)).foregroundStyle(Theme.ink) }
+    }
+
+    /// At most one suggestion at a time, the most useful first.
+    @ViewBuilder private func card(_ estimate: Estimate) -> some View {
+        if let gap = estimate.suspectedGaps.last {
+            suggestion("Was a period missed?", "\(gap.length) days passed between \(Words.short(gap.start)) and \(Words.short(gap.nextStart)), so that cycle is left out of your average.",
+                       yes: "Add it", { sheet = .addMissing(Month(gap.start + gap.length / 2)) },
+                       no: "Nothing was missed", { model.change { $0.journal.confirmedGaps.insert(gap.nextStart) } })
+        } else if model.journal.periods.count < 3, !model.settings.olderOffered {
+            suggestion("Add older periods", "Two or three past periods make the estimates yours, not an average.",
+                       yes: "Add older periods", { cover = .older }, no: "Not now", { model.change { $0.settings.olderOffered = true } })
+        } else if model.journal.periods.count >= 2, !model.settings.copyOffered, !model.settings.healthOn {
+            suggestion("Keep a spare copy", "Your dates are only on this iPhone. If it is lost, they are too, unless you save a copy.",
+                       yes: "Save a copy", { copy = CopyFile(model.journal) }, no: "Not now", { model.change { $0.settings.copyOffered = true } })
+        }
+    }
+
+    private func suggestion(_ title: String, _ text: String, yes: String, _ accept: @escaping () -> Void, no: String, _ decline: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+            Text(text).font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            Button(yes, action: accept).buttonStyle(BigButton()).padding(.top, 6)
+            Button(no, action: decline).buttonStyle(QuietButton())
+        }
+        .padding(20).background(Theme.card, in: .rect(cornerRadius: 24))
+    }
+
+    private func lookAhead(_ last: Month) -> some View {
+        Button { cover = .pay } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(Words.month(last.advanced(by: 1))) and later").font(.text(17, .bold)).foregroundStyle(.white)
+                    Text("See the next 12 months").font(.text(14.5)).foregroundStyle(Color(hex: 0xFFD0E4))
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Text("Look ahead").font(.text(16, .bold)).foregroundStyle(Theme.wine)
+                    .padding(.horizontal, 18).frame(minHeight: 44).background(Theme.gold, in: .capsule)
+            }
+            .padding(.leading, 22).padding(.trailing, 16).padding(.vertical, 18).background(Theme.wine, in: .rect(cornerRadius: 24))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Step 9: three ways to bring in past dates.
+struct OlderView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var adds = false
+    @State private var opensFile = false
+    @State private var reading = false
+    @State private var message: String?
+
+    var body: some View {
+        Page(close: { dismiss() }) {
+            Headline("Add older periods", "Two or three past periods make the estimates yours, not an average.")
+            VStack(spacing: 12) {
+                if model.health.isAvailable { option("heart.fill", "Read from Apple Health", "Many period apps save dates there") { Task { await readHealth() } } }
+                option("calendar", "Tap them in", "Pick the first and last day") { adds = true }
+                option("doc.text.fill", "Open a saved copy", "A file from your old iPhone") { opensFile = true }
+            }
+            .padding(.vertical, 24).disabled(reading)
+            if let message {
+                Note(text: message)
+            } else if model.health.isAvailable {
+                Note(text: "Apple asks first, and you pick what to share.")
+            }
+        } bottom: {
+            Button(message == nil ? "Skip for now" : "Done") { dismiss() }.buttonStyle(QuietButton())
+        }
+        .sheet(isPresented: $adds) { AddPeriodSheet().sheetLook(large: true) }
+        .fileImporter(isPresented: $opensFile, allowedContentTypes: [.json]) { result in
+            if case .success(let url) = result { message = model.openCopy(url) }
+        }
+    }
+
+    private func option(_ symbol: String, _ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 50, height: 50).background(Theme.magenta, in: .rect(cornerRadius: 16))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.title(19, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(detail).font(.text(15.5)).foregroundStyle(Theme.soft)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(18).background(Theme.pink, in: .rect(cornerRadius: 24))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func readHealth() async {
+        reading = true
+        defer { reading = false }
+        do {
+            try await model.health.askToRead()
+            let count = model.merge(try await model.health.periods(today: model.today))
+            message = count > 0 ? AppModel.added(count) : "No new periods were found in Apple Health. If you expected some, check that this app may read them: Health, your picture, Apps."
+        } catch {
+            message = "Apple Health could not be read. Please try again."
+        }
+    }
+}
