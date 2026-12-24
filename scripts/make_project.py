@@ -85,7 +85,7 @@ class Project:
 def text(value, depth=0):
     pad = "\t" * (depth + 1)
     if isinstance(value, dict):
-        return "{\n" + "".join(f'{pad}"{k}" = {text(v, depth + 1)};\n' for k, v in value.items()) + "\t" * depth + "}"
+        return "{\n" + "".join(f"{pad}{k if k.isalnum() else text(k)} = {text(v, depth + 1)};\n" for k, v in value.items()) + "\t" * depth + "}"
     if isinstance(value, list):
         return "(" + ", ".join(text(v, depth) for v in value) + ")"
     return f'"{value}"'
