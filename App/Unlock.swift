@@ -43,6 +43,8 @@ final class Unlock {
                 } else if case .pending = outcome {
                     self.notice = "Waiting for approval. It unlocks by itself once approved."
                 }
+            } catch StoreKitError.userCancelled {
+                return
             } catch {
                 self.notice = "The payment did not go through, so nothing was unlocked. Please try again."
             }

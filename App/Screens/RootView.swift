@@ -43,7 +43,7 @@ struct RootView: View {
         } else if model.settings.finishedSetup {
             MainView()
         } else {
-            SetupView()
+            SetupView(model.saved.setup ?? SetupAnswers())
         }
     }
 }

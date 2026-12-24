@@ -13,11 +13,25 @@ struct Settings: Codable, Equatable {
     var olderOffered = false
 }
 
+/// The answers given so far, so closing the app halfway through setup loses nothing.
+struct SetupAnswers: Codable, Equatable {
+    enum Step: String, Codable { case open, dates, length, fertile }
+    var step = Step.open
+    var start: Day?
+    var end: Day?
+    var stillGoing = false
+    var length = Estimate.defaultLength
+    var knowsLength = true
+    var showsFertile = true
+}
+
 /// Everything the app keeps, in one small file.
+/// Anything added after version 1.0 must be optional, or files from older versions stop opening.
 struct Saved: Codable, Equatable {
     var journal = Journal()
     var settings = Settings()
     var paid = false
+    var setup: SetupAnswers?
 }
 
 /// The file lives where the widgets can read it. iPhone encrypts it, and it stays out of iCloud and computer backups.
@@ -27,27 +41,36 @@ enum Store {
     private static var folder: URL {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) ?? .applicationSupportDirectory
     }
-    private static var file: URL { folder.appendingPathComponent("saved.json") }
+    static var file: URL { folder.appendingPathComponent("saved.json") }
+    /// Always holds the same as `file`, and is read only if that one gets damaged.
+    static var spare: URL { folder.appendingPathComponent("spare.json") }
 
     enum LoadError: Error { case unreadable }
 
     /// Throws when a file is there but can't be read, so it never gets replaced by an empty one.
     static func load() throws -> Saved {
-        guard FileManager.default.fileExists(atPath: file.path) else { return Saved() }
-        do { return try JSONDecoder().decode(Saved.self, from: Data(contentsOf: file)) } catch { throw LoadError.unreadable }
+        let there = [file, spare].filter { FileManager.default.fileExists(atPath: $0.path) }
+        for url in there {
+            if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(Saved.self, from: data) { return saved }
+        }
+        if there.isEmpty { return Saved() }
+        throw LoadError.unreadable
     }
 
     static func save(_ saved: Saved) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Widgets draw while the phone is locked, so the file opens after the first unlock since a restart.
-        try JSONEncoder().encode(saved).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        // Each write makes a new file, so the mark has to be set again.
-        var url = file, values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try url.setResourceValues(values)
+        let data = try JSONEncoder().encode(saved)
+        for var url in [file, spare] {
+            // Widgets draw while the phone is locked, so the file opens after the first unlock since a restart.
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            // Each write makes a new file, so the mark has to be set again.
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+        }
     }
 
     static var isLeftOutOfBackup: Bool {
-        (try? file.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup ?? false
+        [file, spare].allSatisfy { (try? $0.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup ?? false }
     }
 }

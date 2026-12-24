@@ -1,5 +1,6 @@
 name: Mac
 # Mac jobs are shared by all the apps, so this runs only when ci/mac-run.txt changes.
+# The file's first line names the plans to run, from scripts/mac_check.py.
 on:
   push:
     paths: [ci/mac-run.txt]
@@ -13,17 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.1-noble
     timeout-minutes: 10
+    outputs:
+      plans: ${{ steps.pick.outputs.plans }}
     steps:
       - uses: actions/checkout@v4
       - run: swift test
+      - id: pick
+        run: echo "plans=[$(head -1 ci/mac-run.txt | sed -E 's/([a-z]+)/"\1"/g; s/ +/,/g')]" >> "$GITHUB_OUTPUT"
   app:
     needs: rules
-    runs-on: macos-15
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        plan: ${{ fromJSON(needs.rules.outputs.plans) }}
+    runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || 'macos-15' }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: sudo xcode-select -s /Applications/Xcode_26.2.app
-      - run: python3 scripts/mac_check.py
+      - run: sudo xcode-select -s /Applications/Xcode_${{ startsWith(matrix.plan, 'new') && '27.2' || '26.2' }}.app
+      - run: python3 -u scripts/mac_check.py ${{ matrix.plan }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: out, path: out, retention-days: 5 }
+        with: { name: "out-${{ matrix.plan }}", path: out, retention-days: 5 }

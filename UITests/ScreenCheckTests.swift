@@ -1,0 +1,118 @@
+import XCTest
+
+/// Apple's own accessibility check on every screen: contrast, tap size, cut-off text and missing names.
+final class ScreenCheckTests: Robot {
+    private var found: [String] = []
+
+    override func setUp() { super.setUp(); found = [] }
+
+    private func check(_ app: XCUIApplication, _ screen: String) throws {
+        sleep(1)
+        try app.performAccessibilityAudit { issue in
+            let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame)" } ?? "no element"
+            self.found.append("\(screen): \(issue.compactDescription) | \(element)")
+            return true
+        }
+    }
+
+    private func report() {
+        let list = XCTAttachment(string: found.joined(separator: "\n"))
+        list.name = "accessibility-\(name)"
+        list.lifetime = .keepAlways
+        add(list)
+        XCTAssertTrue(found.isEmpty, "\n" + found.joined(separator: "\n"))
+    }
+
+    func testSetup() throws {
+        let app = open("-fresh", "-today", "2026-12-24")
+        need(app.buttons["Add my last period"], 30)
+        try check(app, "first open")
+        app.buttons["Add my last period"].tap()
+        app.buttons["Saturday, December 12"].tap()
+        app.buttons["Wednesday, December 16"].tap()
+        try check(app, "last period")
+        app.buttons["Save"].tap()
+        try check(app, "usual length")
+        app.buttons["Continue"].tap()
+        try check(app, "fertile question")
+        report()
+    }
+
+    func testMainScreens() throws {
+        var app = open("-demo", "five", "-offer", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        try check(app, "today")
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Turn on"])
+        try check(app, "reminder offer")
+        app.buttons["Not now"].tap()
+        need(app.buttons["Saturday, December 12"])
+        try check(app, "calendar")
+        app.buttons["Saturday, December 12"].tap()
+        need(app.buttons["Save changes"])
+        try check(app, "fix a period")
+
+        app = open("-demo", "five", "-today", "2027-01-12")
+        need(app.buttons["My period started"], 30)
+        try check(app, "late")
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        try check(app, "log the start")
+        app.buttons["Save start date"].tap()
+        need(app.buttons["My period ended"])
+        app.buttons["My period ended"].tap()
+        need(app.buttons["Done"])
+        try check(app, "log the end")
+        report()
+    }
+
+    func testPaidScreens() throws {
+        var app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Patterns"], 30)
+        app.buttons["Patterns"].tap()
+        need(app.buttons["See my patterns"])
+        try check(app, "patterns, not paid")
+        app.buttons["See my patterns"].tap()
+        need(app.buttons["Restore"])
+        try check(app, "paid screen")
+        app = open("-demo", "five", "-paid", "-today", "2026-12-24")
+        need(app.buttons["Patterns"], 30)
+        app.buttons["Patterns"].tap()
+        need(app.buttons["Page for my doctor"])
+        try check(app, "patterns")
+        app.buttons["Page for my doctor"].tap()
+        need(app.buttons["Share or print"])
+        try check(app, "doctor page")
+        app.buttons["Close"].tap()
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Next 12 months"])
+        app.buttons["Next 12 months"].tap()
+        need(app.staticTexts["2027"])
+        try check(app, "year ahead")
+        report()
+    }
+
+    func testSettingsScreens() throws {
+        var app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        need(row(app, "Add older periods"))
+        try check(app, "settings")
+        row(app, "Add older periods").tap()
+        need(row(app, "Tap them in"))
+        try check(app, "add older")
+        app.buttons["Close"].firstMatch.tap()
+        app.swipeUp()
+        row(app, "How estimates work").tap()
+        need(app.staticTexts["Not birth control, and not medical advice."])
+        try check(app, "how estimates work")
+        app.buttons["Back"].tap()
+        row(app, "Privacy").tap()
+        need(app.staticTexts["Privacy"])
+        try check(app, "privacy")
+        app = open("-demo", "five", "-lock", "-today", "2026-12-24")
+        sleep(2)
+        try check(app, "locked")
+        report()
+    }
+}

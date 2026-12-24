@@ -1,56 +1,104 @@
 #!/usr/bin/env python3
-"""Runs on a Mac: builds once, runs every test on an iPhone, then the step-by-step walk on an iPad.
+"""Runs on a Mac: builds once, then tests on the simulated devices of one plan.
 
-Pictures and logs go to out/. iOS 26.2 is used because Apple's test purchases fail in the 26.3 to 26.5 simulators.
+    python3 scripts/mac_check.py main
+
+Pictures and logs go to out/. Test purchases need iOS 26.2 or older, because they fail in the 26.3 to 26.5 simulators.
 """
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 OUT = Path("out")
-RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
-DEVICES = {"iphone": ("iPhone 17", []),
-           # An iPhone app runs in its own smaller window there, and Apple's reviewers do try it.
-           "ipad": ("iPad Air 11-inch (M3)", ["-only-testing:CyclamenUITests/TourTests/testSetupReminderAndCalendar",
-                                              "-only-testing:CyclamenUITests/TourTests/testDueLateAndLogging",
-                                              "-only-testing:CyclamenUITests/TourTests/testLookingAheadAndPaying",
-                                              "-only-testing:CyclamenUITests/TourTests/testAroundTheApp"])}
+UI = "CyclamenUITests/"
+TOUR = [UI + "TourTests"]
+WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDueLateAndLogging", "testLookingAheadAndPaying", "testAroundTheApp")]
+ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTests"]
+REFUSE = [UI + "RefusalTests"]
+RANDOM = [UI + "RandomTests"]
+
+# plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
+PLANS = {
+    "main": [("iPhone 17", "26.2", [REFUSE, ALL])],
+    "small": [("iPhone SE (3rd generation)", "26.2", [TOUR]), ("iPhone 16", "18.6", [WALK])],
+    "random": [("iPhone 17", "26.2", [RANDOM])],
+    "new": [("iPhone 17", "27.2", [REFUSE, ALL])],
+    # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
+    "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
+}
+BUNDLE = "app.cyclamen.ios"
 
 
 def sim(*words):
-    return subprocess.run(["xcrun", "simctl", *words], capture_output=True, text=True).stdout.strip()
+    done = subprocess.run(["xcrun", "simctl", *words], capture_output=True, text=True)
+    if done.returncode:
+        print("simctl", *words, done.stderr.strip()[-300:])
+    return done.stdout.strip()
 
 
-def xcodebuild(log, udid, *words, minutes=12):
-    command = ["xcodebuild", *words, "-project", "Cyclamen.xcodeproj", "-scheme", "Cyclamen", "-derivedDataPath", "dd",
-               "-destination", f"id={udid}", "CODE_SIGN_IDENTITY=-"]
+def xcodebuild(log, *words, minutes=15):
     with open(OUT / log, "w") as file:
         try:
-            code = subprocess.run(command, stdout=file, stderr=subprocess.STDOUT, timeout=minutes * 60).returncode
+            code = subprocess.run(["xcodebuild", *words, "-project", "Cyclamen.xcodeproj", "-scheme", "Cyclamen", "-derivedDataPath", "dd",
+                                   "CODE_SIGN_IDENTITY=-"], stdout=file, stderr=subprocess.STDOUT, timeout=minutes * 60).returncode
         except subprocess.TimeoutExpired:
+            print(f"{log}: stopped after {minutes} minutes")
             code = 1
     for row in dict.fromkeys((OUT / log).read_text(errors="replace").splitlines()):
-        if "error:" in row or "' passed" in row or "' failed" in row:
+        if "error:" in row or "' passed" in row or "' failed" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
             print(row)
     return code
 
 
+def customer_build():
+    """Builds the app the way customers get it and makes sure nothing made for testing is inside."""
+    if xcodebuild("release.log", "build", "-configuration", "Release", "-destination", "generic/platform=iOS Simulator"):
+        return ["release build"]
+    app = Path("dd/Build/Products/Release-iphonesimulator/Cyclamen.app")
+    left = []
+    for file in [f for f in app.rglob("*") if f.is_file()]:
+        data = file.read_bytes()
+        for word in (b"-demo", b"-fresh", b"-today", b"-unlock", b"-tinted", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+            if word in data:
+                left.append(f"{file.name} contains {word.decode()}")
+        if file.suffix == ".storekit":
+            left.append(f"{file.name} is inside")
+    web = sorted({m.decode() for f in app.rglob("*") if f.is_file() for m in re.findall(rb"https?://[\w./%-]+", f.read_bytes())})
+    print("Internet addresses inside:", web)
+    print("Left over from testing:", left or "nothing")
+    return left
+
+
 OUT.mkdir(exist_ok=True)
-ids = {name: sim("create", name, model, RUNTIME) for name, (model, _) in DEVICES.items()}
-print(ids)
-if xcodebuild("build.log", ids["iphone"], "build-for-testing"):
-    sys.exit("The app did not build.")
-failed = []
-for name, (_, only) in DEVICES.items():
-    if not ids[name]:
-        failed.append(name)
+plan = sys.argv[1]
+known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
+print([r["version"] for r in known if r.get("isAvailable")])
+failed, built = [], False
+for model, version, runs in PLANS[plan]:
+    # 26.2 may be installed as 26.2.1 and so on.
+    runtime = next((r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")), None)
+    device = runtime and sim("create", "test", model, runtime)
+    if not device:
+        failed.append(f"{model} on iOS {version} is not on this Mac")
         continue
-    sim("bootstatus", ids[name], "-b")
-    sim("status_bar", ids[name], "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100")
-    result = OUT / f"{name}.xcresult"
-    if xcodebuild(f"{name}.log", ids[name], "test-without-building", "-parallel-testing-enabled", "NO", "-resultBundlePath", str(result), *only):
-        failed.append(name)
-    subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)])
-    subprocess.run(["rm", "-rf", str(result)])
-    sim("shutdown", ids[name])
+    if not built:
+        if xcodebuild("build.log", "build-for-testing", "-destination", f"id={device}"):
+            sys.exit("The app did not build.")
+        built = True
+    sim("bootstatus", device, "-b")
+    sim("status_bar", device, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100")
+    for number, tests in enumerate(runs):
+        name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
+        result = OUT / f"{name}.xcresult"
+        sim("uninstall", device, BUNDLE)
+        if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO",
+                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=25):
+            failed.append(name)
+        subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
+        subprocess.run(["rm", "-rf", str(result)])
+    sim("shutdown", device)
+if plan == "main":
+    failed += customer_build()
 sys.exit(f"Failed on: {', '.join(failed)}" if failed else 0)

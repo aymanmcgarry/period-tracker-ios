@@ -4,6 +4,7 @@ import SwiftUI
 struct WidgetState {
     var estimate: Estimate?
     var paid = false
+    var oneColor = false
 
     static let sample: WidgetState = {
         var journal = Journal()
@@ -12,7 +13,11 @@ struct WidgetState {
     }()
 
     var day: Int? { paid && estimate?.moment != .longAgo ? estimate?.cycleDay : nil }
-    var flower: Flower { paid ? estimate.map { Flower($0) } ?? .plain : .plain }
+    var flower: Flower {
+        var flower = paid ? estimate.map { Flower($0) } ?? .plain : .plain
+        flower.oneColor = oneColor
+        return flower
+    }
     /// Widgets never sell anything. Tapping one that isn't unlocked explains it inside the app.
     var line: String { paid ? estimate.map(Words.quiet) ?? "Open the app" : "Open the app" }
     var link: URL? { paid ? nil : URL(string: "cyclamen://widgets") }

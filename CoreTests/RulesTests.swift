@@ -184,4 +184,32 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(try SavedCopy.read(data), j)
         XCTAssertThrowsError(try SavedCopy.read(Data("{}".utf8)))
     }
+
+    // MARK: Odd days
+
+    func testYearEndsAndLeapDays() {
+        XCTAssertEqual(Estimate(journal([(Day(2027, 12, 20), 5)]), today: Day(2028, 1, 1)).nextPeriod, Day(2028, 1, 17))
+        XCTAssertEqual(Estimate(journal([(Day(2028, 2, 10), 5)]), today: Day(2028, 2, 29)).nextPeriod, Day(2028, 3, 9))
+        XCTAssertEqual(Estimate(journal([(Day(2028, 2, 10), 5)]), today: Day(2028, 2, 29)).cycleDay, 20)
+        XCTAssertEqual(Estimate(journal([(Day(2027, 2, 10), 5)]), today: Day(2027, 3, 1)).nextPeriod, Day(2027, 3, 10))
+    }
+
+    /// Flying west can turn the phone's date back a day, even to before a period that was just logged.
+    func testTheDateGoingBackADayBreaksNothing() {
+        let log = journal([(Day(2026, 11, 14), 5), (today, 1)])
+        let e = Estimate(log, today: today - 1)
+        XCTAssertEqual(e.nextPeriod, today + 40)
+        XCTAssertEqual(e.marks(in: (today - 60)...(today + 60))[today], .logged)
+        _ = e.moment; _ = e.reminderDay(daysBefore: 2); _ = e.ahead(through: today + 365)
+    }
+
+    func testFortyYearsAreQuick() {
+        var log = Journal()
+        for count in (0..<520).reversed() { try! log.save(Period(start: today - 12 - 28 * count, end: today - 8 - 28 * count), today: today) }
+        let before = Date()
+        let e = Estimate(log, today: today)
+        let marks = e.marks(in: log.periods[0].start...(today + 365))
+        XCTAssertEqual(marks.values.filter { $0 == .logged }.count, 520 * 5)
+        XCTAssertLessThan(Date().timeIntervalSince(before), 0.5)
+    }
 }

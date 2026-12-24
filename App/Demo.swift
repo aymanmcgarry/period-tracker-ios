@@ -12,6 +12,7 @@ enum Demo {
     /// `-today 2026-12-24` pretends it is that day.
     static var today: Day? { value("-today").flatMap(Day.init(text:)) }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }
+    static var tintsWidgets: Bool { arguments.contains("-tinted") }
     static var showsWidgets: Bool { arguments.contains("-widgets") }
 
     static func prepare() {
@@ -26,6 +27,10 @@ enum Demo {
         let starts = [Day(2026, 7, 24), Day(2026, 8, 20), Day(2026, 9, 18), Day(2026, 10, 17), Day(2026, 11, 14), Day(2026, 12, 12)]
         for start in name == "one" ? starts.suffix(1) : starts[...] {
             try? saved.journal.save(Period(start: start, end: start + 4), today: Day(2026, 12, 24))
+        }
+        if name == "many" {
+            // Forty years of periods, far more than anyone will log.
+            for count in 1...520 { let start = starts[0] - 28 * count; try? saved.journal.save(Period(start: start, end: start + 4), today: starts[0]) }
         }
         if name == "gap" { saved.journal.delete(saved.journal.periods[2]) }
         if name == "open" { try? saved.journal.save(Period(start: Day(2027, 1, 9)), today: Day(2027, 1, 9)) }

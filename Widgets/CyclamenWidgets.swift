@@ -38,9 +38,11 @@ struct DayWidget: Widget {
 
 private struct DayWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let state: WidgetState
 
     var body: some View {
+        let state = WidgetState(estimate: state.estimate, paid: state.paid, oneColor: mode != .fullColor)
         switch family {
         case .systemMedium: MediumFace(state: state).containerBackground(Theme.pink, for: .widget)
         case .accessoryCircular: RoundFace(state: state).containerBackground(.clear, for: .widget)

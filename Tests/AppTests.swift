@@ -21,6 +21,53 @@ final class AppTests: XCTestCase {
         XCTAssertTrue(Store.isLeftOutOfBackup, "still left out after a second save")
     }
 
+    func testADamagedFileComesBackFromTheSpare() throws {
+        let model = filled()
+        try Data("{\"journal\":{\"peri".utf8).write(to: Store.file)
+        XCTAssertEqual(try Store.load().journal, model.journal)
+        try Data("{".utf8).write(to: Store.spare)
+        model.load()
+        XCTAssertTrue(model.cannotRead)
+        model.change { $0.paid = true }
+        XCTAssertThrowsError(try Store.load(), "a file that would not open is never replaced")
+    }
+
+    /// Exactly what version 1.0 writes. Never edit it: later versions must keep opening it.
+    func testAFileFromVersionOneStillOpens() throws {
+        let file = """
+        {"journal":{"confirmedGaps":["2026-10-17"],"periods":[{"end":"2026-08-24","start":"2026-08-20"},{"end":"2026-10-21","start":"2026-10-17"},{"start":"2026-12-12"}],"showsFertileWindow":false,"usualLength":30},
+        "paid":true,"settings":{"copyOffered":true,"finishedSetup":true,"healthOn":false,"locked":true,"olderOffered":false,"reminderDaysBefore":3,"reminderHour":8,"reminderMinute":15,"reminderOffered":true,"reminderOn":true}}
+        """
+        try Data(file.utf8).write(to: Store.file)
+        let saved = try Store.load()
+        XCTAssertEqual(saved.journal.periods.map(\.start), [Day(2026, 8, 20), Day(2026, 10, 17), Day(2026, 12, 12)])
+        XCTAssertNil(saved.journal.last?.end)
+        XCTAssertEqual(saved.journal.usualLength, 30)
+        XCTAssertTrue(saved.paid && saved.settings.locked && saved.settings.reminderMinute == 15 && !saved.journal.showsFertileWindow)
+    }
+
+    /// Every sentence on the Today screen, for steady, short, long, uneven and missed cycles, on every day.
+    func testEveryEstimateSaysItIsOne() throws {
+        for lengths in [[28, 28, 28], [21, 22, 20], [38, 41, 44], [24, 35, 29, 45], [28, 56, 28], [16, 60]] {
+            for shows in [true, false] {
+                var journal = Journal(), start = Day(2026, 1, 10)
+                journal.showsFertileWindow = shows
+                try journal.save(Period(start: start, end: start + 4), today: Day(2028, 1, 1))
+                for length in lengths { start = start + length; try journal.save(Period(start: start, end: start + 4), today: Day(2028, 1, 1)) }
+                for offset in 0..<130 {
+                    let words = TodayWords(Estimate(journal, today: start + offset))
+                    let all = [words.title, words.detail, words.label, words.value, words.foot].joined(separator: " ").lowercased()
+                    if all.contains("fertile") {
+                        XCTAssertTrue(shows, all)
+                        XCTAssertTrue(words.detail.hasPrefix("Estimated") && words.foot == Words.notBirthControl, all)
+                    }
+                    if words.label == "Next period" { XCTAssertTrue(all.contains("about") && all.contains("estimate"), all) }
+                    for claim in ["safe", "prevent", "protect", "can’t get pregnant", "ovulat"] { XCTAssertFalse(all.contains(claim), all) }
+                }
+            }
+        }
+    }
+
     func testDeleteEverythingKeepsOnlyThePurchase() throws {
         let model = filled()
         model.change { $0.paid = true; $0.settings.locked = true }

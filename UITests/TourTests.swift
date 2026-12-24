@@ -2,30 +2,7 @@ import StoreKitTest
 import XCTest
 
 /// Walks through all 24 steps the way a person would, and takes a picture of each.
-final class TourTests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
-    private func open(_ arguments: String...) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = arguments
-        app.launch()
-        return app
-    }
-
-    private func picture(_ step: String) {
-        let image = XCTAttachment(image: XCUIScreen.main.screenshot().image, quality: .medium)
-        image.name = step
-        image.lifetime = .keepAlways
-        add(image)
-    }
-
-    /// Rows made of a title and a smaller line read as one label.
-    private func row(_ app: XCUIApplication, _ title: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
-    }
-
-    private func need(_ element: XCUIElement, _ timeout: TimeInterval = 10, line: UInt = #line) { XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(element)", line: line) }
-
+final class TourTests: Robot {
     func testSetupReminderAndCalendar() {
         let app = open("-fresh", "-today", "2026-12-24")
         need(app.buttons["Add my last period"], 30)
@@ -168,6 +145,9 @@ final class TourTests: XCTestCase {
         var app = open("-demo", "five", "-paid", "-widgets", "-today", "2026-12-24")
         sleep(3)
         picture("21-widgets")
+        app = open("-demo", "five", "-paid", "-widgets", "-tinted", "-today", "2026-12-24")
+        sleep(3)
+        picture("21-widgets-one-color")
         app = open("-demo", "five", "-today", "2026-12-24")
         need(app.buttons["Settings"], 30)
         app.buttons["Settings"].tap()
@@ -210,7 +190,7 @@ final class TourTests: XCTestCase {
     }
 
     func testBigTextAndDarkMode() {
-        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         let app = XCUIApplication()
         app.launchArguments = ["-fresh", "-today", "2026-12-24"] + large
         app.launch()

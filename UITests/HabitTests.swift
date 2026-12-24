@@ -1,0 +1,212 @@
+import XCTest
+
+/// Things people do that a tidy walk-through never does.
+final class HabitTests: Robot {
+    /// Closing the app halfway through setup brings it back to the same question with the same answers.
+    func testLeavingSetupHalfwayLosesNothing() {
+        let app = open("-fresh", "-today", "2026-12-24")
+        need(app.buttons["Add my last period"], 30)
+        app.buttons["Add my last period"].tap()
+        app.buttons["Saturday, December 12"].tap()
+        app.buttons["Wednesday, December 16"].tap()
+        app.buttons["Save"].tap()
+        need(app.buttons["Longer"].firstMatch.exists ? app.buttons["Longer"].firstMatch : app.buttons["Continue"])
+        app.terminate()
+
+        app.launchArguments = ["-today", "2026-12-24"]
+        app.launch()
+        need(app.buttons["Continue"], 30)
+        app.buttons["Back"].tap()
+        need(app.buttons["Saturday, December 12"])
+        XCTAssertTrue(app.buttons["Saturday, December 12"].isSelected)
+        XCTAssertTrue(app.buttons["Wednesday, December 16"].isSelected)
+        app.buttons["Save"].tap()
+        app.buttons["Continue"].tap()
+        app.buttons["Show my cycle"].tap()
+        need(app.staticTexts["Fertile window"])
+
+        app.terminate()
+        app.launch()
+        need(app.staticTexts["Fertile window"], 30)
+    }
+
+    func testDoubleTappingSavesOnce() {
+        let app = open("-demo", "five", "-today", "2027-01-12")
+        need(app.buttons["My period started"], 30)
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        app.buttons["Save start date"].doubleTap()
+        need(app.staticTexts["Day 1 of your period"])
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Tuesday, January 12, today"])
+        app.buttons["Tuesday, January 12, today"].tap()
+        app.buttons["Delete this period"].tap()
+        need(app.buttons["Delete"])
+        app.buttons["Delete"].tap()
+        need(app.buttons["Tuesday, January 12, today"])
+        sleep(1)
+        XCTAssertNotEqual(app.buttons["Tuesday, January 12, today"].value as? String, "Period", "a second copy was saved")
+    }
+
+    /// Logging a start takes two taps and nothing else.
+    func testLoggingTakesTwoTaps() {
+        let app = open("-demo", "five", "-today", "2027-01-09")
+        need(app.buttons["My period started"], 30)
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        app.buttons["Save start date"].tap()
+        need(app.buttons["My period ended"])
+    }
+
+    func testDeleteEverythingAsksOnceAndStartsOver() {
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        row(app, "Delete everything").tap()
+        app.sheets.buttons["Delete everything"].firstMatch.tap()
+        need(app.buttons["Add my last period"])
+    }
+
+    func testAnotherCountrysCalendarAndClock() {
+        let app = open("-demo", "five", "-today", "2026-12-24", "-AppleLanguages", "(en)", "-AppleLocale", "en_DE@calendar=buddhist", "-AppleICUForce24HourTime", "YES")
+        need(app.staticTexts["Estimated Dec 22 to 27"], 30)
+        picture("50-abroad-today")
+        app.buttons["Calendar"].tap()
+        need(app.staticTexts["December"])
+        sleep(1)
+        picture("51-abroad-calendar")
+        app.buttons["Saturday, December 12"].tap()
+        need(app.staticTexts["Dec 12 to 16"])
+        sleep(1)
+        picture("52-abroad-fix")
+    }
+
+    func testFortyYearsOfPeriodsStayQuick() {
+        let app = open("-demo", "many", "-paid", "-today", "2026-12-24")
+        need(app.staticTexts["Fertile window"], 30)
+        let before = Date.now
+        app.buttons["Calendar"].tap()
+        need(app.staticTexts["December"], 5)
+        print("Calendar with 40 years of dates opened in \(Date.now.timeIntervalSince(before)) seconds")
+        for _ in 0..<5 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<5 { app.swipeUp(velocity: .fast) }
+        app.buttons["Patterns"].tap()
+        need(app.staticTexts["Your patterns"], 5)
+    }
+
+    /// A widget that isn't unlocked opens the app, which explains it there.
+    func testThePaidScreenHoldsEverythingItMust() {
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Patterns"], 30)
+        app.buttons["Patterns"].tap()
+        app.buttons["See my patterns"].tap()
+        for name in ["Close", "Not now", "Restore", "Terms", "Privacy"] { need(app.buttons[name]) }
+        need(app.staticTexts["No subscription. Tracking stays free."])
+        app.buttons["Not now"].tap()
+        need(app.buttons["See my patterns"])
+        app.buttons["Today"].tap()
+        need(app.staticTexts["Fertile window"])
+        XCTAssertFalse(app.buttons["Restore"].exists, "the paid screen came back by itself")
+    }
+}
+
+/// Run on a phone that hasn't answered any permission question yet.
+final class RefusalTests: Robot {
+    private func dontAllow(_ place: XCUIApplication) -> XCUIElement {
+        place.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don' AND label ENDSWITH 'Allow'")).firstMatch
+    }
+
+    func testRefusingNotifications() {
+        var app = open("-demo", "five", "-offer", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Turn on"])
+        app.buttons["Turn on"].tap()
+        let no = dontAllow(XCUIApplication(bundleIdentifier: "com.apple.springboard"))
+        need(no)
+        no.tap()
+        need(app.alerts.firstMatch)
+        XCTAssertTrue(app.alerts.firstMatch.label.contains("iPhone Settings"))
+        picture("60-notifications-refused")
+        app.alerts.buttons["OK"].tap()
+        need(app.staticTexts["December"])
+
+        app.launchArguments = ["-today", "2026-12-24"]
+        app.launch()
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        sleep(2)
+        XCTAssertFalse(app.buttons["Turn on"].exists, "asked a second time")
+        app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        let reminder = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Reminder'")).firstMatch
+        need(reminder)
+        reminder.switches.firstMatch.exists ? reminder.switches.firstMatch.tap() : reminder.tap()
+        need(app.alerts.firstMatch)
+        app.alerts.buttons.firstMatch.tap()
+        XCTAssertEqual(reminder.value as? String, "0")
+    }
+
+    func testRefusingAppleHealth() {
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        app.resetAuthorizationStatus(for: .health)
+        app.launch()
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        let health = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health'")).firstMatch
+        need(health)
+        health.switches.firstMatch.exists ? health.switches.firstMatch.tap() : health.tap()
+        let no = dontAllow(app)
+        need(no, 20)
+        picture("61-health-asks")
+        no.tap()
+        need(app.alerts.firstMatch, 20)
+        picture("62-health-refused")
+        app.alerts.buttons.firstMatch.tap()
+        XCTAssertEqual(health.value as? String, "0")
+        app.buttons["Close"].firstMatch.tap()
+        need(app.staticTexts["Fertile window"])
+    }
+}
+
+/// Five minutes of random taps, three times. The same number always gives the same taps, so a crash can be repeated.
+final class RandomTests: Robot {
+    func testRandomTapsFromSetup() { wander(seed: 11, start: ["-fresh"]) }
+    func testRandomTapsNotPaid() { wander(seed: 22, start: ["-demo", "five", "-offer"]) }
+    func testRandomTapsPaid() { wander(seed: 33, start: ["-demo", "gap", "-paid"]) }
+
+    private func wander(seed: UInt64, start: [String]) {
+        var number = seed
+        func next() -> Double {
+            number = number &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(number >> 33) / Double(1 << 31)
+        }
+        let app = open()
+        app.terminate()
+        app.launchArguments = start + ["-today", "2026-12-24"]
+        app.launch()
+        app.launchArguments = ["-today", "2026-12-24"]
+        let end = Date.now + 300
+        var taps = 0
+        while Date.now < end {
+            let spot = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03 + next() * 0.94, dy: 0.05 + next() * 0.92))
+            switch next() {
+            case ..<0.86: spot.tap()
+            case ..<0.93: spot.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+            default: spot.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+            }
+            taps += 1
+            if app.state == .notRunning { return XCTFail("The app closed after \(taps) taps, seed \(seed)") }
+            // A link or the share sheet can lead to another app.
+            if app.state != .runningForeground { app.activate() }
+        }
+        picture("70-after-\(taps)-random-taps")
+        XCTAssertTrue(app.buttons.allElementsBoundByIndex.contains { $0.isHittable }, "stuck")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["Your dates would not open"].exists)
+    }
+}

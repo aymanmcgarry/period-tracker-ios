@@ -28,8 +28,11 @@ struct Journal: Codable, Equatable {
 
     var last: Period? { periods.last }
 
-    func period(on day: Day, today: Day) -> Period? {
-        periods.first { $0.start <= day && day <= ($0.end ?? max($0.start, min(today, $0.start + Estimate.openPeriodDays - 1))) }
+    func period(on day: Day, today: Day) -> Period? { periods.first { days(of: $0, today: today).contains(day) } }
+
+    /// The days a period covers so far. One left open stops counting after two weeks.
+    func days(of period: Period, today: Day) -> ClosedRange<Day> {
+        period.start...(period.end ?? max(period.start, min(today, period.start + Estimate.openPeriodDays - 1)))
     }
 
     /// Adds a period, or changes `old` into `new`.

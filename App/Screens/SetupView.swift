@@ -1,19 +1,25 @@
 import SwiftUI
 
-/// Steps 1 to 4. Nothing is saved until the last one.
+/// Steps 1 to 4. The answers so far are kept, but no period is logged until the last one.
 struct SetupView: View {
-    enum Step { case open, dates, length, fertile }
     @Environment(AppModel.self) private var model
-    @State private var step = Step.open
-    @State private var picked = PickedDays()
-    @State private var stillGoing = false
-    @State private var length = Estimate.defaultLength
-    @State private var knowsLength = true
-    @State private var showsFertile = true
+    @State private var answers: SetupAnswers
+    @State private var picked: PickedDays
     @State private var problem: String?
 
+    init(_ answers: SetupAnswers) {
+        _answers = State(initialValue: answers)
+        _picked = State(initialValue: PickedDays(start: answers.start, end: answers.end))
+    }
+
     var body: some View {
-        switch step {
+        screen
+            .onChange(of: picked) { answers.start = picked.start; answers.end = picked.end }
+            .onChange(of: answers) { if !model.settings.finishedSetup { model.change { $0.setup = answers } } }
+    }
+
+    @ViewBuilder private var screen: some View {
+        switch answers.step {
         case .open: open
         case .dates: dates
         case .length: usualLength
@@ -31,7 +37,7 @@ struct SetupView: View {
                     Text("Know where you are in your cycle").font(.title(39, .largeTitle)).tracking(-1.3).foregroundStyle(.white)
                         .accessibilityAddTraits(.isHeader)
                     Text("Log two dates a month. Everything stays on this iPhone.").font(.text(18)).foregroundStyle(Theme.onMagenta)
-                    Button("Add my last period") { step = .dates }.buttonStyle(BigButton(.white, Theme.magenta)).padding(.top, 34)
+                    Button("Add my last period") { answers.step = .dates }.buttonStyle(BigButton(.white, Theme.magenta)).padding(.top, 34)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28).padding(.bottom, 16).padding(.top, 24)
@@ -45,7 +51,7 @@ struct SetupView: View {
     }
 
     private var dates: some View {
-        Page(label: "Back", title: "Your last period", close: { step = .open }) {
+        Page(label: "Back", title: "Your last period", close: { answers.step = .open }) {
             PeriodPicker(picked: $picked, latest: model.today).padding(.top, 20)
             Problem(text: problem).padding(.top, 12)
         } bottom: {
@@ -61,39 +67,39 @@ struct SetupView: View {
             problem = "That was over two weeks ago. Tap its last day too."
             return
         }
-        stillGoing = open
+        answers.stillGoing = open
         problem = Journal().problem(with: Period(start: start, end: open ? nil : picked.end), today: model.today).map(Words.problem)
-        if problem == nil { step = .length }
+        if problem == nil { answers.step = .length }
     }
 
     private var usualLength: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { step = .dates }) {
+        Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .dates }) {
             Headline("How long is your cycle, usually?", "From the first day of one period to the first day of the next.")
             HStack {
-                CircleButton(symbol: "minus", label: "Shorter", size: 64) { length = max(20, length - 1) }
+                CircleButton(symbol: "minus", label: "Shorter", size: 64) { answers.length = max(20, answers.length - 1) }
                 Spacer()
                 VStack(spacing: 0) {
-                    Text("\(length)").font(.title(104, .largeTitle)).tracking(-5).foregroundStyle(Theme.accent).contentTransition(.numericText())
+                    Text("\(answers.length)").font(.title(104, .largeTitle)).tracking(-5).foregroundStyle(Theme.accent).contentTransition(.numericText())
                     Text("days").font(.text(18, .semibold)).foregroundStyle(Theme.ink)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 Spacer()
-                CircleButton(symbol: "plus", label: "Longer", size: 64) { length = min(60, length + 1) }
+                CircleButton(symbol: "plus", label: "Longer", size: 64) { answers.length = min(60, answers.length + 1) }
             }
             .padding(.vertical, 44)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Usual cycle length").accessibilityValue("\(length) days")
-            .accessibilityAdjustableAction { length = min(60, max(20, length + ($0 == .increment ? 1 : -1))) }
+            .accessibilityLabel("Usual cycle length").accessibilityValue("\(answers.length) days")
+            .accessibilityAdjustableAction { answers.length = min(60, max(20, answers.length + ($0 == .increment ? 1 : -1))) }
             Text("After two periods, the app uses your own dates instead.").font(.text(16.5)).foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(18).background(Theme.pink, in: .rect(cornerRadius: 20))
         } bottom: {
-            Button("Continue") { knowsLength = true; step = .fertile }.buttonStyle(BigButton())
-            Button("I’m not sure") { knowsLength = false; step = .fertile }.buttonStyle(QuietButton())
+            Button("Continue") { answers.knowsLength = true; answers.step = .fertile }.buttonStyle(BigButton())
+            Button("I’m not sure") { answers.knowsLength = false; answers.step = .fertile }.buttonStyle(QuietButton())
         }
     }
 
     private var fertile: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { step = .length }) {
+        Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .length }) {
             Headline("Show your fertile window?")
             VStack(spacing: 12) {
                 choice("Yes, show it", "The six days you’re most likely to get pregnant", true)
@@ -107,8 +113,8 @@ struct SetupView: View {
     }
 
     private func choice(_ title: String, _ detail: String, _ value: Bool) -> some View {
-        let on = showsFertile == value
-        return Button { showsFertile = value } label: {
+        let on = answers.showsFertile == value
+        return Button { answers.showsFertile = value } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title).font(.title(21, .headline)).tracking(-0.4)
@@ -127,11 +133,12 @@ struct SetupView: View {
 
     private func finish() {
         guard let start = picked.start else { return }
-        let period = Period(start: start, end: stillGoing ? nil : picked.end)
+        let period = Period(start: start, end: answers.stillGoing ? nil : picked.end)
         model.change {
-            $0.journal.usualLength = knowsLength ? length : nil
-            $0.journal.showsFertileWindow = showsFertile
+            $0.journal.usualLength = answers.knowsLength ? answers.length : nil
+            $0.journal.showsFertileWindow = answers.showsFertile
             $0.settings.finishedSetup = true
+            $0.setup = nil
         }
         model.save(period)
     }

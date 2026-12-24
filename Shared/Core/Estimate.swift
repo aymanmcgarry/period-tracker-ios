@@ -142,7 +142,10 @@ struct Estimate {
             if journal.showsFertileWindow { for day in next.fertile where range.contains(day) { marks[day] = .fertile } }
             for day in next.period where range.contains(day) { marks[day] = .expected }
         }
-        for day in range where journal.period(on: day, today: today) != nil { marks[day] = .logged }
+        for period in journal.periods {
+            let days = journal.days(of: period, today: today)
+            for day in days where range.contains(day) { marks[day] = .logged }
+        }
         return marks
     }
 

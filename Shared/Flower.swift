@@ -9,6 +9,8 @@ struct Flower: View {
     var today: Int?
     var middle: CGFloat = 0.2
     var spread: CGFloat = 1
+    /// For widgets that iPhone paints in one color, where only see-through shades can tell petals apart.
+    var oneColor = false
 
     /// The plain flower, which says nothing about anyone's dates.
     static let plain = Flower(petals: (1...28).map { $0 <= 5 ? .period : $0 < 11 ? .before : $0 <= 16 ? .fertile : .after })
@@ -42,6 +44,10 @@ struct Flower: View {
         }
     }
 
+    private static func shade(_ part: Part) -> Double {
+        switch part { case .period: 0.62; case .before: 0.22; case .fertile: 0.42; case .after: 0.3 }
+    }
+
     var body: some View {
         Canvas { context, size in
             let side = min(size.width, size.height)
@@ -54,8 +60,9 @@ struct Flower: View {
                 let reach: CGFloat = isToday ? 1.1 : part == .period || part == .fertile ? 0.97 : 0.84
                 let base = side * middle * 0.5, tip = side * 0.43 * reach
                 let path = Self.petal(width: side * 0.078 * 28 / CGFloat(petals.count) * spread, base: base, tip: tip)
-                petal.fill(path, with: isToday ? .color(.white) : .linearGradient(
+                petal.fill(path, with: isToday ? .color(.white) : oneColor ? .color(.white.opacity(Self.shade(part))) : .linearGradient(
                     Gradient(colors: Self.colors(part)), startPoint: CGPoint(x: 0, y: -base), endPoint: CGPoint(x: 0, y: -tip)))
+                if oneColor { continue }
                 petal.stroke(path, with: .color(Color(red: 70 / 255, green: 0, blue: 40 / 255, opacity: 0.28)), lineWidth: side * 0.0022)
             }
         }
