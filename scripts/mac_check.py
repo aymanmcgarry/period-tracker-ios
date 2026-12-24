@@ -26,6 +26,8 @@ PLANS = {
     "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR]), ("iPhone 16", "18.6", [WALK])],
     "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt", UI + "TourTests/testHowWasToday", UI + "TourTests/testTheDoctorPageIsFree"]])],
+    # Only what failed or changed in the last full run.
+    "again": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "ScreenCheckTests", UI + "TourTests/testSetupReminderAndCalendar"], DARK])],
     "new": [("iPhone 17", "27.2", [REFUSE, ALL, DARK])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
