@@ -13,7 +13,8 @@
 - Contact, privacy and terms links are in `App/Links.swift`. If what the app keeps, asks for or sends changes, the public privacy page must change the same week. `scripts/before_submitting.py` must pass before submission.
 - Don't copy starter code from the owner's other apps.
 - Dates never go to iCloud. The file stays out of backups, and only logged dates (never estimates) go to Apple Health.
-- Logging, privacy, the lock, Apple Health and saved copies stay free, with or without a plan.
+- Logging, "How was today?", the doctor page, privacy, the lock, Apple Health and saved copies stay free, with or without a plan (owner, Dec 24, 2026).
+- "How was today?" is optional. It stays on the iPhone and in saved copies, never in Apple Health, widgets or reminders, and the app never says what a symptom means.
 - The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.
 - Never put the owner's name or email in the app, its listing or its files.
 - Submitting to the App Store needs the owner's go-ahead.

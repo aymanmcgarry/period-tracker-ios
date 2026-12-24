@@ -17,4 +17,4 @@ Nothing anyone logged may be lost in any of these.
 | Full phone | The change is refused with a message, and the last saved dates stay | `testAFullPhoneLosesNothing` |
 | Damaged file | The second copy on the iPhone is read | `testADamagedFileComesBackFromTheSpare` |
 | The plan ends | Paid screens close. Dates, saved copies and free features stay | `testThePlanEndsAndEveryDateStays` |
-| An update opens older data | Files from version 1.0 still open | `testAFileFromVersionOneStillOpens` |
+| An update opens older data | Files from version 1.0 still open. Notes are optional in the file, and choices a version doesn't know are skipped | `testAFileFromVersionOneStillOpens`, `testCopiesWithoutNotesOrFromANewerVersionOpen` |

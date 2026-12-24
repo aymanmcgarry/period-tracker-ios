@@ -17,7 +17,7 @@ Left out because the app does neither: ovulation, PMS. Closest search to win: "p
 
 Your cycle, drawn as a flower. One petal is one day, and today's petal is white, so one look tells you where you are.
 
-You log two dates a month: the day your period starts and the day it ends. Cyclamen shows your cycle day, your estimated fertile window and when your next period is expected.
+Two dates a month are all it needs: the day your period starts and the day it ends. Cyclamen shows your cycle day, your estimated fertile window and when your next period is expected.
 
 Planning a trip or a wedding? Tap the dates. Cyclamen tells you if your period is expected then, if it would be close, and which nearby dates look clear.
 
@@ -26,13 +26,15 @@ Free, with no time limit:
 - Cycle day, this fertile window and your next period
 - Checking any dates up to the end of the month your next period is expected in
 - A quiet reminder that never says what it is for
+- How was today? Note your flow and symptoms, only if you want to
+- One clean page of your dates for your doctor, to share or print
 - A Face ID lock, saved copies and delete everything
 - Works with Apple Health: if you turn it on, Cyclamen reads and saves your period dates there
 
 Cyclamen Plus, a monthly plan:
 - The next 12 months of expected dates, for checking later trips too
 - Home Screen and Lock Screen widgets
-- Patterns in your cycles, and one clean page for your doctor
+- Patterns in your cycles
 - A report after each cycle that compares it with your own earlier ones, made on your iPhone
 - A new flower color with each monthly update
 
