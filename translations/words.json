@@ -3332,6 +3332,149 @@
    "ko": "{0}.",
    "zh-Hant": "{0}。",
    "es": "{0}."
+  },
+  "Plan around it": {
+   "es-MX": "Planea tus fechas",
+   "pt-BR": "Planeje suas datas",
+   "ja": "予定と生理を確認",
+   "de": "Drumherum planen",
+   "fr": "Prévoir autour",
+   "es": "Organiza tus fechas",
+   "it": "Pianifica le date",
+   "ko": "생리 피해 일정 잡기",
+   "zh-Hant": "安排日期"
+  },
+  "Will a trip or a wedding land on your period?": {
+   "es-MX": "¿Un viaje o una boda caerá en tu periodo?",
+   "pt-BR": "Uma viagem ou um casamento vai cair na sua menstruação?",
+   "ja": "旅行や結婚式は生理と重なりそう？",
+   "de": "Fällt eine Reise oder eine Hochzeit auf deine Periode?",
+   "fr": "Un voyage ou un mariage tombera-t-il pendant vos règles ?",
+   "es": "¿Un viaje o una boda te coincidirá con la regla?",
+   "it": "Un viaggio o un matrimonio cadrà durante le mestruazioni?",
+   "ko": "여행이나 결혼식이 생리와 겹칠까요?",
+   "zh-Hant": "旅行或婚禮會遇上經期嗎？"
+  },
+  "Tap the first and last day of a trip, a wedding or anything else.": {
+   "es-MX": "Toca el primer y el último día de un viaje, una boda o lo que quieras.",
+   "pt-BR": "Toque no primeiro e no último dia de uma viagem, um casamento ou outro plano.",
+   "ja": "旅行や結婚式など、予定の最初の日と最後の日をタップしてください。",
+   "de": "Tippe auf den ersten und letzten Tag einer Reise, einer Hochzeit oder eines anderen Termins.",
+   "fr": "Touchez le premier et le dernier jour d’un voyage, d’un mariage ou d’un autre projet.",
+   "es": "Toca el primer y el último día de un viaje, una boda o lo que quieras.",
+   "it": "Tocca il primo e l’ultimo giorno di un viaggio, un matrimonio o altro.",
+   "ko": "여행, 결혼식 등 일정의 첫날과 마지막 날을 탭하세요.",
+   "zh-Hant": "點一下旅行、婚禮或其他安排的第一天和最後一天。"
+  },
+  "Looks clear": {
+   "es-MX": "Parece libre",
+   "pt-BR": "Parece livre",
+   "ja": "重ならなさそうです",
+   "de": "Sieht frei aus",
+   "fr": "Période a priori libre",
+   "es": "Parece libre",
+   "it": "Sembra libera",
+   "ko": "겹치지 않을 것 같아요",
+   "zh-Hant": "看起來不會遇上"
+  },
+  "No period is expected then, even if it comes a little early or late.": {
+   "es-MX": "No se espera tu periodo en esas fechas, aunque se adelante o se atrase un poco.",
+   "pt-BR": "Sua menstruação não é esperada nessas datas, mesmo que adiante ou atrase um pouco.",
+   "ja": "少し早まったり遅れたりしても、この期間に生理は来ない見込みです。",
+   "de": "Dann wird keine Periode erwartet, auch wenn sie etwas früher oder später kommt.",
+   "fr": "Vos règles ne sont pas prévues à ces dates, même avec un peu d’avance ou de retard.",
+   "es": "No se espera tu periodo en esas fechas, aunque se adelante o se retrase un poco.",
+   "it": "In quelle date non sono previste mestruazioni, anche se arrivano un po’ prima o dopo.",
+   "ko": "조금 빨라지거나 늦어져도 이 날짜에는 생리가 예상되지 않아요.",
+   "zh-Hant": "即使稍微提早或延後，預計這段期間也不會來月經。"
+  },
+  "Close call": {
+   "es-MX": "Muy cerca",
+   "pt-BR": "Bem perto",
+   "ja": "ぎりぎりです",
+   "de": "Könnte knapp werden",
+   "fr": "C’est juste",
+   "es": "Muy justo",
+   "it": "Molto vicine",
+   "ko": "아슬아슬해요",
+   "zh-Hant": "有點接近"
+  },
+  "Your period is expected {0}. A little early or late, and it touches these dates.": {
+   "es-MX": "Tu periodo se espera {0}. Si se adelanta o se atrasa un poco, coincide con estas fechas.",
+   "pt-BR": "Sua menstruação é esperada em {0}. Se adiantar ou atrasar um pouco, cai nessas datas.",
+   "ja": "生理の予定は{0}です。少し早まるか遅れると、この期間に重なります。",
+   "de": "Deine Periode wird {0} erwartet. Kommt sie etwas früher oder später, trifft sie diese Tage.",
+   "fr": "Vos règles sont prévues : {0}. Avec un peu d’avance ou de retard, elles touchent ces dates.",
+   "es": "Tu periodo se espera {0}. Si se adelanta o se retrasa un poco, coincide con estas fechas.",
+   "it": "Mestruazioni previste: {0}. Se arrivano un po’ prima o dopo, toccano queste date.",
+   "ko": "생리 예정일은 {0}이에요. 조금 빨라지거나 늦어지면 이 날짜와 겹쳐요.",
+   "zh-Hant": "經期預計在 {0}。稍微提早或延後，就會碰到這些日期。"
+  },
+  "Your period is likely then": {
+   "es-MX": "Es probable que coincida con tu periodo",
+   "pt-BR": "Provavelmente vai coincidir com a menstruação",
+   "ja": "生理と重なりそうです",
+   "de": "Deine Periode kommt wahrscheinlich dann",
+   "fr": "Vos règles tomberont sans doute à ces dates",
+   "es": "Es probable que te coincida con el periodo",
+   "it": "Probabilmente avrai le mestruazioni",
+   "ko": "생리와 겹칠 것 같아요",
+   "zh-Hant": "很可能遇上經期"
+  },
+  "Expected {0}.": {
+   "es-MX": "Previsto: {0}.",
+   "pt-BR": "Prevista: {0}.",
+   "ja": "予定：{0}。",
+   "de": "Erwartet: {0}.",
+   "fr": "Prévues : {0}.",
+   "es": "Previsto: {0}.",
+   "it": "Previste: {0}.",
+   "ko": "예정: {0}.",
+   "zh-Hant": "預計：{0}。"
+  },
+  "Too far ahead to say": {
+   "es-MX": "Falta demasiado para saberlo",
+   "pt-BR": "Ainda está longe demais para saber",
+   "ja": "先すぎて、まだわかりません",
+   "de": "Noch zu weit weg, um es zu sagen",
+   "fr": "Trop loin pour le savoir",
+   "es": "Falta demasiado para saberlo",
+   "it": "Troppo lontano per dirlo",
+   "ko": "아직 너무 멀어서 알 수 없어요",
+   "zh-Hant": "時間還太遠，無法判斷"
+  },
+  "Cycles shift a little every month. Check again closer to the date.": {
+   "es-MX": "Los ciclos cambian un poco cada mes. Vuelve a revisar cuando falte menos.",
+   "pt-BR": "Os ciclos mudam um pouco a cada mês. Veja de novo mais perto da data.",
+   "ja": "周期は毎月少しずつずれます。日が近づいたら、もう一度確認してください。",
+   "de": "Zyklen verschieben sich jeden Monat ein wenig. Sieh später noch einmal nach.",
+   "fr": "Les cycles bougent un peu chaque mois. Revérifiez à l’approche de la date.",
+   "es": "Los ciclos cambian un poco cada mes. Vuelve a mirarlo cuando falte menos.",
+   "it": "I cicli si spostano un po’ ogni mese. Ricontrolla quando la data è più vicina.",
+   "ko": "주기는 매달 조금씩 달라져요. 날짜가 가까워지면 다시 확인하세요.",
+   "zh-Hant": "週期每個月都會有些變動。接近日期時請再查看一次。"
+  },
+  "Nearest dates that look clear": {
+   "es-MX": "Fechas cercanas que parecen libres",
+   "pt-BR": "Datas próximas que parecem livres",
+   "ja": "重ならなさそうな近い日程",
+   "de": "Nächste Termine, die frei aussehen",
+   "fr": "Dates proches a priori libres",
+   "es": "Fechas cercanas que parecen libres",
+   "it": "Date vicine che sembrano libere",
+   "ko": "겹치지 않을 것 같은 가까운 날짜",
+   "zh-Hant": "附近看起來不會遇上的日期"
+  },
+  "The app leaves room before and after each expected period. The room grows the further ahead you look and the more your cycles vary.": {
+   "es-MX": "La app deja margen antes y después de cada periodo previsto. El margen crece cuanto más lejos miras y cuanto más varían tus ciclos.",
+   "pt-BR": "O app deixa uma folga antes e depois de cada menstruação prevista. A folga cresce quanto mais longe você olha e quanto mais seus ciclos variam.",
+   "ja": "予定の生理の前後に余裕を持たせます。先の予定ほど、また周期の差が大きいほど、余裕も広がります。",
+   "de": "Die App lässt vor und nach jeder erwarteten Periode Spielraum. Er wächst, je weiter du vorausschaust und je mehr deine Zyklen schwanken.",
+   "fr": "L’app laisse une marge avant et après chaque période de règles prévue. Elle augmente plus vous regardez loin et plus vos cycles varient.",
+   "es": "La app deja margen antes y después de cada periodo previsto. El margen crece cuanto más lejos miras y cuanto más varían tus ciclos.",
+   "it": "L’app lascia un margine prima e dopo le mestruazioni previste. Il margine cresce più guardi lontano e più i tuoi cicli variano.",
+   "ko": "앱은 예상되는 생리 앞뒤로 여유를 둬요. 먼 날짜일수록, 주기가 들쭉날쭉할수록 여유가 커져요.",
+   "zh-Hant": "App 會在每次預計經期的前後預留幾天。看得越遠、週期變化越大，預留的天數就越多。"
   }
  },
  "permissions": {

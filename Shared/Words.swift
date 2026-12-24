@@ -123,3 +123,26 @@ struct TodayWords: Equatable {
         }
     }
 }
+
+/// What the "Plan around it" screen says about some dates.
+struct DatesWords: Equatable {
+    let title: String, detail: String
+    /// Whether moving the dates could help.
+    var offersOthers = false
+
+    init(_ answer: Estimate.Answer) {
+        switch answer {
+        case .clear:
+            title = say("Looks clear"); detail = say("No period is expected then, even if it comes a little early or late.")
+        case .close(let days):
+            title = say("Close call"); offersOthers = true
+            detail = say("Your period is expected {0}. A little early or late, and it touches these dates.", Words.range(days))
+        case .expected(let days):
+            title = say("Your period is likely then"); detail = say("Expected {0}.", Words.range(days)); offersOthers = true
+        case .tooFar:
+            title = say("Too far ahead to say"); detail = say("Cycles shift a little every month. Check again closer to the date.")
+        case .noDates:
+            title = say("Add your last period"); detail = say("Then you’ll see where you are.")
+        }
+    }
+}

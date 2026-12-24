@@ -260,6 +260,7 @@ struct HowView: View {
             VStack(alignment: .leading, spacing: 18) {
                 part("Next period", "Your last start date plus your average cycle, from up to six recent cycles.")
                 if model.mayShowFertileWindow { part("Fertile window", "Six days, ending about 13 days before your next expected period. If your cycles vary, it gets wider.") }
+                part("Plan around it", "The app leaves room before and after each expected period. The room grows the further ahead you look and the more your cycles vary.")
                 part("What it can’t know", "It can’t see ovulation. Illness, stress, birth control and pregnancy all change the dates.")
                 part("See a doctor if", "A period lasts over 7 days, cycles run under 21 or over 35 days, or your periods stop.")
                 Note(text: "Not birth control, and not medical advice.")

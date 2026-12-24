@@ -86,6 +86,14 @@ final class LanguageTests: Robot {
         try show(app, "06-reminder-offer")
         app.buttons[say("Not now")].tap()
         try show(app, "08-calendar")
+        let plan = row(app, say("Plan around it"))
+        for _ in 0..<3 where !plan.isHittable { app.swipeUp() }
+        plan.tap()
+        need(app.buttons[day(28)])
+        app.buttons[day(28)].tap()
+        try show(app, "28-plan-around-it")
+        app.buttons[say("Close")].tap()
+        need(plan)
 
         if isInEU {
             // The same language on an App Store outside the EU.

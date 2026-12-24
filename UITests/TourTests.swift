@@ -161,6 +161,36 @@ final class TourTests: Robot {
         session.clearTransactions()
     }
 
+    func testPlanningAroundIt() {
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        let open = row(app, "Plan around it")
+        need(open)
+        for _ in 0..<3 where !open.isHittable { app.swipeUp() }
+        sleep(1)
+        picture("27-calendar-with-plan-around")
+        open.tap()
+        need(app.buttons["Month after"])
+        app.buttons["Month after"].tap()
+        need(app.buttons["Saturday, January 9"])
+        app.buttons["Saturday, January 9"].tap()
+        app.buttons["Tuesday, January 12"].tap()
+        need(app.staticTexts["Your period is likely then"])
+        need(app.staticTexts["Nearest dates that look clear"])
+        sleep(1)
+        picture("28-plan-around-it")
+        // Taking a suggestion has to give a clear answer.
+        let other = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(Dec|Jan) \\d+ to .*")).firstMatch
+        for _ in 0..<3 where !other.isHittable { app.swipeUp() }
+        other.tap()
+        need(app.staticTexts["Looks clear"])
+        sleep(1)
+        picture("28-plan-around-it-clear")
+        app.buttons["Close"].tap()
+        need(app.staticTexts["December"])
+    }
+
     func testNewEachMonth() {
         var app = open("-demo", "five", "-paid", "-today", "2027-02-01")
         need(app.buttons["Settings"], 30)

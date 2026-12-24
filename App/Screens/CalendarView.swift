@@ -6,7 +6,7 @@ struct CalendarView: View {
         case edit(Period), add(Day), addMissing(Month)
         var id: Self { self }
     }
-    enum Cover: Identifiable { case older, pay, year; var id: Self { self } }
+    enum Cover: Identifiable { case older, pay, year, dates; var id: Self { self } }
 
     @Environment(AppModel.self) private var model
     @State private var sheet: Sheet?
@@ -30,7 +30,10 @@ struct CalendarView: View {
                             .frame(minHeight: 44, alignment: .leading)
                         WeekdayRow()
                         MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none) }
-                        if month == now { card(estimate).padding(.top, 10) }
+                        if month == now {
+                            if !model.journal.periods.isEmpty { planAround }
+                            card(estimate).padding(.top, 10)
+                        }
                     }
                     .id(month)
                 }
@@ -64,6 +67,7 @@ struct CalendarView: View {
             case .older: OlderView()
             case .pay: PayView { self.cover = .year }
             case .year: YearView()
+            case .dates: DatesView(today: model.today)
             }
         }
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
@@ -116,6 +120,24 @@ struct CalendarView: View {
 
     private func key(_ name: String, @ViewBuilder shape: () -> some View) -> some View {
         HStack(spacing: 7) { shape().frame(width: 13, height: 13); Text(say(name)).font(.text(14, .semibold, .footnote)).foregroundStyle(Theme.ink) }
+    }
+
+    private var planAround: some View {
+        Button { cover = .dates } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "suitcase.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 46, height: 46).background(Theme.magenta, in: .rect(cornerRadius: 15))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Plan around it").font(.text(18, .bold)).foregroundStyle(Theme.ink)
+                    Text("Will a trip or a wedding land on your period?").font(.text(15)).foregroundStyle(Theme.soft)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.soft)
+            }
+            .padding(14).background(Theme.card, in: .rect(cornerRadius: 24))
+        }
+        .buttonStyle(.plain).padding(.top, 10)
     }
 
     /// At most one suggestion at a time, the most useful first.

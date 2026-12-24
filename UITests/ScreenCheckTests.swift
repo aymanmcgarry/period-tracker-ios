@@ -62,6 +62,14 @@ final class ScreenCheckTests: ScreenCheck {
         app.buttons["Not now"].tap()
         need(app.buttons["Saturday, December 12"])
         try check(app, "calendar")
+        let plan = row(app, "Plan around it")
+        for _ in 0..<3 where !plan.isHittable { app.swipeUp() }
+        plan.tap()
+        need(app.buttons["Monday, December 28"])
+        app.buttons["Monday, December 28"].tap()
+        try check(app, "plan around it")
+        app.buttons["Close"].tap()
+        for _ in 0..<3 where !app.buttons["Saturday, December 12"].isHittable { app.swipeDown() }
         app.buttons["Saturday, December 12"].tap()
         need(app.buttons["Save changes"])
         try check(app, "fix a period")
