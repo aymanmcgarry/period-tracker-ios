@@ -4,9 +4,9 @@ Nothing here is submitted. The name still needs a trademark check, and the owner
 
 **Name:** Cyclamen: Period Tracker
 **Subtitle:** Cycle calendar, fertile days
-**Keywords (US, first guess):** menstrual,menstruation,diary,log,reminder,widget,private,lock,women,flower,petal,monthly,late,doctor
+**Keywords (US):** simple,private,offline,menstrual,log,fertility,women,diary,reminder,widget,late,lock,flower,monthly
 
-The keywords still have to be checked against real App Store searches, in the US, UK, Australia and Canada, one page each. Spanish (Mexico), Portuguese (Brazil) and Japanese come with the first real update.
+Left out because the app does neither: ovulation, PMS. Closest searches to win: "private period tracker" and "cycle calendar". Recheck them 4 weeks before launch, and make separate pages for the US, UK, Australia and Canada from each store's own searches. Spanish (Mexico), Portuguese (Brazil) and Japanese come with the first real update.
 
 **First picture:** Today, with the caption "Your cycle, drawn as petals"
 
