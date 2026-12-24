@@ -114,10 +114,28 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(model.openCopy(url), "That file isn’t a copy saved by this app.")
     }
 
+    func testNotesComeBackFromACopyAndGoWithDeleteEverything() throws {
+        let model = filled(), url = FileManager.default.temporaryDirectory.appendingPathComponent("notes.json")
+        model.change { $0.journal.save(DayNote(day: model.today, symptoms: [.headache])) }
+        model.change { $0.journal.save(DayNote(day: model.today - 12, flow: .heavy)) }
+        let notes = try XCTUnwrap(try Store.load().journal.notes)
+        XCTAssertEqual(notes.count, 2)
+        try SavedCopy.write(model.journal).write(to: url)
+        model.deleteEverything()
+        for file in [Store.file, Store.spare] { XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).contains("headache")) }
+        XCTAssertEqual(model.openCopy(url), "2 periods added. Notes for 2 days added.")
+        XCTAssertEqual(model.journal.notes, notes)
+        XCTAssertEqual(model.openCopy(url), "No new periods were found.")
+        XCTAssertNotNil(DoctorPage(estimate: model.estimate).pdf(), "the doctor page needs no plan")
+        XCTAssertFalse(model.paid)
+    }
+
     func testNothingPublicSaysPeriod() {
         let model = filled()
+        model.change { $0.journal.save(DayNote(day: model.today, symptoms: Set(DayNote.Symptom.allCases))) }
         for offset in 0..<80 {
             let words = Words.quiet(Estimate(model.journal, today: model.today + offset)).lowercased()
+            for symptom in DayNote.Symptom.allCases { XCTAssertFalse(words.contains(symptom.name.lowercased()), words) }
             XCTAssertFalse(words.contains("period") || words.contains("fertile") || words.contains("cycle"), words)
         }
         for days in 1..<8 { XCTAssertFalse(Reminder.text(daysBefore: days).lowercased().contains("period")) }
@@ -205,7 +223,11 @@ final class AppTests: XCTestCase {
     }
 
     func testTheDoctorPageIsOnePageAndSaysNoName() throws {
-        let url = try XCTUnwrap(DoctorPage(estimate: filled().estimate).pdf())
+        // As full as it can get: three years of periods, a gap, and every kind of note.
+        let model = AppModel()
+        for back in stride(from: 36, through: 0, by: -1) where back != 3 { XCTAssertNil(model.save(Period(start: model.today - 10 - 28 * back, end: model.today - 6 - 28 * back))) }
+        for (index, flow) in DayNote.Flow.allCases.enumerated() { model.change { $0.journal.save(DayNote(day: model.today - 10 + index, flow: flow, symptoms: Set(DayNote.Symptom.allCases))) } }
+        let url = try XCTUnwrap(DoctorPage(estimate: model.estimate).pdf())
         let document = try XCTUnwrap(CGPDFDocument(url as CFURL))
         XCTAssertEqual(document.numberOfPages, 1)
         let shot = XCTAttachment(contentsOfFile: url)

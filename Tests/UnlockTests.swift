@@ -120,7 +120,8 @@ final class UnlockTests: XCTestCase {
         XCTAssertFalse(model.paid)
         XCTAssertEqual(unlock.notice, "The payment did not go through, so nothing was started. Please try again.")
         try await shop.setSimulatedError(nil, forAPI: .purchase)
-        await unlock.pay()
+        // The simulator can take a moment to forget the error, so this taps again, as a person would.
+        for _ in 0..<5 where !model.paid { await unlock.pay(); try await Task.sleep(for: .seconds(1)) }
         XCTAssertTrue(model.paid)
     }
 

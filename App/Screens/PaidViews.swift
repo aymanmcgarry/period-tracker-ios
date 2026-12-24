@@ -28,7 +28,7 @@ struct PayView: View {
                 months
                 VStack(alignment: .leading, spacing: 12) {
                     gain("calendar", "Every expected date, rougher further out")
-                    gain("square.grid.2x2.fill", "Widgets, patterns and a doctor page")
+                    gain("square.grid.2x2.fill", "Widgets, and patterns in your cycles")
                     gain("chart.bar.fill", "A report after each cycle")
                     gain("camera.macro", "One new flower color every month")
                 }
@@ -190,11 +190,19 @@ struct PatternsView: View {
 
     private var locked: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("How long your cycles and periods really are, how much they vary, a report after each cycle, and one clean page to show a doctor.")
+            Text("How long your cycles and periods really are, how much they vary, and a report after each cycle.")
                 .font(.text(18)).foregroundStyle(Theme.soft)
-            Flower.plain.frame(maxWidth: 260).frame(maxWidth: .infinity).padding(.vertical, 8)
+            Flower.plain.frame(maxWidth: 200).frame(maxWidth: .infinity).padding(.vertical, 8)
             Button("See my patterns") { cover = .pay }.buttonStyle(BigButton(Theme.wine))
             Text("Part of Cyclamen Plus. Your dates stay free to see and change in Calendar.").font(.text(15)).foregroundStyle(Theme.soft)
+            if !model.journal.periods.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Seeing a doctor?").font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text("Your dates on one clean page, free to share or print.").font(.text(16)).foregroundStyle(Theme.soft)
+                    Button("Page for my doctor") { cover = .doctor }.buttonStyle(BigButton()).padding(.top, 6)
+                }
+                .padding(20).background(Theme.card, in: .rect(cornerRadius: 24)).padding(.top, 6)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }

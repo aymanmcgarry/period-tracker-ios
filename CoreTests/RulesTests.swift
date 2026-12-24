@@ -185,6 +185,50 @@ final class RulesTests: XCTestCase {
         XCTAssertThrowsError(try SavedCopy.read(Data("{}".utf8)))
     }
 
+    // MARK: How was today?
+
+    func testNotesAreKeptChangedAndRemoved() {
+        var j = journal([(Day(2026, 12, 12), 5)])
+        j.save(DayNote(day: Day(2026, 12, 14), flow: .heavy, symptoms: [.cramps, .tired]))
+        j.save(DayNote(day: Day(2026, 12, 12), flow: .light))
+        XCTAssertEqual(j.notes?.map(\.day), [Day(2026, 12, 12), Day(2026, 12, 14)])
+        j.save(DayNote(day: Day(2026, 12, 14), symptoms: [.cramps]))
+        XCTAssertEqual(j.note(on: Day(2026, 12, 14)), DayNote(day: Day(2026, 12, 14), symptoms: [.cramps]))
+        j.save(DayNote(day: Day(2026, 12, 14)))
+        j.save(DayNote(day: Day(2026, 12, 12)))
+        XCTAssertNil(j.notes, "an empty note leaves nothing behind")
+    }
+
+    func testNotesTravelInASavedCopy() throws {
+        var j = journal([(Day(2026, 12, 12), 5)])
+        j.save(DayNote(day: Day(2026, 12, 13), flow: .medium, symptoms: [.headache, .lowMood]))
+        XCTAssertEqual(try SavedCopy.read(SavedCopy.write(j)), j)
+
+        // What is already on this iPhone wins, and nothing from the future gets in.
+        var here = Journal()
+        here.save(DayNote(day: Day(2026, 12, 13), symptoms: [.bloating]))
+        XCTAssertEqual(here.merge(j.notes! + [DayNote(day: today - 1, symptoms: [.tired]), DayNote(day: today + 1, symptoms: [.tired])], today: today), 1)
+        XCTAssertEqual(here.note(on: Day(2026, 12, 13))?.symptoms, [.bloating])
+    }
+
+    func testCopiesWithoutNotesOrFromANewerVersionOpen() throws {
+        let old = #"{"app":"Cyclamen","version":1,"journal":{"periods":[],"showsFertileWindow":true,"confirmedGaps":[]}}"#
+        XCTAssertNil(try SavedCopy.read(Data(old.utf8)).notes)
+        let newer = #"{"app":"Cyclamen","version":2,"journal":{"periods":[],"showsFertileWindow":true,"confirmedGaps":[],"notes":[{"day":"2026-12-13","flow":"flood","symptoms":["cramps","hiccups"]}]}}"#
+        XCTAssertEqual(try SavedCopy.read(Data(newer.utf8)).notes, [DayNote(day: Day(2026, 12, 13), symptoms: [.cramps])])
+    }
+
+    func testNotesNeverChangeAnEstimate() {
+        let plain = journal([(Day(2026, 11, 14), 5), (Day(2026, 12, 12), 5)])
+        var noted = plain
+        for back in 0..<30 { noted.save(DayNote(day: today - back, flow: .heavy, symptoms: Set(DayNote.Symptom.allCases))) }
+        let a = Estimate(plain, today: today), b = Estimate(noted, today: today)
+        XCTAssertEqual(a.nextPeriod, b.nextPeriod)
+        XCTAssertEqual(a.marks(in: (today - 60)...(today + 60)), b.marks(in: (today - 60)...(today + 60)))
+        XCTAssertEqual(noted.counts(from: today - 4).flow.map(\.1), [5])
+        XCTAssertTrue(plain.counts(from: today - 4).symptoms.isEmpty)
+    }
+
     // MARK: Odd days
 
     func testYearEndsAndLeapDays() {

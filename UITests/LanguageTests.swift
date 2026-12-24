@@ -84,16 +84,28 @@ final class LanguageTests: Robot {
         app.buttons[say("Calendar")].tap()
         need(app.staticTexts[say("Want a heads-up?")])
         try show(app, "06-reminder-offer")
-        app.buttons[say("Not now")].tap()
+        front(app, say("Not now")).tap()
         try show(app, "08-calendar")
         let plan = row(app, say("Plan around it"))
         for _ in 0..<3 where !plan.isHittable { app.swipeUp() }
         plan.tap()
-        need(app.buttons[day(28)])
-        app.buttons[day(28)].tap()
+        front(app, day(28)).tap()
+        need(app.staticTexts[say("An estimate, not birth control.")])
         try show(app, "28-plan-around-it")
         app.buttons[say("Close")].tap()
         need(plan)
+
+        app = start("-demo", "five", "-notes", "-today", "2026-12-24")
+        need(app.buttons[say("How was today?")], 30)
+        app.buttons[say("How was today?")].tap()
+        need(app.buttons[say("Cramps")])
+        try show(app, "29-how-was-today")
+        app.buttons[say("Cancel")].tap()
+        app.buttons[say("Patterns")].tap()
+        need(app.buttons[say("Page for my doctor")])
+        app.buttons[say("Page for my doctor")].tap()
+        need(app.buttons[say("Share or print")])
+        try show(app, "20-doctor-page-with-notes")
 
         if isInEU {
             // The same language on an App Store outside the EU.

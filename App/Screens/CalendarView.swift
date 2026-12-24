@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct CalendarView: View {
     enum Sheet: Identifiable, Hashable {
-        case edit(Period), add(Day), addMissing(Month)
+        case edit(Period, Day), add(Day), addMissing(Month)
         var id: Self { self }
     }
     enum Cover: Identifiable { case older, pay, year, dates; var id: Self { self } }
@@ -20,7 +20,7 @@ struct CalendarView: View {
         let estimate = model.estimate, now = Month(model.today)
         let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
         let last = model.paid ? max(now.advanced(by: 12), estimate.freeThrough) : estimate.freeThrough
-        let marks = estimate.marks(in: first.first...last.last)
+        let marks = estimate.marks(in: first.first...last.last), noted = Set((model.journal.notes ?? []).map(\.day))
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 26) {
                 ForEach(Month.list(from: first, through: last), id: \.self) { month in
@@ -29,7 +29,7 @@ struct CalendarView: View {
                             .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                             .frame(minHeight: 44, alignment: .leading)
                         WeekdayRow()
-                        MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none) }
+                        MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
                         if month == now {
                             if !model.journal.periods.isEmpty { planAround }
                             card(estimate).padding(.top, 10)
@@ -57,7 +57,7 @@ struct CalendarView: View {
         .background(Theme.screen.ignoresSafeArea())
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .edit(let period): EditSheet(period: period).sheetLook()
+            case .edit(let period, let day): EditSheet(period: period, tapped: day).sheetLook(height: 610)
             case .add(let day): AddPeriodSheet(startingAt: day).sheetLook(large: true)
             case .addMissing(let month): AddPeriodSheet(month: month).sheetLook(large: true)
             }
@@ -75,10 +75,10 @@ struct CalendarView: View {
         }
     }
 
-    private func cell(_ day: Day, _ mark: Estimate.Mark) -> some View {
+    private func cell(_ day: Day, _ mark: Estimate.Mark, isNoted: Bool) -> some View {
         let isToday = day == model.today
         return Button {
-            if let period = model.journal.period(on: day, today: model.today) { sheet = .edit(period) } else { sheet = .add(day) }
+            if let period = model.journal.period(on: day, today: model.today) { sheet = .edit(period, day) } else { sheet = .add(day) }
         } label: {
             Text("\(day.parts.day)").font(.text(17, .bold))
                 .foregroundStyle(mark == .logged ? .white : mark == .expected ? Theme.onExpected : mark == .fertile ? Theme.wine : day > model.today ? Theme.soft : Theme.ink)
@@ -92,11 +92,12 @@ struct CalendarView: View {
                     }
                 }
                 .background { if isToday { Drop().stroke(Theme.ink, lineWidth: 7); Drop().stroke(Theme.card, lineWidth: 3.5) } }
+                .overlay(alignment: .bottom) { if isNoted { Capsule().fill(mark == .logged ? .white : Theme.accent).frame(width: 12, height: 3).padding(.bottom, mark == .logged ? 5 : 1) } }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }
         .buttonStyle(DayButton()).disabled(day > model.today)
         .accessibilityLabel(isToday ? say("{0}, today", Words.atStart(Words.full(day))) : Words.atStart(Words.full(day)))
-        .accessibilityValue(mark == .logged ? "Period" : mark == .expected ? "Period expected" : mark == .fertile ? "Fertile, estimated" : "")
+        .accessibilityValue([mark == .logged ? say("Period") : mark == .expected ? say("Period expected") : mark == .fertile ? say("Fertile, estimated") : nil, isNoted ? say("Has a note") : nil].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint(day > model.today ? "" : mark == .logged ? "Change or delete" : "Add a period")
     }
 
@@ -116,6 +117,7 @@ struct CalendarView: View {
         if model.mayShowFertileWindow, model.journal.showsFertileWindow {
             key("Fertile, est.") { Drop().fill(Theme.gold).overlay(Circle().fill(Theme.wine).frame(width: 3, height: 3)) }
         }
+        if model.journal.notes != nil { key("Note") { Capsule().fill(Theme.accent).frame(height: 3) } }
     }
 
     private func key(_ name: String, @ViewBuilder shape: () -> some View) -> some View {

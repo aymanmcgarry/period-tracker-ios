@@ -72,6 +72,29 @@ enum Words {
 }
 
 /// What the Today screen says.
+extension DayNote.Flow {
+    var name: String {
+        switch self {
+        case .light: say("Light")
+        case .medium: say("Medium")
+        case .heavy: say("Heavy")
+        }
+    }
+}
+
+extension DayNote.Symptom {
+    var name: String {
+        switch self {
+        case .cramps: say("Cramps")
+        case .headache: say("Headache")
+        case .backache: say("Backache")
+        case .bloating: say("Bloating")
+        case .tired: say("Tired")
+        case .lowMood: say("Low mood")
+        }
+    }
+}
+
 struct TodayWords: Equatable {
     enum Action { case start, end, fix }
 

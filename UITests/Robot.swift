@@ -18,6 +18,13 @@ class Robot: XCTestCase {
         add(image)
     }
 
+    /// The button on the page in front. The page behind a cover can hold one with the same name.
+    func front(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        let all = app.buttons.matching(NSPredicate(format: "label == %@", label))
+        _ = all.firstMatch.waitForExistence(timeout: 10)
+        return all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
+    }
+
     /// Rows made of a title and a smaller line read as one label.
     func row(_ app: XCUIApplication, _ title: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch

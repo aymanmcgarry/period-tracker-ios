@@ -173,9 +173,8 @@ final class TourTests: Robot {
         open.tap()
         need(app.buttons["Month after"])
         app.buttons["Month after"].tap()
-        need(app.buttons["Saturday, January 9"])
-        app.buttons["Saturday, January 9"].tap()
-        app.buttons["Tuesday, January 12"].tap()
+        front(app, "Saturday, January 9").tap()
+        front(app, "Tuesday, January 12").tap()
         need(app.staticTexts["Your period is likely then"])
         need(app.staticTexts["Nearest dates that look clear"])
         sleep(1)
@@ -189,6 +188,78 @@ final class TourTests: Robot {
         picture("28-plan-around-it-clear")
         app.buttons["Close"].tap()
         need(app.staticTexts["December"])
+    }
+
+    /// Free, optional, and there again the next time.
+    func testHowWasToday() {
+        var app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.buttons["How was today?"], 30)
+        picture("29-today-with-button")
+        app.buttons["How was today?"].tap()
+        need(app.buttons["Headache"])
+        XCTAssertFalse(app.buttons["Heavy"].exists, "flow is only asked during a period")
+        app.buttons["Headache"].tap()
+        XCTAssertTrue(app.buttons["Headache"].isSelected)
+        sleep(1)
+        picture("29-how-was-today")
+        app.buttons["Save"].tap()
+        need(app.buttons["Settings"])
+        app.terminate()
+        app.launchArguments = ["-today", "2026-12-24"]
+        app.launch()
+        need(app.buttons["How was today?"], 30)
+        XCTAssertEqual(app.buttons["How was today?"].value as? String, "Saved")
+        app.buttons["How was today?"].tap()
+        need(app.buttons["Headache"])
+        XCTAssertTrue(app.buttons["Headache"].isSelected)
+        app.buttons["Cancel"].tap()
+
+        app = open("-demo", "five", "-notes", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        let day = app.buttons["Sunday, December 13"]
+        need(day)
+        sleep(1)
+        picture("30-calendar-with-notes")
+        XCTAssertEqual(day.value as? String, "Period, Has a note")
+        day.tap()
+        need(app.buttons["Flow and symptoms, Dec 13"])
+        sleep(1)
+        picture("30-a-period-day")
+        app.buttons["Flow and symptoms, Dec 13"].tap()
+        need(app.buttons["Heavy"])
+        XCTAssertTrue(app.buttons["Heavy"].isSelected)
+        sleep(1)
+        picture("30-flow-and-symptoms")
+        app.buttons["Cancel"].tap()
+        app.buttons["Saturday, December 19"].tap()
+        need(app.buttons["Symptoms, Dec 19"])
+        sleep(1)
+        picture("30-any-other-day")
+    }
+
+    /// Opened twice, from both places, with no plan.
+    func testTheDoctorPageIsFree() {
+        let app = open("-demo", "five", "-notes", "-today", "2026-12-24")
+        need(app.buttons["Patterns"], 30)
+        app.buttons["Patterns"].tap()
+        need(app.buttons["See my patterns"])
+        for _ in 0..<3 where !app.buttons["Page for my doctor"].isHittable { app.swipeUp() }
+        sleep(1)
+        picture("20-doctor-page-offer")
+        app.buttons["Page for my doctor"].tap()
+        need(app.buttons["Share or print"])
+        sleep(1)
+        picture("20-doctor-page-with-notes")
+        app.buttons["Close"].firstMatch.tap()
+        app.buttons["Today"].tap()
+        app.buttons["Settings"].tap()
+        let page = row(app, "Page for my doctor")
+        need(page)
+        for _ in 0..<3 where !page.isHittable { app.swipeUp() }
+        page.tap()
+        need(app.buttons["Share or print"])
+        XCTAssertFalse(app.buttons["Restore"].exists)
     }
 
     func testNewEachMonth() {

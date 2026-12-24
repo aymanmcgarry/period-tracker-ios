@@ -51,7 +51,7 @@ final class AppModel {
             alert = say("Your change could not be saved. Your iPhone may be out of space.")
             return
         }
-        let datesChanged = new.journal != saved.journal, healthTurnedOn = new.settings.healthOn && !saved.settings.healthOn
+        let datesChanged = new.journal.periods != saved.journal.periods, healthTurnedOn = new.settings.healthOn && !saved.settings.healthOn
         saved = new
         WidgetCenter.shared.reloadAllTimelines()
         updateReminder()
@@ -116,11 +116,15 @@ final class AppModel {
             return say("That file isn’t a copy saved by this app.")
         }
         let count = merge(copy.periods)
+        var notes = 0
         change {
             $0.journal.usualLength = $0.journal.usualLength ?? copy.usualLength
             $0.journal.confirmedGaps.formUnion(copy.confirmedGaps)
+            notes = $0.journal.merge(copy.notes ?? [], today: today)
         }
-        return Self.added(count)
+        guard notes > 0 else { return Self.added(count) }
+        let words = say(notes, one: "Notes for 1 day added.", many: "Notes for {0} days added.")
+        return count == 0 ? words : Self.added(count) + " " + words
     }
 
     static func added(_ count: Int) -> String {

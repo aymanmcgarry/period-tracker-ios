@@ -14,7 +14,7 @@ from pathlib import Path
 OUT = Path("out")
 UI = "CyclamenUITests/"
 TOUR = [UI + "TourTests"]
-WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDueLateAndLogging", "testLookingAheadAndPaying", "testNewEachMonth", "testAroundTheApp", "testPlanningAroundIt")]
+WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDueLateAndLogging", "testLookingAheadAndPaying", "testNewEachMonth", "testAroundTheApp", "testPlanningAroundIt", "testHowWasToday", "testTheDoctorPageIsFree")]
 ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTests"]
 REFUSE = [UI + "RefusalTests"]
 RANDOM = [UI + "RandomTests"]
@@ -25,7 +25,7 @@ DARK = [UI + "DarkTests"]
 PLANS = {
     "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR]), ("iPhone 16", "18.6", [WALK])],
-    "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt"]])],
+    "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt", UI + "TourTests/testHowWasToday", UI + "TourTests/testTheDoctorPageIsFree"]])],
     "new": [("iPhone 17", "27.2", [REFUSE, ALL, DARK])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
@@ -67,7 +67,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-tinted", b"-offer", b"-petals", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":

@@ -37,6 +37,11 @@ enum Demo {
             // Forty years of periods, far more than anyone will log.
             for count in 1...520 { let start = starts[0] - 28 * count; try? saved.journal.save(Period(start: start, end: start + 4), today: starts[0]) }
         }
+        if arguments.contains("-notes") {
+            for (back, flow, symptoms) in [(12, DayNote.Flow.medium, Set([DayNote.Symptom.cramps, .tired])), (11, .heavy, [.cramps]), (10, .medium, []), (9, .light, []), (2, nil, [.headache])] {
+                saved.journal.save(DayNote(day: Day(2026, 12, 24) - back, flow: flow, symptoms: symptoms))
+            }
+        }
         if name == "gap" { saved.journal.delete(saved.journal.periods[2]) }
         if name == "open" { try? saved.journal.save(Period(start: Day(2027, 1, 9)), today: Day(2027, 1, 9)) }
         try? Store.save(saved)

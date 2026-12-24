@@ -14,7 +14,7 @@ struct TodayView: View {
     let justOpened: Bool
 
     enum Sheet: Identifiable, Hashable {
-        case start, ended(Period), fix(Period), first
+        case start, ended(Period), fix(Period), first, note
         var id: Self { self }
     }
 
@@ -29,7 +29,7 @@ struct TodayView: View {
                         CircleButton(symbol: "slider.horizontal.3", label: "Settings", fill: Theme.magentaDeep, ink: .white) { showsSettings = true }
                     }
                     .padding(.horizontal, 28).padding(.top, 8)
-                    flower(estimate, side: min(space.size.width - 10, max(230, space.size.height - 330)))
+                    flower(estimate, side: min(space.size.width - 10, max(200, space.size.height - 378)))
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 4) {
@@ -47,8 +47,16 @@ struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 28)
                     Button(words.button) { act(words.action) }.buttonStyle(BigButton(.white, Theme.magenta))
                         .padding(.horizontal, 28).padding(.top, 20)
+                    if !model.journal.periods.isEmpty {
+                        let isNoted = model.journal.note(on: model.today) != nil
+                        Button { sheet = .note } label: {
+                            Label("How was today?", systemImage: isNoted ? "checkmark.circle.fill" : "plus.circle.fill")
+                        }
+                        .buttonStyle(QuietButton(ink: .white)).padding(.horizontal, 28).padding(.top, 4)
+                        .accessibilityValue(isNoted ? "Saved" : "")
+                    }
                     Text(words.foot).font(.text(14, .medium, .footnote)).foregroundStyle(Theme.onMagenta).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity).padding(.horizontal, 28).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity).padding(.horizontal, 28).padding(.top, 4).padding(.bottom, 12)
                 }
                 .frame(minHeight: space.size.height)
             }
@@ -62,9 +70,10 @@ struct TodayView: View {
                 case .ended(let period): EndedSheet(period: period).onAppear { justEnded = true }
                 case .fix(let period): EditSheet(period: period)
                 case .first: AddPeriodSheet()
+                case .note: NoteSheet(day: model.today, note: model.journal.note(on: model.today))
                 }
             }
-            .sheetLook(large: sheet == .first)
+            .sheetLook(large: sheet == .first, height: sheet == .note ? 610 : 440)
         }
         .fullScreenCover(isPresented: $showsSettings) { SettingsView() }
         .fullScreenCover(isPresented: $showsPlan) { PayView(cameByItself: true) { showsPlan = false } }
@@ -125,16 +134,16 @@ struct TodayView: View {
 
 extension View {
     /// Rounded sheets that are only as tall as they need to be.
-    func sheetLook(large: Bool = false) -> some View {
-        modifier(SheetLook(large: large))
+    func sheetLook(large: Bool = false, height: CGFloat = 440) -> some View {
+        modifier(SheetLook(large: large, height: height))
     }
 }
 
 private struct SheetLook: ViewModifier {
-    let large: Bool
+    let large: Bool, height: CGFloat
     @Environment(\.dynamicTypeSize) private var size
     func body(content: Content) -> some View {
-        content.presentationDetents(large || size.isAccessibilitySize ? [.large] : [.height(440)])
+        content.presentationDetents(large || size.isAccessibilitySize ? [.large] : [.height(height)])
             .presentationDragIndicator(.visible).presentationCornerRadius(36)
     }
 }

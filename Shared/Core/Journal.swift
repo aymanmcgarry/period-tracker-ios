@@ -17,6 +17,8 @@ struct Journal: Codable, Equatable {
     var showsFertileWindow = true
     /// Starts of periods that really did come after a very long gap, so nothing was missed.
     var confirmedGaps: Set<Day> = []
+    /// "How was today?", oldest first. Never in Apple Health, widgets or reminders.
+    var notes: [DayNote]?
 
     static let longestPeriod = 30
 

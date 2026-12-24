@@ -374,17 +374,6 @@
    "zh-Hant": "無法讀取 Apple「健康」，請再試一次。",
    "es": "No se ha podido leer Salud de Apple. Inténtalo de nuevo."
   },
-  "Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates.": {
-   "es-MX": "La conexión con Salud de Apple está desactivada hasta que la actives. Entonces la app lee y guarda solo fechas del periodo, nunca estimaciones.",
-   "pt-BR": "A conexão com o app Saúde da Apple fica desativada até você ativar. Aí o Cyclamen lê e salva só datas da menstruação, nunca estimativas.",
-   "ja": "Appleヘルスケアは、オンにするまで使われません。オンにすると生理の日付だけを読み書きし、推定は保存しません。",
-   "de": "Die Verbindung mit Apple Health ist aus, bis du sie einschaltest. Dann liest und sichert die App nur Periodendaten, nie Schätzungen.",
-   "fr": "La connexion à Santé d’Apple est désactivée tant que vous ne l’activez pas. L’app lit et enregistre alors uniquement les dates de règles, jamais les estimations.",
-   "it": "Il collegamento con Salute di Apple è disattivato finché non lo attivi. Da quel momento l’app legge e salva solo le date delle mestruazioni, mai le stime.",
-   "ko": "Apple 건강 연결은 직접 켜기 전까지 꺼져 있어요. 켜면 생리 날짜만 읽고 저장하며, 예상은 저장하지 않아요.",
-   "zh-Hant": "Apple「健康」連接預設為關閉。開啟後，App 只會讀取和儲存經期日期，絕不儲存推算結果。",
-   "es": "La conexión con Salud de Apple está desactivada hasta que la actives. Entonces la app lee y guarda solo fechas del periodo, nunca estimaciones."
-  },
   "Apple asks first, and you pick what to share.": {
    "es-MX": "Apple te pregunta primero y tú eliges qué compartir.",
    "pt-BR": "A Apple pergunta antes, e você escolhe o que compartilhar.",
@@ -638,17 +627,6 @@
    "zh-Hant": "週期記錄",
    "es": "Historial del ciclo"
   },
-  "Cycle is the number of days from one start to the next. Dates were entered by the user. No name on this page.": {
-   "es-MX": "El ciclo es el número de días entre un inicio y el siguiente. Las fechas las ingresó la persona usuaria. Esta página no muestra ningún nombre.",
-   "pt-BR": "O ciclo é o número de dias entre um início e o seguinte. As datas foram inseridas por quem usa o app. Esta página não mostra nenhum nome.",
-   "ja": "周期は、開始日から次の開始日までの日数です。日付は利用者が入力したものです。このページに氏名は記載されません。",
-   "de": "Der Zyklus ist die Zahl der Tage von einem Beginn bis zum nächsten. Die Daten wurden selbst eingetragen. Diese Seite enthält keinen Namen.",
-   "fr": "Le cycle est le nombre de jours entre un début et le suivant. Les dates ont été saisies par l’utilisatrice ou l’utilisateur. Aucun nom ne figure sur cette page.",
-   "it": "Il ciclo è il numero di giorni da un inizio al successivo. Le date sono state inserite da chi usa l’app. In questa pagina non compare alcun nome.",
-   "ko": "주기는 시작일부터 다음 시작일까지의 일수입니다. 날짜는 사용자가 입력했습니다. 이 페이지에는 이름이 없습니다.",
-   "zh-Hant": "週期是從一次開始到下一次開始的天數。日期由使用者自行輸入。此頁不含姓名。",
-   "es": "El ciclo es el número de días entre un inicio y el siguiente. Las fechas las introdujo la persona usuaria. Esta página no muestra ningún nombre."
-  },
   "Cycle reports": {
    "es-MX": "Informes de ciclo",
    "pt-BR": "Relatórios de ciclo",
@@ -747,17 +725,6 @@
    "ko": "삭제",
    "zh-Hant": "刪除",
    "es": "Borrar"
-  },
-  "Delete every date in this app?": {
-   "es-MX": "¿Borrar todas las fechas de esta app?",
-   "pt-BR": "Apagar todas as datas deste app?",
-   "ja": "このアプリの日付をすべて削除しますか？",
-   "de": "Alle Daten in dieser App löschen?",
-   "fr": "Supprimer toutes les dates de cette app ?",
-   "it": "Eliminare tutte le date in questa app?",
-   "ko": "이 앱의 모든 날짜를 삭제할까요?",
-   "zh-Hant": "要刪除此 App 中的所有日期嗎？",
-   "es": "¿Borrar todas las fechas de esta app?"
   },
   "Delete everything": {
    "es-MX": "Borrar todo",
@@ -868,17 +835,6 @@
    "ko": "종료일",
    "zh-Hant": "結束日",
    "es": "Fin"
-  },
-  "Erases every date in this app": {
-   "es-MX": "Borra todas las fechas de esta app",
-   "pt-BR": "Apaga todas as datas deste app",
-   "ja": "このアプリの日付をすべて消します",
-   "de": "Löscht alle Daten in dieser App",
-   "fr": "Efface toutes les dates de cette app",
-   "it": "Cancella tutte le date in questa app",
-   "ko": "이 앱의 모든 날짜를 지워요",
-   "zh-Hant": "清除此 App 中的所有日期",
-   "es": "Borra todas las fechas de esta app"
   },
   "Estimated {0}": {
    "es-MX": "Estimación: {0}",
@@ -1077,17 +1033,6 @@
    "ko": "평소 주기는 며칠인가요?",
    "zh-Hant": "你的週期通常多長？",
    "es": "¿Cuánto dura tu ciclo normalmente?"
-  },
-  "How long your cycles and periods really are, how much they vary, a report after each cycle, and one clean page to show a doctor.": {
-   "es-MX": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían, un informe después de cada ciclo y una página clara para mostrar a tu médico.",
-   "pt-BR": "Quanto duram de verdade seus ciclos e menstruações, quanto variam, um relatório após cada ciclo e uma página clara para mostrar na consulta.",
-   "ja": "周期と生理の実際の長さ、ばらつき、周期ごとのレポート、医師に見せられる見やすい1ページ。",
-   "de": "Wie lang deine Zyklen und Perioden wirklich sind, wie stark sie schwanken, ein Bericht nach jedem Zyklus und eine übersichtliche Seite für den Arztbesuch.",
-   "fr": "La vraie durée de vos cycles et de vos règles, leurs variations, un bilan après chaque cycle et une page claire à montrer à un médecin.",
-   "it": "Quanto durano davvero cicli e mestruazioni, quanto variano, un resoconto dopo ogni ciclo e una pagina chiara da mostrare al medico.",
-   "ko": "주기와 생리의 실제 길이, 달라지는 정도, 주기마다 나오는 리포트, 의사에게 보여 줄 깔끔한 한 페이지.",
-   "zh-Hant": "週期和經期的實際長度、變化幅度、每個週期後的報告，以及一頁可給醫師看的清楚摘要。",
-   "es": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían, un informe después de cada ciclo y una página clara para mostrar a tu médico."
   },
   "If you could be pregnant, a test can tell you.": {
    "es-MX": "Si pudieras estar embarazada, una prueba puede confirmarlo.",
@@ -2739,17 +2684,6 @@
    "zh-Hant": "是否漏記了一次經期？",
    "es": "¿Has olvidado apuntar un periodo?"
   },
-  "We collect nothing. There is no account, no server, no ads and no tracking. Your dates never leave this iPhone unless you send them somewhere.": {
-   "es-MX": "No recopilamos nada. No hay cuenta, servidor, anuncios ni rastreo. Tus fechas nunca salen de este iPhone a menos que tú las envíes.",
-   "pt-BR": "Não coletamos nada. Não há conta, servidor, anúncios nem rastreamento. Suas datas nunca saem deste iPhone, a menos que você as envie.",
-   "ja": "私たちは何も収集しません。アカウント、サーバー、広告、トラッキングはありません。あなたが送らないかぎり、記録がこのiPhoneの外に出ることはありません。",
-   "de": "Wir erfassen nichts. Es gibt kein Konto, keinen Server, keine Werbung und kein Tracking. Deine Daten verlassen dieses iPhone nie, außer du verschickst sie.",
-   "fr": "Nous ne collectons rien. Pas de compte, pas de serveur, pas de publicité, pas de suivi. Vos dates ne quittent jamais cet iPhone, sauf si vous les envoyez.",
-   "it": "Non raccogliamo nulla. Non ci sono account, server, pubblicità né tracciamento. Le tue date non lasciano mai questo iPhone, a meno che non sia tu a inviarle.",
-   "ko": "저희는 아무것도 수집하지 않아요. 계정, 서버, 광고, 추적이 없어요. 직접 보내지 않는 한 날짜는 이 iPhone을 벗어나지 않아요.",
-   "zh-Hant": "我們不收集任何資料。沒有帳號、伺服器、廣告或追蹤。除非你自行傳送，日期絕不會離開這部 iPhone。",
-   "es": "No recopilamos nada. No hay cuenta, servidor, anuncios ni rastreo. Tus fechas nunca salen de este iPhone a menos que tú las envíes."
-  },
   "What it can’t know": {
    "es-MX": "Lo que no puede saber",
    "pt-BR": "O que o app não tem como saber",
@@ -2771,17 +2705,6 @@
    "ko": "언제 시작했나요?",
    "zh-Hant": "什麼時候開始的？",
    "es": "¿Cuándo empezó?"
-  },
-  "Widgets, patterns and a doctor page": {
-   "es-MX": "Widgets, patrones y una página para tu médico",
-   "pt-BR": "Widgets, padrões e uma página para a consulta",
-   "ja": "ウィジェット、傾向、医師に見せるページ",
-   "de": "Widgets, Muster und eine Seite für den Arztbesuch",
-   "fr": "Widgets, tendances et page pour le médecin",
-   "it": "Widget, andamento e pagina per il medico",
-   "ko": "위젯, 패턴, 의사에게 보여 줄 페이지",
-   "zh-Hant": "小工具、規律和給醫師看的頁面",
-   "es": "Widgets, patrones y una página para tu médico"
   },
   "Within your recent range of {0} to {1} days.": {
    "es-MX": "Dentro de tu rango reciente de {0} a {1} días.",
@@ -3123,17 +3046,6 @@
    "ko": "일, 생리",
    "zh-Hant": "天，經期",
    "es": "días, periodo"
-  },
-  "iPhone encrypts the file with your dates. It is left out of iCloud and computer backups, so if you lose this iPhone, only a saved copy or Apple Health can bring them back.": {
-   "es-MX": "El iPhone cifra el archivo con tus fechas. No se incluye en los respaldos de iCloud ni de la computadora, así que si pierdes este iPhone, solo una copia guardada o Salud de Apple pueden recuperarlas.",
-   "pt-BR": "O iPhone criptografa o arquivo com suas datas. Ele fica fora dos backups do iCloud e do computador. Se você perder este iPhone, só uma cópia salva ou o app Saúde da Apple pode trazê-las de volta.",
-   "ja": "記録のファイルはiPhoneが暗号化します。iCloudやパソコンのバックアップには含まれないため、iPhoneをなくした場合は、保存したコピーかAppleヘルスケアからしか戻せません。",
-   "de": "iPhone verschlüsselt die Datei mit deinen Daten. Sie ist nicht in iCloud- oder Computer-Backups enthalten. Wenn du dieses iPhone verlierst, können nur eine gesicherte Kopie oder Apple Health sie zurückbringen.",
-   "fr": "L’iPhone chiffre le fichier de vos dates. Il est exclu des sauvegardes iCloud et sur ordinateur. Si vous perdez cet iPhone, seule une copie enregistrée ou Santé d’Apple peut les récupérer.",
-   "it": "iPhone cripta il file con le tue date. Il file è escluso dai backup su iCloud e sul computer, quindi se perdi questo iPhone solo una copia salvata o Salute di Apple possono recuperarle.",
-   "ko": "날짜 파일은 iPhone이 암호화해요. iCloud와 컴퓨터 백업에는 포함되지 않아요. iPhone을 잃어버리면 저장한 사본이나 Apple 건강으로만 되살릴 수 있어요.",
-   "zh-Hant": "iPhone 會加密你的日期檔案。它不包含在 iCloud 或電腦備份中，因此若遺失這部 iPhone，只能透過儲存的副本或 Apple「健康」找回。",
-   "es": "El iPhone cifra el archivo con tus fechas. No se incluye en las copias de seguridad de iCloud ni del ordenador, así que si pierdes este iPhone, solo una copia guardada o Salud de Apple pueden recuperarlas."
   },
   "{0} a month": {
    "es-MX": "{0} al mes",
@@ -3486,6 +3398,391 @@
    "it": "Quando consultare un medico, dall’Ufficio statunitense per la salute della donna (in inglese)",
    "ko": "의사와 상담할 때: 미국 여성건강국 (영어)",
    "zh-Hant": "何時該就醫：美國婦女健康辦公室（英文）"
+  },
+  "How was today?": {
+   "es-MX": "¿Qué tal tu día?",
+   "pt-BR": "Como foi seu dia?",
+   "ja": "今日の体調は？",
+   "de": "Wie war dein Tag?",
+   "fr": "Comment s’est passée la journée ?",
+   "es": "¿Qué tal el día?",
+   "it": "Com’è andata oggi?",
+   "ko": "오늘은 어땠나요?",
+   "zh-Hant": "今天感覺如何？"
+  },
+  "Tap what fits, or nothing.": {
+   "es-MX": "Toca lo que corresponda, o nada.",
+   "pt-BR": "Toque no que se aplica, ou em nada.",
+   "ja": "当てはまるものをタップ。なくてもかまいません。",
+   "de": "Tippe an, was passt, oder nichts.",
+   "fr": "Touchez ce qui convient, ou rien.",
+   "es": "Toca lo que corresponda, o nada.",
+   "it": "Tocca ciò che corrisponde, o niente.",
+   "ko": "해당하는 것을 누르세요. 없어도 괜찮아요.",
+   "zh-Hant": "點選符合的項目，也可以不選。"
+  },
+  "Flow": {
+   "es-MX": "Flujo",
+   "pt-BR": "Fluxo",
+   "ja": "経血量",
+   "de": "Blutung",
+   "fr": "Flux",
+   "es": "Flujo",
+   "it": "Flusso",
+   "ko": "생리 양",
+   "zh-Hant": "經血量"
+  },
+  "Light": {
+   "es-MX": "Ligero",
+   "pt-BR": "Leve",
+   "ja": "少ない",
+   "de": "Leicht",
+   "fr": "Léger",
+   "es": "Ligero",
+   "it": "Leggero",
+   "ko": "적음",
+   "zh-Hant": "少"
+  },
+  "Medium": {
+   "es-MX": "Medio",
+   "pt-BR": "Médio",
+   "ja": "ふつう",
+   "de": "Mittel",
+   "fr": "Moyen",
+   "es": "Medio",
+   "it": "Medio",
+   "ko": "보통",
+   "zh-Hant": "中等"
+  },
+  "Heavy": {
+   "es-MX": "Abundante",
+   "pt-BR": "Intenso",
+   "ja": "多い",
+   "de": "Stark",
+   "fr": "Abondant",
+   "es": "Abundante",
+   "it": "Abbondante",
+   "ko": "많음",
+   "zh-Hant": "多"
+  },
+  "Symptoms": {
+   "es-MX": "Síntomas",
+   "pt-BR": "Sintomas",
+   "ja": "症状",
+   "de": "Symptome",
+   "fr": "Symptômes",
+   "es": "Síntomas",
+   "it": "Sintomi",
+   "ko": "증상",
+   "zh-Hant": "症狀"
+  },
+  "Cramps": {
+   "es-MX": "Cólicos",
+   "pt-BR": "Cólicas",
+   "ja": "生理痛",
+   "de": "Krämpfe",
+   "fr": "Crampes",
+   "es": "Dolor menstrual",
+   "it": "Crampi",
+   "ko": "생리통",
+   "zh-Hant": "經痛"
+  },
+  "Headache": {
+   "es-MX": "Dolor de cabeza",
+   "pt-BR": "Dor de cabeça",
+   "ja": "頭痛",
+   "de": "Kopfschmerzen",
+   "fr": "Mal de tête",
+   "es": "Dolor de cabeza",
+   "it": "Mal di testa",
+   "ko": "두통",
+   "zh-Hant": "頭痛"
+  },
+  "Backache": {
+   "es-MX": "Dolor de espalda",
+   "pt-BR": "Dor nas costas",
+   "ja": "腰痛",
+   "de": "Rückenschmerzen",
+   "fr": "Mal de dos",
+   "es": "Dolor de espalda",
+   "it": "Mal di schiena",
+   "ko": "허리 통증",
+   "zh-Hant": "腰背痛"
+  },
+  "Bloating": {
+   "es-MX": "Hinchazón",
+   "pt-BR": "Inchaço",
+   "ja": "お腹の張り",
+   "de": "Blähbauch",
+   "fr": "Ballonnements",
+   "es": "Hinchazón",
+   "it": "Gonfiore",
+   "ko": "복부 팽만",
+   "zh-Hant": "腹脹"
+  },
+  "Tired": {
+   "es-MX": "Cansancio",
+   "pt-BR": "Cansaço",
+   "ja": "疲れ",
+   "de": "Müde",
+   "fr": "Fatigue",
+   "es": "Cansancio",
+   "it": "Stanchezza",
+   "ko": "피로",
+   "zh-Hant": "疲倦"
+  },
+  "Low mood": {
+   "es-MX": "Ánimo bajo",
+   "pt-BR": "Desânimo",
+   "ja": "気分の落ち込み",
+   "de": "Gedrückte Stimmung",
+   "fr": "Moral en baisse",
+   "es": "Ánimo bajo",
+   "it": "Umore basso",
+   "ko": "가라앉은 기분",
+   "zh-Hant": "情緒低落"
+  },
+  "Kept on this iPhone, never in Apple Health or a widget.": {
+   "es-MX": "Se guarda en este iPhone, nunca en Salud de Apple ni en un widget.",
+   "pt-BR": "Fica neste iPhone, nunca no app Saúde da Apple nem em um widget.",
+   "ja": "このiPhoneだけに保存し、Appleヘルスケアやウィジェットには出しません。",
+   "de": "Bleibt auf diesem iPhone, nie in Apple Health oder einem Widget.",
+   "fr": "Conservé sur cet iPhone, jamais dans Santé d’Apple ni dans un widget.",
+   "es": "Se guarda en este iPhone, nunca en Salud de Apple ni en un widget.",
+   "it": "Resta su questo iPhone, mai in Salute di Apple o in un widget.",
+   "ko": "이 iPhone에만 보관하며 Apple 건강이나 위젯에는 나오지 않아요.",
+   "zh-Hant": "只保存在這部 iPhone，絕不會出現在 Apple「健康」或小工具中。"
+  },
+  "Flow and symptoms, {0}": {
+   "es-MX": "Flujo y síntomas, {0}",
+   "pt-BR": "Fluxo e sintomas, {0}",
+   "ja": "経血量と症状（{0}）",
+   "de": "Blutung und Symptome, {0}",
+   "fr": "Flux et symptômes, {0}",
+   "es": "Flujo y síntomas, {0}",
+   "it": "Flusso e sintomi, {0}",
+   "ko": "생리 양과 증상, {0}",
+   "zh-Hant": "經血量和症狀，{0}"
+  },
+  "Symptoms, {0}": {
+   "es-MX": "Síntomas, {0}",
+   "pt-BR": "Sintomas, {0}",
+   "ja": "症状（{0}）",
+   "de": "Symptome, {0}",
+   "fr": "Symptômes, {0}",
+   "es": "Síntomas, {0}",
+   "it": "Sintomi, {0}",
+   "ko": "증상, {0}",
+   "zh-Hant": "症狀，{0}"
+  },
+  "Saved": {
+   "es-MX": "Guardado",
+   "pt-BR": "Salvo",
+   "ja": "保存済み",
+   "de": "Gesichert",
+   "fr": "Enregistré",
+   "es": "Guardado",
+   "it": "Salvato",
+   "ko": "저장됨",
+   "zh-Hant": "已儲存"
+  },
+  "Note": {
+   "es-MX": "Nota",
+   "pt-BR": "Nota",
+   "ja": "メモ",
+   "de": "Notiz",
+   "fr": "Note",
+   "es": "Nota",
+   "it": "Nota",
+   "ko": "메모",
+   "zh-Hant": "備註"
+  },
+  "Has a note": {
+   "es-MX": "Tiene una nota",
+   "pt-BR": "Tem uma nota",
+   "ja": "メモあり",
+   "de": "Hat eine Notiz",
+   "fr": "Contient une note",
+   "es": "Tiene una nota",
+   "it": "Ha una nota",
+   "ko": "메모 있음",
+   "zh-Hant": "有備註"
+  },
+  "Notes for 1 day added.": {
+   "es-MX": "Se agregaron notas de 1 día.",
+   "pt-BR": "Notas de 1 dia adicionadas.",
+   "ja": "1日分のメモを追加しました。",
+   "de": "Notizen für 1 Tag hinzugefügt.",
+   "fr": "Notes ajoutées pour 1 jour.",
+   "es": "Se han añadido notas de 1 día.",
+   "it": "Note aggiunte per 1 giorno.",
+   "ko": "1일의 메모를 추가했어요.",
+   "zh-Hant": "已加入 1 天的備註。"
+  },
+  "Notes for {0} days added.": {
+   "es-MX": "Se agregaron notas de {0} días.",
+   "pt-BR": "Notas de {0} dias adicionadas.",
+   "ja": "{0}日分のメモを追加しました。",
+   "de": "Notizen für {0} Tage hinzugefügt.",
+   "fr": "Notes ajoutées pour {0} jours.",
+   "es": "Se han añadido notas de {0} días.",
+   "it": "Note aggiunte per {0} giorni.",
+   "ko": "{0}일의 메모를 추가했어요.",
+   "zh-Hant": "已加入 {0} 天的備註。"
+  },
+  "Seeing a doctor?": {
+   "es-MX": "¿Vas al médico?",
+   "pt-BR": "Vai a uma consulta?",
+   "ja": "受診の予定がありますか？",
+   "de": "Hast du einen Arzttermin?",
+   "fr": "Rendez-vous chez le médecin ?",
+   "es": "¿Vas al médico?",
+   "it": "Vai dal medico?",
+   "ko": "병원에 가시나요?",
+   "zh-Hant": "要去看醫師嗎？"
+  },
+  "Your dates on one clean page, free to share or print.": {
+   "es-MX": "Tus fechas en una página clara, gratis para compartir o imprimir.",
+   "pt-BR": "Suas datas em uma página clara, grátis para compartilhar ou imprimir.",
+   "ja": "記録を見やすい1ページに。無料で共有や印刷ができます。",
+   "de": "Deine Daten auf einer übersichtlichen Seite, kostenlos zum Teilen oder Drucken.",
+   "fr": "Vos dates sur une page claire, à partager ou imprimer gratuitement.",
+   "es": "Tus fechas en una página clara, gratis para compartir o imprimir.",
+   "it": "Le tue date in una pagina chiara, da condividere o stampare gratis.",
+   "ko": "날짜를 깔끔한 한 페이지로. 무료로 공유하거나 인쇄하세요.",
+   "zh-Hant": "將日期整理成清楚的一頁，可免費分享或列印。"
+  },
+  "Your dates on one page, to share or print": {
+   "es-MX": "Tus fechas en una página, para compartir o imprimir",
+   "pt-BR": "Suas datas em uma página, para compartilhar ou imprimir",
+   "ja": "記録を1ページにまとめて共有や印刷",
+   "de": "Deine Daten auf einer Seite, zum Teilen oder Drucken",
+   "fr": "Vos dates sur une page, à partager ou imprimer",
+   "es": "Tus fechas en una página, para compartir o imprimir",
+   "it": "Le tue date in una pagina, da condividere o stampare",
+   "ko": "날짜를 한 페이지로 공유하거나 인쇄",
+   "zh-Hant": "將日期整理成一頁，供分享或列印"
+  },
+  "Add flow and symptoms": {
+   "es-MX": "Incluir flujo y síntomas",
+   "pt-BR": "Incluir fluxo e sintomas",
+   "ja": "経血量と症状を入れる",
+   "de": "Blutung und Symptome hinzufügen",
+   "fr": "Ajouter flux et symptômes",
+   "es": "Incluir flujo y síntomas",
+   "it": "Aggiungi flusso e sintomi",
+   "ko": "생리 양과 증상 넣기",
+   "zh-Hant": "加入經血量和症狀"
+  },
+  "{0} flow {1}": {
+   "es-MX": "Flujo {0} {1}",
+   "pt-BR": "Fluxo {0} {1}",
+   "ja": "経血量「{0}」{1}",
+   "de": "Blutung {0} {1}",
+   "fr": "Flux {0} {1}",
+   "es": "Flujo {0} {1}",
+   "it": "Flusso {0} {1}",
+   "ko": "생리 양 {0} {1}",
+   "zh-Hant": "經血量「{0}」{1}"
+  },
+  "Days noted: {0}.": {
+   "es-MX": "Días anotados: {0}.",
+   "pt-BR": "Dias anotados: {0}.",
+   "ja": "記録した日数：{0}。",
+   "de": "Notierte Tage: {0}.",
+   "fr": "Jours notés : {0}.",
+   "es": "Días anotados: {0}.",
+   "it": "Giorni annotati: {0}.",
+   "ko": "기록한 날 수: {0}.",
+   "zh-Hant": "記錄天數：{0}。"
+  },
+  "Widgets, and patterns in your cycles": {
+   "es-MX": "Widgets y los patrones de tus ciclos",
+   "pt-BR": "Widgets e os padrões dos seus ciclos",
+   "ja": "ウィジェットと、周期の傾向",
+   "de": "Widgets und Muster in deinen Zyklen",
+   "fr": "Widgets et tendances de vos cycles",
+   "es": "Widgets y los patrones de tus ciclos",
+   "it": "Widget e andamento dei tuoi cicli",
+   "ko": "위젯과 내 주기의 패턴",
+   "zh-Hant": "小工具和你的週期規律"
+  },
+  "How long your cycles and periods really are, how much they vary, and a report after each cycle.": {
+   "es-MX": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían y un informe después de cada ciclo.",
+   "pt-BR": "Quanto duram de verdade seus ciclos e menstruações, quanto variam e um relatório após cada ciclo.",
+   "ja": "周期と生理の実際の長さ、ばらつき、周期ごとのレポート。",
+   "de": "Wie lang deine Zyklen und Perioden wirklich sind, wie stark sie schwanken, und ein Bericht nach jedem Zyklus.",
+   "fr": "La vraie durée de vos cycles et de vos règles, leurs variations et un bilan après chaque cycle.",
+   "es": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían y un informe después de cada ciclo.",
+   "it": "Quanto durano davvero cicli e mestruazioni, quanto variano e un resoconto dopo ogni ciclo.",
+   "ko": "주기와 생리의 실제 길이, 달라지는 정도, 주기마다 나오는 리포트.",
+   "zh-Hant": "週期和經期的實際長度、變化幅度，以及每個週期後的報告。"
+  },
+  "Erases every date and note in this app": {
+   "es-MX": "Borra todas las fechas y notas de esta app",
+   "pt-BR": "Apaga todas as datas e notas deste app",
+   "ja": "このアプリの日付とメモをすべて消します",
+   "de": "Löscht alle Daten und Notizen in dieser App",
+   "fr": "Efface toutes les dates et notes de cette app",
+   "es": "Borra todas las fechas y notas de esta app",
+   "it": "Cancella tutte le date e le note in questa app",
+   "ko": "이 앱의 모든 날짜와 메모를 지워요",
+   "zh-Hant": "清除此 App 中的所有日期和備註"
+  },
+  "Delete every date and note in this app?": {
+   "es-MX": "¿Borrar todas las fechas y notas de esta app?",
+   "pt-BR": "Apagar todas as datas e notas deste app?",
+   "ja": "このアプリの日付とメモをすべて削除しますか？",
+   "de": "Alle Daten und Notizen in dieser App löschen?",
+   "fr": "Supprimer toutes les dates et notes de cette app ?",
+   "es": "¿Borrar todas las fechas y notas de esta app?",
+   "it": "Eliminare tutte le date e le note in questa app?",
+   "ko": "이 앱의 모든 날짜와 메모를 삭제할까요?",
+   "zh-Hant": "要刪除此 App 中的所有日期和備註嗎？"
+  },
+  "We collect nothing. There is no account, no server, no ads and no tracking. What you log never leaves this iPhone unless you send it somewhere.": {
+   "es-MX": "No recopilamos nada. No hay cuenta, servidor, anuncios ni rastreo. Lo que anotas nunca sale de este iPhone a menos que tú lo envíes.",
+   "pt-BR": "Não coletamos nada. Não há conta, servidor, anúncios nem rastreamento. O que você registra nunca sai deste iPhone, a menos que você envie.",
+   "ja": "私たちは何も収集しません。アカウント、サーバー、広告、トラッキングはありません。あなたが送らないかぎり、記録がこのiPhoneの外に出ることはありません。",
+   "de": "Wir erfassen nichts. Es gibt kein Konto, keinen Server, keine Werbung und kein Tracking. Was du einträgst, verlässt dieses iPhone nie, außer du verschickst es.",
+   "fr": "Nous ne collectons rien. Pas de compte, pas de serveur, pas de publicité, pas de suivi. Ce que vous notez ne quitte jamais cet iPhone, sauf si vous l’envoyez.",
+   "es": "No recopilamos nada. No hay cuenta, servidor, anuncios ni rastreo. Lo que anotas nunca sale de este iPhone a menos que tú lo envíes.",
+   "it": "Non raccogliamo nulla. Non ci sono account, server, pubblicità né tracciamento. Ciò che annoti non lascia mai questo iPhone, a meno che non sia tu a inviarlo.",
+   "ko": "저희는 아무것도 수집하지 않아요. 계정, 서버, 광고, 추적이 없어요. 직접 보내지 않는 한 기록은 이 iPhone을 벗어나지 않아요.",
+   "zh-Hant": "我們不收集任何資料。沒有帳號、伺服器、廣告或追蹤。除非你自行傳送，你的記錄絕不會離開這部 iPhone。"
+  },
+  "iPhone encrypts the file with your dates and notes. It is left out of iCloud and computer backups, so if you lose this iPhone, only a saved copy can bring everything back.": {
+   "es-MX": "El iPhone cifra el archivo con tus fechas y notas. No se incluye en los respaldos de iCloud ni de la computadora, así que si pierdes este iPhone, solo una copia guardada puede recuperarlo todo.",
+   "pt-BR": "O iPhone criptografa o arquivo com suas datas e notas. Ele fica fora dos backups do iCloud e do computador. Se você perder este iPhone, só uma cópia salva pode trazer tudo de volta.",
+   "ja": "日付とメモのファイルはiPhoneが暗号化します。iCloudやパソコンのバックアップには含まれないため、iPhoneをなくした場合、すべてを戻せるのは保存したコピーだけです。",
+   "de": "iPhone verschlüsselt die Datei mit deinen Daten und Notizen. Sie ist nicht in iCloud- oder Computer-Backups enthalten. Wenn du dieses iPhone verlierst, kann nur eine gesicherte Kopie alles zurückbringen.",
+   "fr": "L’iPhone chiffre le fichier de vos dates et notes. Il est exclu des sauvegardes iCloud et sur ordinateur. Si vous perdez cet iPhone, seule une copie enregistrée peut tout récupérer.",
+   "es": "El iPhone cifra el archivo con tus fechas y notas. No se incluye en las copias de seguridad de iCloud ni del ordenador, así que si pierdes este iPhone, solo una copia guardada puede recuperarlo todo.",
+   "it": "iPhone cripta il file con le tue date e note. Il file è escluso dai backup su iCloud e sul computer, quindi se perdi questo iPhone solo una copia salvata può recuperare tutto.",
+   "ko": "날짜와 메모 파일은 iPhone이 암호화해요. iCloud와 컴퓨터 백업에는 포함되지 않아요. iPhone을 잃어버리면 저장한 사본으로만 전부 되살릴 수 있어요.",
+   "zh-Hant": "iPhone 會加密你的日期和備註檔案。它不包含在 iCloud 或電腦備份中，因此若遺失這部 iPhone，只有儲存的副本能找回全部內容。"
+  },
+  "Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates, flow or symptoms.": {
+   "es-MX": "La conexión con Salud de Apple está desactivada hasta que la actives. Entonces la app lee y guarda solo fechas del periodo, nunca estimaciones, flujo ni síntomas.",
+   "pt-BR": "A conexão com o app Saúde da Apple fica desativada até você ativar. Aí o Cyclamen lê e salva só datas da menstruação, nunca estimativas, fluxo ou sintomas.",
+   "ja": "Appleヘルスケアは、オンにするまで使われません。オンにすると生理の日付だけを読み書きし、推定、経血量、症状は保存しません。",
+   "de": "Die Verbindung mit Apple Health ist aus, bis du sie einschaltest. Dann liest und sichert die App nur Periodendaten, nie Schätzungen, Blutung oder Symptome.",
+   "fr": "La connexion à Santé d’Apple est désactivée tant que vous ne l’activez pas. L’app lit et enregistre alors uniquement les dates de règles, jamais les estimations, le flux ou les symptômes.",
+   "es": "La conexión con Salud de Apple está desactivada hasta que la actives. Entonces la app lee y guarda solo fechas del periodo, nunca estimaciones, flujo ni síntomas.",
+   "it": "Il collegamento con Salute di Apple è disattivato finché non lo attivi. Da quel momento l’app legge e salva solo le date delle mestruazioni, mai stime, flusso o sintomi.",
+   "ko": "Apple 건강 연결은 직접 켜기 전까지 꺼져 있어요. 켜면 생리 날짜만 읽고 저장하며, 예상, 생리 양, 증상은 저장하지 않아요.",
+   "zh-Hant": "Apple「健康」連接預設為關閉。開啟後，App 只會讀取和儲存經期日期，絕不儲存推算結果、經血量或症狀。"
+  },
+  "Cycle is the number of days from one start to the next. Everything was entered by the user. No name on this page.": {
+   "es-MX": "El ciclo es el número de días entre un inicio y el siguiente. Todo lo ingresó la persona usuaria. Esta página no muestra ningún nombre.",
+   "pt-BR": "O ciclo é o número de dias entre um início e o seguinte. Tudo foi inserido por quem usa o app. Esta página não mostra nenhum nome.",
+   "ja": "周期は、開始日から次の開始日までの日数です。内容はすべて利用者が入力したものです。このページに氏名は記載されません。",
+   "de": "Der Zyklus ist die Zahl der Tage von einem Beginn bis zum nächsten. Alles wurde selbst eingetragen. Diese Seite enthält keinen Namen.",
+   "fr": "Le cycle est le nombre de jours entre un début et le suivant. Tout a été saisi par l’utilisatrice ou l’utilisateur. Aucun nom ne figure sur cette page.",
+   "es": "El ciclo es el número de días entre un inicio y el siguiente. Todo lo introdujo la persona usuaria. Esta página no muestra ningún nombre.",
+   "it": "Il ciclo è il numero di giorni da un inizio al successivo. Tutto è stato inserito da chi usa l’app. In questa pagina non compare alcun nome.",
+   "ko": "주기는 시작일부터 다음 시작일까지의 일수입니다. 모든 내용은 사용자가 입력했습니다. 이 페이지에는 이름이 없습니다.",
+   "zh-Hant": "週期是從一次開始到下一次開始的天數。所有內容由使用者自行輸入。此頁不含姓名。"
   }
  },
  "permissions": {

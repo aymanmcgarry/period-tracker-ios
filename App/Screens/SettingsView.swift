@@ -100,7 +100,7 @@ struct SettingsView: View {
     @State private var notificationsOff = false
     @State private var healthRefused = false
 
-    enum Cover: Identifiable { case how, privacy, older, pay, year, colors; var id: Self { self } }
+    enum Cover: Identifiable { case how, privacy, older, pay, year, colors, doctor; var id: Self { self } }
 
     var body: some View {
         Page(fill: Theme.screen, chip: Theme.card, title: "Settings", close: { dismiss() }) {
@@ -130,7 +130,11 @@ struct SettingsView: View {
                     line
                     link("Save a copy", "A file you keep, to move phones") { copy = CopyFile(model.journal) }
                     line
-                    link("Delete everything", "Erases every date in this app") { asksDelete = true }
+                    if !model.journal.periods.isEmpty {
+                        link("Page for my doctor", "Your dates on one page, to share or print") { cover = .doctor }
+                        line
+                    }
+                    link("Delete everything", "Erases every date and note in this app") { asksDelete = true }
                 }
                 card {
                     link("How estimates work") { cover = .how }
@@ -176,12 +180,13 @@ struct SettingsView: View {
             case .pay: PayView { self.cover = .year }
             case .year: YearView()
             case .colors: ColorsView()
+            case .doctor: DoctorView()
             }
         }
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
             if case .success = result { model.change { $0.settings.copyOffered = true } }
         }
-        .confirmationDialog("Delete every date in this app?", isPresented: $asksDelete, titleVisibility: .visible) {
+        .confirmationDialog("Delete every date and note in this app?", isPresented: $asksDelete, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { model.deleteEverything(); dismiss() }
         } message: {
             Text(model.settings.healthOn ? "This can’t be undone. Dates already saved in Apple Health stay there until you delete them in Health." : "This can’t be undone.")
@@ -286,9 +291,9 @@ struct PrivacyView: View {
         Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
             Headline("Privacy")
             VStack(alignment: .leading, spacing: 16) {
-                text("We collect nothing. There is no account, no server, no ads and no tracking. Your dates never leave this iPhone unless you send them somewhere.")
-                text("iPhone encrypts the file with your dates. It is left out of iCloud and computer backups, so if you lose this iPhone, only a saved copy or Apple Health can bring them back.")
-                text("Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates.")
+                text("We collect nothing. There is no account, no server, no ads and no tracking. What you log never leaves this iPhone unless you send it somewhere.")
+                text("iPhone encrypts the file with your dates and notes. It is left out of iCloud and computer backups, so if you lose this iPhone, only a saved copy can bring everything back.")
+                text("Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates, flow or symptoms.")
                 text("A saved copy and a doctor page are ordinary files. Anyone you give them to can read them.")
                 text("Anyone who can unlock this iPhone could open the app. The lock in Settings adds one more step.")
                 text("Apple handles payments. We never see who paid. This iPhone remembers when your plan renews and the flower color you picked.")

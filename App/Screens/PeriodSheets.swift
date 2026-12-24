@@ -81,20 +81,28 @@ struct EditSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let period: Period
+    /// The day that was tapped in Calendar.
+    var tapped: Day?
+    @State private var showsNote = false
     @State private var start: Day
     @State private var end: Day?
     @State private var problem: String?
     @State private var asksDelete = false
 
-    init(period: Period) {
+    init(period: Period, tapped: Day? = nil) {
         self.period = period
+        self.tapped = tapped
         _start = State(initialValue: period.start)
         _end = State(initialValue: period.end)
     }
 
     var body: some View {
+        if showsNote, let tapped { NoteSheet(day: tapped, note: model.journal.note(on: tapped)) } else { dates }
+    }
+
+    private var dates: some View {
         let today = model.today
-        SheetPage(title: end.map { $0 >= start ? Words.range(start...$0) : "Fix the dates" } ?? say("Started {0}", Words.short(start)),
+        return SheetPage(title: end.map { $0 >= start ? Words.range(start...$0) : "Fix the dates" } ?? say("Started {0}", Words.short(start)),
                   detail: end.map { $0 >= start ? Words.days($0 - start + 1) : "The last day is before the first day." } ?? "Not over yet") {
             DateField(label: "Started", day: $start, range: Day(2000, 1, 1)...today)
             if let last = end {
@@ -105,6 +113,7 @@ struct EditSheet: View {
             if period == model.journal.last, end != nil, today - start < Estimate.openPeriodDays {
                 Button("It hasn’t ended yet") { end = nil }.buttonStyle(QuietButton())
             }
+            if let tapped { Button(say("Flow and symptoms, {0}", Words.short(tapped))) { showsNote = true }.buttonStyle(QuietButton()) }
             Problem(text: problem)
         } bottom: {
             Button("Save changes") {
@@ -133,15 +142,22 @@ struct AddPeriodSheet: View {
     @State private var month: Month?
     @State private var added = 0
     @State private var problem: String?
+    @State private var showsNote = false
+    private let tapped: Day?
 
     init(startingAt day: Day? = nil, month: Month? = nil) {
+        tapped = day
         _picked = State(initialValue: PickedDays(start: day))
         _month = State(initialValue: month ?? day.map { Month($0) })
     }
 
     var body: some View {
+        if showsNote, let tapped { NoteSheet(day: tapped, note: model.journal.note(on: tapped)) } else { picker }
+    }
+
+    private var picker: some View {
         let first = model.journal.periods.first
-        Page(title: added == 0 ? "Add a period" : AppModel.added(added), close: { dismiss() }) {
+        return Page(title: added == 0 ? "Add a period" : AppModel.added(added), close: { dismiss() }) {
             PeriodPicker(picked: $picked, latest: model.today, logged: model.journal.periods, month: month ?? first.map { Month($0.start).advanced(by: -1) })
                 .id(added).padding(.top, 20)
             Problem(text: problem).padding(.top, 12)
@@ -152,13 +168,14 @@ struct AddPeriodSheet: View {
                 if problem == nil { month = Month(start).advanced(by: -1); picked = PickedDays(); added += 1 }
             }
             .buttonStyle(BigButton()).disabled(picked.end == nil)
+            if let tapped, added == 0 { Button(say("Symptoms, {0}", Words.short(tapped))) { showsNote = true }.buttonStyle(QuietButton()) }
             Button(added == 0 ? "Cancel" : "Done") { dismiss() }.buttonStyle(QuietButton())
         }
         .onChange(of: picked) { problem = nil }
     }
 }
 
-private struct SheetPage<Content: View, Bottom: View>: View {
+struct SheetPage<Content: View, Bottom: View>: View {
     let title: String
     var detail: String?
     @ViewBuilder let content: Content
