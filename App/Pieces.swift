@@ -43,6 +43,13 @@ struct CircleButton: View {
     }
 }
 
+extension View {
+    /// Keeps scrolling text from showing through the clock.
+    func clockCover(_ fill: Color) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background { fill.ignoresSafeArea(edges: .top) } }
+    }
+}
+
 /// A screen with a round button on top, scrolling content, and buttons that stay at the bottom.
 struct Page<Content: View, Bottom: View>: View {
     var fill = Theme.paper
@@ -70,6 +77,7 @@ struct Page<Content: View, Bottom: View>: View {
             .padding(.horizontal, 28).padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .clockCover(fill)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 6) { bottom }.padding(.horizontal, 28).padding(.vertical, 8).frame(maxWidth: .infinity).background(fill)
         }

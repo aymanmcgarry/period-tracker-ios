@@ -17,7 +17,7 @@ final class HabitTests: Robot {
         app.launchArguments = ["-today", "2026-12-24"]
         app.launch()
         need(app.buttons["Continue"], 30)
-        app.buttons["Back"].tap()
+        front(app, "Back").tap()
         need(app.buttons["Saturday, December 12"])
         XCTAssertTrue(app.buttons["Saturday, December 12"].isSelected)
         XCTAssertTrue(app.buttons["Wednesday, December 16"].isSelected)
@@ -70,7 +70,7 @@ final class HabitTests: Robot {
         need(app.buttons["Restore"])
         sleep(1)
         picture("27-plan-by-itself")
-        app.buttons["Close"].tap()
+        front(app, "Close").tap()
         need(app.buttons["My period started"])
         app.terminate()
         app.launchArguments = ["-today", "2026-12-26"]
@@ -239,7 +239,7 @@ final class RefusalTests: Robot {
         picture("62-health-refused")
         app.alerts.buttons.firstMatch.tap()
         XCTAssertEqual(health.value as? String, "0")
-        app.buttons["Close"].firstMatch.tap()
+        front(app, "Close").tap()
         need(app.staticTexts["Fertile window"])
 
         // The same when Health was on before the permission was taken away. The dates in the app stay.
@@ -250,7 +250,7 @@ final class RefusalTests: Robot {
         need(off)
         XCTAssertEqual(off.value as? String, "0")
         picture("64-health-taken-away")
-        app.buttons["Close"].firstMatch.tap()
+        front(app, "Close").tap()
         need(app.staticTexts["Fertile window"])
     }
 }

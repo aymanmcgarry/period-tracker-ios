@@ -12,7 +12,10 @@ struct CalendarView: View {
     @State private var sheet: Sheet?
     @State private var cover: Cover?
     @State private var copy: CopyFile?
+    /// Another page is in front, so there is no use in scrolling yet.
+    let isCovered: Bool
     @State private var isPlaced = false
+    @State private var top: CGFloat?
 
     var body: some View {
         let estimate = model.estimate, now = Month(model.today)
@@ -26,6 +29,7 @@ struct CalendarView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
                                 .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                                .lineLimit(1).minimumScaleFactor(0.5).padding(.trailing, month == now ? model.paid ? 108 : 54 : 0)
                                 .frame(minHeight: 44, alignment: .leading)
                             WeekdayRow()
                             MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
@@ -36,21 +40,26 @@ struct CalendarView: View {
                         }
                         // Inside each month, so a month fills the width and scrolling to it never moves the page sideways.
                         .padding(.horizontal, 24).id(month)
+                        .onGeometryChange(for: CGFloat?.self) { month == now ? $0.frame(in: .scrollView).minY : nil } action: { if month == now { top = $0 } }
                     }
                     if !model.paid { lookAhead(last).padding(.horizontal, 24) }
                 }
                 .padding(.top, 8).padding(.bottom, 20)
             }
-            // Opens on this month however many years come before it. The first jump only guesses how tall the months above are, so it jumps again once they are drawn.
-            .task {
-                guard !isPlaced else { return }
-                place.scrollTo(now, anchor: .top)
-                for _ in 0..<2 { try? await Task.sleep(for: .milliseconds(40)); place.scrollTo(now, anchor: .top) }
+            // Opens on this month however many years come before it. A jump only guesses how tall the months above are, so it repeats until the month stays put.
+            .task(id: isCovered) {
+                guard !isCovered, !isPlaced else { return }
+                var last: CGFloat?
+                for _ in 0..<40 {
+                    place.scrollTo(now, anchor: .top)
+                    guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
+                    if let top, let last, abs(top - last) < 1, abs(top) < 200 { break }
+                    last = top
+                }
                 isPlaced = true
             }
         }
-        // Keeps the days from showing through the clock.
-        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background { Theme.screen.ignoresSafeArea(edges: .top) } }
+        .clockCover(Theme.screen)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 10) {
                 if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
@@ -111,6 +120,7 @@ struct CalendarView: View {
             HStack(spacing: 18) { keys }
             VStack(alignment: .leading, spacing: 4) { keys }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 28).padding(.vertical, 12).background(Theme.screen)
         .accessibilityHidden(true)

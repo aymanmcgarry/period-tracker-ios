@@ -129,7 +129,7 @@ final class TourTests: Robot {
             picture("17-paid-screen")
             pay.tap()
             need(app.staticTexts["2027"], 20)
-            app.buttons["Close"].tap()
+            front(app, "Close").tap()
         }
 
         app = open("-demo", "five", "-paid", "-today", "2026-12-24")
@@ -140,7 +140,7 @@ final class TourTests: Robot {
         need(app.staticTexts["2027"])
         sleep(1)
         picture("18-year-ahead")
-        app.buttons["Close"].tap()
+        front(app, "Close").tap()
         app.buttons["Patterns"].tap()
         need(app.staticTexts["Your patterns"])
         sleep(1)
@@ -149,10 +149,10 @@ final class TourTests: Robot {
         need(app.staticTexts["Cycle reports"])
         sleep(1)
         picture("19-cycle-reports")
-        app.buttons["Close"].tap()
+        front(app, "Close").tap()
         for _ in 0..<3 where !app.buttons["Page for my doctor"].isHittable { app.swipeUp() }
         picture("19-patterns-lower")
-        app.buttons["Page for my doctor"].tap()
+        tapAboveTabs(app, "Page for my doctor")
         need(app.staticTexts["For your doctor"])
         need(app.buttons["Share or print"])
         sleep(1)
@@ -185,7 +185,7 @@ final class TourTests: Robot {
         need(app.staticTexts["Looks clear"])
         sleep(1)
         picture("28-plan-around-it-clear")
-        app.buttons["Close"].tap()
+        front(app, "Close").tap()
         need(app.staticTexts["December"])
     }
 
@@ -245,11 +245,11 @@ final class TourTests: Robot {
         for _ in 0..<3 where !app.buttons["Page for my doctor"].isHittable { app.swipeUp() }
         sleep(1)
         picture("20-doctor-page-offer")
-        app.buttons["Page for my doctor"].tap()
+        tapAboveTabs(app, "Page for my doctor")
         need(app.buttons["Share or print"])
         sleep(1)
         picture("20-doctor-page-with-notes")
-        app.buttons["Close"].firstMatch.tap()
+        front(app, "Close").tap()
         app.buttons["Today"].tap()
         app.buttons["Settings"].tap()
         let page = row(app, "Page for my doctor")
@@ -273,8 +273,8 @@ final class TourTests: Robot {
         picture("25-new-each-month")
         row(app, "Iris").tap()
         XCTAssertTrue(row(app, "Iris").isSelected)
-        app.buttons["Close"].firstMatch.tap()
-        app.buttons["Close"].firstMatch.tap()
+        front(app, "Close").tap()
+        front(app, "Close").tap()
         need(app.buttons["Patterns"])
         picture("26-today-in-iris")
 

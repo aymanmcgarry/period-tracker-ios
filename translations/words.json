@@ -2160,7 +2160,7 @@
    "es-MX": "Toca el último día",
    "pt-BR": "Toque no último dia",
    "ja": "最後の日をタップ",
-   "de": "Tippe auf den letzten Tag",
+   "de": "Letzter Tag?",
    "fr": "Touchez le dernier jour",
    "it": "Tocca l’ultimo giorno",
    "ko": "마지막 날을 누르세요",
@@ -3783,6 +3783,28 @@
    "it": "Il ciclo è il numero di giorni da un inizio al successivo. Tutto è stato inserito da chi usa l’app. In questa pagina non compare alcun nome.",
    "ko": "주기는 시작일부터 다음 시작일까지의 일수입니다. 모든 내용은 사용자가 입력했습니다. 이 페이지에는 이름이 없습니다.",
    "zh-Hant": "週期是從一次開始到下一次開始的天數。所有內容由使用者自行輸入。此頁不含姓名。"
+  },
+  "day": {
+   "es-MX": "día",
+   "pt-BR": "dia",
+   "ja": "日目",
+   "de": "Tag",
+   "fr": "jour",
+   "es": "día",
+   "it": "giorno",
+   "ko": "일째",
+   "zh-Hant": "天"
+  },
+  "days": {
+   "es-MX": "días",
+   "pt-BR": "dias",
+   "ja": "日",
+   "de": "Tage",
+   "fr": "jours",
+   "es": "días",
+   "it": "giorni",
+   "ko": "일",
+   "zh-Hant": "天"
   }
  },
  "permissions": {

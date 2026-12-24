@@ -62,7 +62,7 @@ struct MainView: View {
         Group {
             switch tab {
             case .today: TodayView(justOpened: justOpened && !offersReminder && !explainsWidgets)
-            case .calendar: CalendarView()
+            case .calendar: CalendarView(isCovered: offersReminder)
             case .patterns: PatternsView()
             }
         }
@@ -99,7 +99,7 @@ struct MainView: View {
                         Text(say(name)).font(.text(12, .bold, .caption))
                     }
                     .frame(maxWidth: .infinity, minHeight: 50).contentShape(.rect)
-                    .foregroundStyle(tab == .today ? item == tab ? .white : Color(hex: 0xFFB8D8) : item == tab ? Theme.accent : Theme.soft)
+                    .foregroundStyle(tab == .today ? item == tab ? .white : Color(hex: 0xFFC8E0) : item == tab ? Theme.accent : Theme.soft)
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(item == .patterns && model.hasNewReport ? "New cycle report" : "")

@@ -51,7 +51,9 @@ struct NoteSheet: View {
 
     private func choice(_ name: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(name).font(.text(17, .bold)).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+            Text(name).font(.text(17, .bold)).multilineTextAlignment(.center)
+                // One long word shrinks. Left to wrap, German "Rückenschmerzen" broke before its last letter.
+                .lineLimit(name.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: 50).padding(.horizontal, 8)
                 .background(on ? Theme.red : Theme.pink, in: .rect(cornerRadius: 18)).foregroundStyle(on ? .white : Theme.ink)
         }

@@ -151,6 +151,7 @@ struct YearView: View {
             }
             .foregroundStyle(.white).padding(.horizontal, 28)
         }
+        .clockCover(Theme.wine)
         .background(Theme.wine.ignoresSafeArea())
     }
 
@@ -178,6 +179,7 @@ struct PatternsView: View {
             .padding(.horizontal, 28).padding(.top, 8).padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .clockCover(Theme.screen)
         .background(Theme.screen.ignoresSafeArea())
         .fullScreenCover(item: $cover) { cover in
             switch cover {

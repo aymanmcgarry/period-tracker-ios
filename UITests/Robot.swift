@@ -38,6 +38,13 @@ class Robot: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
+    /// Scrolls until the button is above the tab bar. On a small iPhone it can start under it, where a tap lands on a tab instead.
+    func tapAboveTabs(_ app: XCUIApplication, _ label: String, today: String = "Today") {
+        let button = app.buttons[label]
+        for _ in 0..<4 where button.frame.maxY > app.buttons[today].frame.minY - 12 { app.swipeUp() }
+        button.tap()
+    }
+
     func need(_ element: XCUIElement, _ timeout: TimeInterval = 10, line: UInt = #line) {
         guard !element.waitForExistence(timeout: timeout) else { return }
         picture("99-failed-at-line-\(line)")

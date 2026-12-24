@@ -122,6 +122,7 @@ struct SetupView: View {
                     Text(say(title)).font(.title(21, .headline)).tracking(-0.4)
                     Text(say(detail)).font(.text(16))
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 28)).foregroundStyle(on ? .white : Theme.accent)

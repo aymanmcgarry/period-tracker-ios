@@ -35,6 +35,9 @@ def sentences():
                 continue
             for number, line in enumerate(file.read_text().splitlines(), 1):
                 line = re.sub(r"(^|\s)//.*", "", line)
+                # Small captions such as "day" look like code names, so they are found by the Text around them.
+                for text in re.findall(r'Text\("([a-z]+)"\)', line):
+                    found.setdefault(text, f"{file.relative_to(ROOT)}:{number}")
                 for text in re.findall(r'"((?:[^"\\]|\\.)*)"', line):
                     if text == "{0}." or "\\(" not in text and re.search(r"[A-Za-z]{2}", text) and not NOT_WORDS.match(text):
                         found.setdefault(text, f"{file.relative_to(ROOT)}:{number}")

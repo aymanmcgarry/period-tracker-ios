@@ -95,7 +95,7 @@ struct TodayView: View {
             VStack(spacing: 0) {
                 if let day = estimate.cycleDay, estimate.moment != .longAgo {
                     Text("\(day)").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.095)).tracking(-1)
-                    Text("day").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.036))
+                    Text("day").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.036)).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
             .foregroundStyle(.white).frame(width: side * 0.23, height: side * 0.23).background(Theme.magenta, in: .circle)
