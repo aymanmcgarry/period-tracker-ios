@@ -1,5 +1,5 @@
 name: Mac
-# Mac jobs are shared by all the apps, so this runs only when ci/mac-run.txt changes.
+# Only 5 Mac jobs run at once across all the apps, so this uses one at a time, never cancels one, and runs only when ci/mac-run.txt changes.
 # The file's first line names the plans to run, from scripts/mac_check.py.
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: mac
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   rules:
     runs-on: ubuntu-latest
@@ -25,7 +25,7 @@ jobs:
     needs: rules
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         plan: ${{ fromJSON(needs.rules.outputs.plans) }}
     runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || 'macos-15' }}
