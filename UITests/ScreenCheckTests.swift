@@ -57,7 +57,7 @@ final class ScreenCheckTests: ScreenCheck {
         need(app.buttons["Calendar"], 30)
         try check(app, "today")
         app.buttons["Calendar"].tap()
-        need(app.buttons["Turn on"])
+        need(app.buttons["Continue"])
         try check(app, "reminder offer")
         app.buttons["Not now"].tap()
         need(app.buttons["Saturday, December 12"])

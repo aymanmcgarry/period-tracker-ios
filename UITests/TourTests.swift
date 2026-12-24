@@ -29,7 +29,7 @@ final class TourTests: Robot {
         need(app.staticTexts["Want a heads-up?"])
         sleep(1)
         picture("06-reminder-offer")
-        app.buttons["Turn on"].tap()
+        app.buttons["Continue"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         need(allow)
         picture("07-iphone-asks")

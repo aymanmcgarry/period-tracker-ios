@@ -20,9 +20,9 @@ TARGETS = {
         "INFOPLIST_KEY_CFBundleDisplayName": "Cyclamen",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait",
-        "INFOPLIST_KEY_NSFaceIDUsageDescription": "Opens your dates when the lock is on.",
-        "INFOPLIST_KEY_NSHealthShareUsageDescription": "Reads past period dates so your estimates use your own cycles.",
-        "INFOPLIST_KEY_NSHealthUpdateUsageDescription": "Saves the period dates you log, so they are also in Apple Health.",
+        "INFOPLIST_KEY_NSFaceIDUsageDescription": "Opens your dates when you turn on the lock. For example, Face ID checks it’s you before the calendar shows.",
+        "INFOPLIST_KEY_NSHealthShareUsageDescription": "Reads the period days you already keep in Health. For example, if you logged March 3 to 7 there, Cyclamen adds it so your estimates use your own cycles.",
+        "INFOPLIST_KEY_NSHealthUpdateUsageDescription": "Saves the period days you log. For example, when you log March 3 to 7 in Cyclamen, those five days also show in Health. Estimates are never saved.",
     }),
     "CyclamenWidgets": ("CyclamenWidgets.appex", "app-extension", "wrapper.app-extension", ["Shared", "Widgets"], [], {
         "PRODUCT_BUNDLE_IDENTIFIER": f"{APP_ID}.widgets",

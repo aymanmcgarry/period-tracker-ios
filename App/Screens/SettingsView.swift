@@ -35,7 +35,7 @@ struct ReminderOffer: View {
             .accessibilityElement(children: .combine)
             ReminderTimes()
         } bottom: {
-            Button("Turn on") {
+            Button("Continue") {
                 Task {
                     if await model.turnOnReminder() { skip() } else { refused = true }
                 }
