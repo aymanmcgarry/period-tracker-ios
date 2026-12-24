@@ -83,7 +83,7 @@ struct ReminderTimes: View {
     }
 }
 
-/// Steps 22 and 23. Nothing here is ever paid.
+/// Steps 22 and 23. Every setting is free.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(Lock.self) private var lock
@@ -93,9 +93,10 @@ struct SettingsView: View {
     @State private var asksDelete = false
     @State private var cover: Cover?
     @State private var notice: String?
+    @State private var managesPlan = false
     @Environment(\.openURL) private var openURL
 
-    enum Cover: Identifiable { case how, privacy, older, pay, year; var id: Self { self } }
+    enum Cover: Identifiable { case how, privacy, older, pay, year, colors; var id: Self { self } }
 
     var body: some View {
         Page(fill: Theme.screen, chip: Theme.card, title: "Settings", close: { dismiss() }) {
@@ -132,10 +133,16 @@ struct SettingsView: View {
                     line
                     link("Contact") { openURL(Links.contact) }
                     line
-                    if model.paid {
-                        label("Everything is unlocked", "To add a widget, hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
+                    link("New each month", "Flower colors and cycle reports") { cover = .colors }
+                    line
+                    if let plan = model.saved.plan, model.paid {
+                        label("Cyclamen Plus", planDetail(plan)).frame(minHeight: 58)
+                        line
+                        link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
+                        line
+                        label("Add a widget", "Hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
                     } else {
-                        link("See the next 12 months", "Plus widgets, patterns and a doctor page") { cover = .pay }
+                        link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
                         line
                         link("Restore purchase") { Task { await unlock.restore() } }
                     }
@@ -146,6 +153,9 @@ struct SettingsView: View {
             .padding(.top, 16).padding(.horizontal, -8)
         } bottom: { EmptyView() }
         .tint(Theme.accent)
+        // Apple's own sheet. Afterwards the plan may have changed.
+        .manageSubscriptionsSheet(isPresented: $managesPlan)
+        .onChange(of: managesPlan) { _, isOpen in if !isOpen { Task { await unlock.check() } } }
         .fullScreenCover(item: $cover) { cover in
             switch cover {
             case .how: HowView()
@@ -153,6 +163,7 @@ struct SettingsView: View {
             case .older: OlderView()
             case .pay: PayView { self.cover = .year }
             case .year: YearView()
+            case .colors: ColorsView()
             }
         }
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
@@ -165,6 +176,12 @@ struct SettingsView: View {
         }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
         .alert(notice ?? "", isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
+    }
+
+    private func planDetail(_ plan: Plan) -> String {
+        if plan.paymentProblem { return "Apple couldn’t charge your card. Update it in Manage subscription to keep Plus." }
+        let day = Words.long(Day(plan.until))
+        return plan.renews ? "Renews \(day)" : "Cancelled. Stays on until \(day)."
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }
@@ -258,7 +275,7 @@ struct PrivacyView: View {
                 text("Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates.")
                 text("A saved copy and a doctor page are ordinary files. Anyone you give them to can read them.")
                 text("Anyone who can unlock this iPhone could open the app. The lock in Settings adds one more step.")
-                text("Apple handles payments. We never see who paid.")
+                text("Apple handles payments. We never see who paid. This iPhone remembers when your plan renews and the flower color you picked.")
                 Link("This page on the web", destination: Links.privacyPage).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
             }
             .padding(.top, 20)

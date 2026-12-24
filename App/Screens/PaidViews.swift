@@ -1,54 +1,43 @@
 import SwiftUI
 
-/// Step 17. Opens only when someone asks for a paid thing.
+/// Step 17. Opens only when someone asks for something in the plan.
 struct PayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Unlock.self) private var unlock
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
     @State private var showsPrivacy = false
-    /// What to open once it is paid.
+    /// What to open once the plan is on.
     let unlocked: () -> Void
 
     var body: some View {
-        let estimate = model.estimate, start = Month(model.today).advanced(by: 1)
-        GeometryReader { space in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .top) {
-                        Text("See the next 12 months").font(.title(33)).tracking(-1.1).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Cyclamen Plus").font(.text(16, .bold)).foregroundStyle(Theme.gold)
+                        Text("The next 12 months").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     }
-                    .padding(.top, 8).padding(.bottom, 14)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 6) {
-                        ForEach(0..<12, id: \.self) { index in
-                            let month = start.advanced(by: index)
-                            // The next period's date is free, so it is the only one that shows here.
-                            let isFree = estimate.nextPeriod.map { Month($0) == month } ?? false
-                            VStack(spacing: -2) {
-                                Flower.plain.frame(maxHeight: max(64, (space.size.height - 420) / 4))
-                                Text(isFree ? Words.short(estimate.nextPeriod!) : Words.shortMonth(month)).font(.text(14, .bold, .footnote))
-                            }
-                        }
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .accessibilityHidden(true)
-                    Spacer(minLength: 14)
-                    Text("Every expected period with its date, plus widgets, patterns and a doctor page. Later dates are rougher.")
-                        .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
-                    payButton.buttonStyle(BigButton(Theme.gold, Theme.wine)).padding(.top, 16)
-                    Text("No subscription. Tracking stays free.").font(.text(13.5, .semibold, .footnote)).frame(maxWidth: .infinity).padding(.top, 10)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { links }
-                        VStack(spacing: 0) { links }
-                    }
-                    .frame(maxWidth: .infinity)
+                    Spacer()
+                    CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
                 }
-                .foregroundStyle(.white).padding(.horizontal, 28).padding(.bottom, 6).frame(minHeight: space.size.height)
+                .padding(.top, 8).padding(.bottom, 14)
+                months
+                VStack(alignment: .leading, spacing: 12) {
+                    gain("calendar", "Every expected date, rougher further out")
+                    gain("square.grid.2x2.fill", "Widgets, patterns and a doctor page")
+                    gain("chart.bar.fill", "A report after each cycle")
+                    gain("camera.macro", newColor)
+                }
+                .padding(.top, 18)
+                if size.isAccessibilitySize { offer.padding(.top, 24) }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.horizontal, 28).padding(.bottom, 16)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !size.isAccessibilitySize { offer.padding(.horizontal, 28).padding(.top, 10).background(Theme.wine) } }
+        .foregroundStyle(.white)
         .background(Theme.wine.ignoresSafeArea())
         .task { await unlock.fetchPrice() }
         .onChange(of: model.paid) { _, paid in if paid { unlocked() } }
@@ -56,9 +45,58 @@ struct PayView: View {
         .fullScreenCover(isPresented: $showsPrivacy) { PrivacyView() }
     }
 
+    private var months: some View {
+        let next = model.estimate.nextPeriod, start = Month(model.today).advanced(by: 1)
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 8) {
+            ForEach(0..<12, id: \.self) { index in
+                let month = start.advanced(by: index)
+                VStack(spacing: -2) {
+                    Flower.plain
+                    // The next period's date is free, so it is the only one that shows here.
+                    Text(next.map { Month($0) == month } ?? false ? Words.short(next!) : Words.shortMonth(month)).font(.text(14, .bold, .footnote))
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityHidden(true)
+    }
+
+    /// Names only a color that is already in the app.
+    private var newColor: String {
+        let color = PetalColor.allCases.first { $0.isNew(on: model.today) } ?? PetalColor.coming(after: model.today).first
+        return "A new flower color each month" + (color.map { ", \($0.name) in \(Words.month($0.month!))" } ?? "")
+    }
+
+    private func gain(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.gold).frame(width: 24).accessibilityHidden(true)
+            Text(text).font(.text(16)).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var offer: some View {
+        VStack(spacing: 0) {
+            if case .ready(let price) = unlock.status {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(price).font(.title(34)).tracking(-1)
+                    Text("a month").font(.text(18, .bold))
+                }
+                .accessibilityElement(children: .ignore).accessibilityLabel("\(price) a month")
+            }
+            payButton.buttonStyle(BigButton(Theme.gold, Theme.wine)).padding(.top, 6)
+            Text("Renews every month until you cancel. Logging and privacy stay free.")
+                .font(.text(13.5, .semibold, .footnote)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { links }
+                VStack(spacing: 0) { links }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     @ViewBuilder private var payButton: some View {
         switch unlock.status {
-        case .ready(let price): Button("Unlock for \(price), once") { Task { await unlock.pay() } }
+        case .ready: Button("Start Cyclamen Plus") { Task { await unlock.pay() } }
         case .unreachable: Button("Can’t reach the App Store. Try again") { Task { await unlock.fetchPrice() } }
         case .loading, .working: Button {} label: { ProgressView().tint(Theme.wine) }.disabled(true).accessibilityLabel("One moment")
         }
@@ -128,7 +166,7 @@ struct YearView: View {
 struct PatternsView: View {
     @Environment(AppModel.self) private var model
     @State private var cover: Cover?
-    enum Cover: Identifiable { case pay, doctor; var id: Self { self } }
+    enum Cover: Identifiable { case pay, doctor, reports; var id: Self { self } }
 
     var body: some View {
         let estimate = model.estimate
@@ -145,17 +183,18 @@ struct PatternsView: View {
             switch cover {
             case .pay: PayView { self.cover = nil }
             case .doctor: DoctorView()
+            case .reports: ReportsView()
             }
         }
     }
 
     private var locked: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("How long your cycles and periods really are, how much they vary, and one clean page to show a doctor.")
+            Text("How long your cycles and periods really are, how much they vary, a report after each cycle, and one clean page to show a doctor.")
                 .font(.text(18)).foregroundStyle(Theme.soft)
             Flower.plain.frame(maxWidth: 260).frame(maxWidth: .infinity).padding(.vertical, 8)
             Button("See my patterns") { cover = .pay }.buttonStyle(BigButton(Theme.wine))
-            Text("Part of the one-time unlock. Your dates stay free to see and change in Calendar.").font(.text(15)).foregroundStyle(Theme.soft)
+            Text("Part of Cyclamen Plus. Your dates stay free to see and change in Calendar.").font(.text(15)).foregroundStyle(Theme.soft)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -168,6 +207,11 @@ struct PatternsView: View {
     }
 
     @ViewBuilder private func content(_ estimate: Estimate) -> some View {
+        if let report = model.reports.first {
+            ReportCard(report: report, title: "Your last cycle")
+                .onAppear { model.change { $0.settings.reportSeen = report.start } }
+            if model.reports.count > 1 { Button("All \(model.reports.count) cycle reports") { cover = .reports }.buttonStyle(QuietButton()) }
+        }
         let shortest = estimate.shortest!, longest = estimate.longest!, recent = Array(estimate.used.suffix(5))
         HStack(spacing: 10) {
             stat(shortest == longest ? "\(shortest)" : "\(shortest)–\(longest)", "days, cycle")

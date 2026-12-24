@@ -1,30 +1,44 @@
 {
   "identifier": "7E1B40C2",
   "nonRenewingSubscriptions": [],
-  "products": [
-    {
-      "displayPrice": "14.99",
-      "familyShareable": false,
-      "internalID": "7E1B40C3",
-      "localizations": [
-        {
-          "description": "12 months ahead, widgets, patterns, doctor page",
-          "displayName": "Look ahead",
-          "locale": "en_US"
-        }
-      ],
-      "productID": "app.cyclamen.ios.lookahead",
-      "referenceName": "Look ahead",
-      "type": "NonConsumable"
-    }
-  ],
+  "products": [],
   "settings": {
     "_locale": "en_US",
     "_storefront": "USA"
   },
-  "subscriptionGroups": [],
+  "subscriptionGroups": [
+    {
+      "id": "7E1B40D1",
+      "localizations": [],
+      "name": "Cyclamen Plus",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "7E1B40D2",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "12 months ahead, widgets, patterns, reports",
+              "displayName": "Cyclamen Plus",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "app.cyclamen.ios.plus.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Plus monthly",
+          "subscriptionGroupID": "7E1B40D1",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
   "version": {
-    "major": 3,
+    "major": 4,
     "minor": 0
   }
 }

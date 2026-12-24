@@ -28,7 +28,7 @@ final class AppTests: XCTestCase {
         try Data("{".utf8).write(to: Store.spare)
         model.load()
         XCTAssertTrue(model.cannotRead)
-        model.change { $0.paid = true }
+        model.change { $0.settings.locked = true }
         XCTAssertThrowsError(try Store.load(), "a file that would not open is never replaced")
     }
 
@@ -36,14 +36,14 @@ final class AppTests: XCTestCase {
     func testAFileFromVersionOneStillOpens() throws {
         let file = """
         {"journal":{"confirmedGaps":["2026-10-17"],"periods":[{"end":"2026-08-24","start":"2026-08-20"},{"end":"2026-10-21","start":"2026-10-17"},{"start":"2026-12-12"}],"showsFertileWindow":false,"usualLength":30},
-        "paid":true,"settings":{"copyOffered":true,"finishedSetup":true,"healthOn":false,"locked":true,"olderOffered":false,"reminderDaysBefore":3,"reminderHour":8,"reminderMinute":15,"reminderOffered":true,"reminderOn":true}}
+        "plan":{"paymentProblem":false,"renews":true,"until":4000000000},"settings":{"copyOffered":true,"finishedSetup":true,"healthOn":false,"locked":true,"olderOffered":false,"reminderDaysBefore":3,"reminderHour":8,"reminderMinute":15,"reminderOffered":true,"reminderOn":true,"petals":"iris","reportSeen":"2026-10-17"}}
         """
         try Data(file.utf8).write(to: Store.file)
         let saved = try Store.load()
         XCTAssertEqual(saved.journal.periods.map(\.start), [Day(2026, 8, 20), Day(2026, 10, 17), Day(2026, 12, 12)])
         XCTAssertNil(saved.journal.last?.end)
         XCTAssertEqual(saved.journal.usualLength, 30)
-        XCTAssertTrue(saved.paid && saved.settings.locked && saved.settings.reminderMinute == 15 && !saved.journal.showsFertileWindow)
+        XCTAssertTrue(saved.isPaid(at: .now) && saved.petals(on: Day(2027, 2, 1), at: .now) == .iris && saved.settings.locked && saved.settings.reminderMinute == 15 && !saved.journal.showsFertileWindow)
     }
 
     /// Every sentence on the Today screen, for steady, short, long, uneven and missed cycles, on every day.
@@ -70,9 +70,10 @@ final class AppTests: XCTestCase {
 
     func testDeleteEverythingKeepsOnlyThePurchase() throws {
         let model = filled()
-        model.change { $0.paid = true; $0.settings.locked = true }
+        let plan = Plan(until: .now + 86_400)
+        model.change { $0.plan = plan; $0.settings.locked = true; $0.settings.petals = .iris }
         model.deleteEverything()
-        XCTAssertEqual(try Store.load(), Saved(paid: true))
+        XCTAssertEqual(try Store.load(), Saved(plan: plan))
     }
 
     func testACopyRestoresOnAnotherPhone() throws {
@@ -121,6 +122,24 @@ final class AppTests: XCTestCase {
             XCTAssertGreaterThan(solid, alpha.count / 200, "\(name): today and the words stand out")
             XCTAssertGreaterThan(shades, alpha.count / 10, "\(name): the other petals are lighter")
         }
+    }
+
+    func testWidgetsGoBackQuietlyWhenThePlanEnds() {
+        var saved = Saved(plan: Plan(until: Date(timeIntervalSince1970: 1_800_000_000), renews: false))
+        saved.settings.petals = .iris
+        let before = Date(timeIntervalSince1970: 1_799_990_000), after = Date(timeIntervalSince1970: 1_800_010_000), today = Day(2027, 2, 1)
+        XCTAssertEqual(saved.petals(on: today, at: before), .iris)
+        XCTAssertEqual(saved.petals(on: today, at: after), .cyclamen)
+        XCTAssertEqual(WidgetState(estimate: filled().estimate, paid: saved.isPaid(at: after)).line, "Open the app")
+    }
+
+    func testANewReportIsMarkedUntilItIsOpened() {
+        let model = filled()
+        XCTAssertFalse(model.hasNewReport, "only with a plan")
+        model.change { $0.plan = Plan(until: .now + 86_400) }
+        XCTAssertTrue(model.hasNewReport)
+        model.change { $0.settings.reportSeen = model.reports[0].start }
+        XCTAssertFalse(model.hasNewReport)
     }
 
     func testDatesAreSavedAsPlainDays() throws {

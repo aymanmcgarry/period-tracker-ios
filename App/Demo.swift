@@ -22,7 +22,8 @@ enum Demo {
         saved.settings.finishedSetup = true
         saved.settings.reminderOffered = !arguments.contains("-offer")
         saved.settings.locked = arguments.contains("-lock")
-        saved.paid = arguments.contains("-paid")
+        if arguments.contains("-paid") { saved.plan = Plan(until: .now + 30 * 86_400) }
+        saved.settings.petals = value("-petals").flatMap(PetalColor.init(rawValue:))
         saved.journal.usualLength = 28
         let starts = [Day(2026, 7, 24), Day(2026, 8, 20), Day(2026, 9, 18), Day(2026, 10, 17), Day(2026, 11, 14), Day(2026, 12, 12)]
         for start in name == "one" ? starts.suffix(1) : starts[...] {

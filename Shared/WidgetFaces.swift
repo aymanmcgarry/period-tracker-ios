@@ -4,6 +4,7 @@ import SwiftUI
 struct WidgetState {
     var estimate: Estimate?
     var paid = false
+    var petals = PetalColor.cyclamen
     var oneColor = false
 
     static let sample: WidgetState = {
@@ -16,9 +17,10 @@ struct WidgetState {
     var flower: Flower {
         var flower = paid ? estimate.map { Flower($0) } ?? .plain : .plain
         flower.oneColor = oneColor
+        flower.colors = petals
         return flower
     }
-    /// Widgets never sell anything. Tapping one that isn't unlocked explains it inside the app.
+    /// Widgets never sell anything. Tapping one without a plan explains it inside the app.
     var line: String { paid ? estimate.map(Words.quiet) ?? "Open the app" : "Open the app" }
     var link: URL? { paid ? nil : URL(string: "cyclamen://widgets") }
 }

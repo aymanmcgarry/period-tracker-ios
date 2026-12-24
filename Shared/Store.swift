@@ -11,6 +11,9 @@ struct Settings: Codable, Equatable {
     var healthOn = false
     var copyOffered = false
     var olderOffered = false
+    var petals: PetalColor?
+    /// The first day of the newest cycle report they have opened.
+    var reportSeen: Day?
 }
 
 /// The answers given so far, so closing the app halfway through setup loses nothing.
@@ -30,8 +33,11 @@ struct SetupAnswers: Codable, Equatable {
 struct Saved: Codable, Equatable {
     var journal = Journal()
     var settings = Settings()
-    var paid = false
+    var plan: Plan?
     var setup: SetupAnswers?
+
+    func isPaid(at now: Date) -> Bool { plan?.isOn(at: now) ?? false }
+    func petals(on today: Day, at now: Date) -> PetalColor { .shown(chosen: settings.petals, paid: isPaid(at: now), today: today) }
 }
 
 /// The file lives where the widgets can read it. iPhone encrypts it, and it stays out of iCloud and computer backups.

@@ -63,7 +63,7 @@ struct TodayView: View {
 
     private func flower(_ estimate: Estimate, side: CGFloat) -> some View {
         ZStack {
-            Flower(estimate)
+            flower(estimate)
             VStack(spacing: 0) {
                 if let day = estimate.cycleDay, estimate.moment != .longAgo {
                     Text("\(day)").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.095)).tracking(-1)
@@ -75,6 +75,12 @@ struct TodayView: View {
         .frame(width: side, height: side)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(estimate.cycleDay.map { "Day \($0) of a cycle of about \(estimate.cycleLength) days" } ?? "No dates yet")
+    }
+
+    private func flower(_ estimate: Estimate) -> Flower {
+        var flower = Flower(estimate)
+        flower.colors = model.petals
+        return flower
     }
 
     private func act(_ action: TodayWords.Action) {

@@ -95,14 +95,14 @@ final class HabitTests: Robot {
         need(app.staticTexts["Your patterns"], 5)
     }
 
-    /// A widget that isn't unlocked opens the app, which explains it there.
+    /// A widget without a plan opens the app, which explains it there.
     func testThePaidScreenHoldsEverythingItMust() {
         let app = open("-demo", "five", "-today", "2026-12-24")
         need(app.buttons["Patterns"], 30)
         app.buttons["Patterns"].tap()
         app.buttons["See my patterns"].tap()
         for name in ["Close", "Not now", "Restore", "Terms", "Privacy"] { need(app.buttons[name]) }
-        need(app.staticTexts["No subscription. Tracking stays free."])
+        need(app.staticTexts["Renews every month until you cancel. Logging and privacy stay free."])
         app.buttons["Not now"].tap()
         need(app.buttons["See my patterns"])
         app.buttons["Today"].tap()

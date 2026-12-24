@@ -1,28 +1,30 @@
 import Observation
 import StoreKit
 
-/// The single $14.99 payment. `AppModel.paid` is the only place that says whether it happened.
+/// The one monthly plan. `AppModel.paid` is the only place that says whether it is on.
 @MainActor @Observable
 final class Unlock {
     enum Status: Equatable { case loading, unreachable, ready(price: String), working }
 
-    static let productID = "app.cyclamen.ios.lookahead"
+    static let productID = "app.cyclamen.ios.plus.monthly"
     private(set) var status = Status.loading
     var notice: String?
 
     @ObservationIgnored private var item: Product?
-    @ObservationIgnored private var listener: Task<Void, Never>?
+    @ObservationIgnored private var listeners: [Task<Void, Never>] = []
     private let model: AppModel
 
     init(_ model: AppModel) { self.model = model }
 
     func start() {
-        guard listener == nil else { return }
-        // Catches approvals by a parent, refunds and purchases made on another device.
-        listener = Task { [weak self] in
-            for await result in Transaction.updates { await self?.apply(result) }
-        }
-        Task { await readReceipt(); await fetchPrice() }
+        guard listeners.isEmpty else { return }
+        listeners = [
+            // Renewals, approvals by a parent, refunds and purchases made on another device.
+            Task { [weak self] in for await result in Transaction.updates { await self?.receive(result) } },
+            // Cancelling, a card that failed, and the end of the plan.
+            Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
+        ]
+        Task { await check(); await fetchPrice() }
     }
 
     func fetchPrice() async {
@@ -38,15 +40,16 @@ final class Unlock {
         await whileWorking {
             do {
                 let outcome = try await item.purchase()
-                if case .success(let result) = outcome, await !self.apply(result) {
-                    self.notice = "Apple has not confirmed this payment yet. Try Restore in a minute."
+                if case .success(let result) = outcome {
+                    await self.receive(result)
+                    if !self.model.paid { self.notice = "Apple has not confirmed this payment yet. Try Restore in a minute." }
                 } else if case .pending = outcome {
-                    self.notice = "Waiting for approval. It unlocks by itself once approved."
+                    self.notice = "Waiting for approval. It starts by itself once approved."
                 }
             } catch StoreKitError.userCancelled {
                 return
             } catch {
-                self.notice = "The payment did not go through, so nothing was unlocked. Please try again."
+                self.notice = "The payment did not go through, so nothing was started. Please try again."
             }
         }
     }
@@ -59,26 +62,41 @@ final class Unlock {
                 self.notice = "The App Store can’t be reached right now."
                 return
             }
-            await self.readReceipt()
-            self.notice = self.model.paid ? "Restored. Everything is unlocked." : "This Apple Account has no earlier payment for this app."
+            await self.check()
+            self.notice = self.model.paid ? "Restored. Cyclamen Plus is on." : "This Apple Account has no active plan for this app."
         }
     }
 
-    /// Without a record from Apple nothing changes, so being offline never locks anyone out.
-    func readReceipt() async {
-        if let latest = await Transaction.latest(for: Self.productID) { await apply(latest) }
+    /// Asks what Apple knows now. Without a record from Apple nothing changes, so being offline never locks anyone out.
+    func check() async {
+        if let latest = await Transaction.latest(for: Self.productID), let payment = try? latest.payloadValue { await apply(payment) }
     }
 
-    /// False when Apple's signature doesn't check out.
-    @discardableResult
-    private func apply(_ result: VerificationResult<Transaction>) async -> Bool {
-        guard let payment = try? result.payloadValue else { return false }
-        if payment.productID == Self.productID {
-            let refunded = payment.revocationDate != nil
-            model.change { $0.paid = !refunded }
-        }
+    private func receive(_ result: VerificationResult<Transaction>) async {
+        // Apple's signature has to check out.
+        guard let payment = try? result.payloadValue else { return }
         await payment.finish()
-        return true
+        guard payment.productID == Self.productID else { return }
+        // Old months can arrive late, so the newest one decides.
+        let latest = try? await Transaction.latest(for: Self.productID)?.payloadValue
+        let isOld = latest.map { $0.id != payment.id && $0.purchaseDate > payment.purchaseDate } ?? false
+        await apply(isOld ? latest! : payment)
+    }
+
+    private func apply(_ payment: Transaction) async {
+        let current = await payment.subscriptionStatus
+        let renewal = try? current?.renewalInfo.payloadValue
+        let status: Plan.Status = switch current?.state {
+        case .subscribed?: .active
+        case .inGracePeriod?: .grace
+        case .inBillingRetryPeriod?: .retrying
+        case .expired?, .revoked?: .expired
+        default: .unknown
+        }
+        let plan = Plan.read(expires: payment.expirationDate ?? payment.purchaseDate, refunded: payment.revocationDate != nil, status: status,
+                             graceEnds: renewal?.gracePeriodExpirationDate, renews: renewal?.willAutoRenew ?? true, now: .now)
+        // A plan that ends changes nothing else: every date and every free thing stays.
+        model.change { $0.plan = plan }
     }
 
     private func whileWorking(_ step: () async -> Void) async {

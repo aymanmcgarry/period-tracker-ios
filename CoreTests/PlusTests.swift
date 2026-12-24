@@ -1,0 +1,102 @@
+import XCTest
+@testable import CycleCore
+
+final class PlusTests: XCTestCase {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let day: TimeInterval = 86_400
+
+    private func read(_ status: Plan.Status, expires: TimeInterval, refunded: Bool = false, grace: TimeInterval? = nil, renews: Bool = true) -> Plan? {
+        Plan.read(expires: now + expires * day, refunded: refunded, status: status, graceEnds: grace.map { now + $0 * day }, renews: renews, now: now)
+    }
+
+    func testAnActivePlan() {
+        XCTAssertEqual(read(.active, expires: 20), Plan(until: now + 20 * day))
+        XCTAssertEqual(read(.active, expires: -1)?.isOn(at: now), true, "renewed, but the new date hasn't arrived")
+    }
+
+    func testCancelledStaysOnUntilTheEnd() {
+        let plan = read(.active, expires: 9, renews: false)!
+        XCTAssertFalse(plan.renews)
+        XCTAssertTrue(plan.isOn(at: now + 8 * day))
+        XCTAssertFalse(plan.isOn(at: now + 10 * day), "a cancelled plan gets no extra days")
+        XCTAssertNil(read(.expired, expires: -0.1, renews: false))
+    }
+
+    func testAFailedCard() {
+        let plan = read(.grace, expires: -1, grace: 15)!
+        XCTAssertTrue(plan.paymentProblem && plan.isOn(at: now + 14 * day))
+        XCTAssertNil(read(.retrying, expires: -1), "no grace left, so back to free")
+    }
+
+    func testARefundEndsItAtOnce() {
+        for status in [Plan.Status.active, .grace, .unknown] { XCTAssertNil(read(status, expires: 20, refunded: true, grace: 20)) }
+    }
+
+    func testOffline() {
+        XCTAssertEqual(read(.unknown, expires: 5)?.isOn(at: now), true)
+        XCTAssertEqual(read(.unknown, expires: -2)?.isOn(at: now), true, "it probably renewed")
+        XCTAssertNil(read(.unknown, expires: -4))
+    }
+
+    // MARK: Reports
+
+    private func reports(_ lengths: [Int], days: [Int]? = nil, usual: Int? = nil) -> [CycleReport] {
+        var journal = Journal(), start = Day(2026, 1, 3)
+        journal.usualLength = usual
+        let far = Day(2030, 1, 1)
+        for (index, length) in (lengths + [0]).enumerated() {
+            try! journal.save(Period(start: start, end: start + (days?[index] ?? 5) - 1), today: far)
+            start = start + length
+        }
+        return CycleReport.all(Estimate(journal, today: start))
+    }
+
+    func testAReportComparesWithTheCyclesBeforeIt() {
+        let report = reports([28, 28, 27, 29, 31], days: [5, 5, 5, 5, 6, 5])[0]
+        XCTAssertEqual(report.length, 31)
+        XCTAssertEqual(report.usualLength, 28)
+        XCTAssertEqual(report.lengthLine, "3 days longer than your usual 28.")
+        XCTAssertEqual(report.lines, ["Your period lasted 6 days, 1 more than usual.", "Your next period came 3 days after the expected day.", "The longest of your last 5 cycles."])
+    }
+
+    func testTheFirstReportHasNothingToCompare() {
+        let all = reports([30], usual: 28)
+        XCTAssertEqual(all.count, 1)
+        XCTAssertEqual(all[0].lengthLine, "Your first full cycle here. The next report compares with it.")
+        XCTAssertEqual(all[0].lines, ["Your period lasted 5 days.", "Your next period came 2 days after the expected day."])
+    }
+
+    func testReportsNewestFirstWithoutGaps() {
+        XCTAssertEqual(reports([28, 27, 29, 58, 28]).map(\.length), [28, 29, 27, 28])
+        XCTAssertTrue(reports([]).isEmpty)
+        XCTAssertEqual(reports([28, 28]).first?.lengthLine, "The same as your usual.")
+        XCTAssertEqual(reports([28, 28]).first?.timingLine, "Your next period came on the expected day.")
+    }
+
+    func testReportsNeverGiveMedicalMeaning() {
+        for lengths in [[21, 20, 22, 19], [40, 44, 38, 60], [28, 28, 28, 28], [16, 70, 25]] {
+            for report in reports(lengths) {
+                let words = ([report.lengthLine] + report.lines).joined(separator: " ").lowercased()
+                for claim in ["normal", "healthy", "irregular", "abnormal", "doctor", "pregnan", "ovulat", "fertil", "should", "risk"] { XCTAssertFalse(words.contains(claim), words) }
+            }
+        }
+    }
+
+    // MARK: Colors
+
+    func testOneNewColorAMonth() {
+        let months = PetalColor.allCases.compactMap(\.month)
+        XCTAssertEqual(months, (0..<months.count).map { months[0].advanced(by: $0) }, "one each month, no gaps")
+        XCTAssertGreaterThanOrEqual(months.count, 6)
+        XCTAssertEqual(PetalColor.allCases.filter { $0.isHere(on: Day(2026, 12, 31)) }, [.cyclamen])
+        XCTAssertTrue(PetalColor.iris.isNew(on: Day(2027, 1, 1)))
+        XCTAssertEqual(PetalColor.coming(after: Day(2027, 2, 3)).first, .daffodil)
+    }
+
+    func testTheColorGoesBackWhenThePlanEnds() {
+        let today = Day(2027, 3, 1)
+        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: true, today: today), .iris)
+        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: false, today: today), .cyclamen)
+        XCTAssertEqual(PetalColor.shown(chosen: .poppy, paid: true, today: today), .cyclamen, "not here yet")
+    }
+}

@@ -22,7 +22,8 @@ struct Provider: TimelineProvider {
 
     private func entry(for day: Day, at date: Date) -> Entry {
         guard let saved = try? Store.load() else { return Entry(date: date, state: WidgetState()) }
-        return Entry(date: date, state: WidgetState(estimate: saved.journal.periods.isEmpty ? nil : Estimate(saved.journal, today: day), paid: saved.paid))
+        return Entry(date: date, state: WidgetState(estimate: saved.journal.periods.isEmpty ? nil : Estimate(saved.journal, today: day),
+                                                    paid: saved.isPaid(at: date), petals: saved.petals(on: day, at: date)))
     }
 }
 
@@ -42,7 +43,7 @@ private struct DayWidgetView: View {
     let state: WidgetState
 
     var body: some View {
-        let state = WidgetState(estimate: state.estimate, paid: state.paid, oneColor: mode != .fullColor)
+        let state = WidgetState(estimate: state.estimate, paid: state.paid, petals: state.petals, oneColor: mode != .fullColor)
         switch family {
         case .systemMedium: MediumFace(state: state).containerBackground(Theme.pink, for: .widget)
         case .accessoryCircular: RoundFace(state: state).containerBackground(.clear, for: .widget)

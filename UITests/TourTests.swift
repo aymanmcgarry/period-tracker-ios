@@ -123,8 +123,9 @@ final class TourTests: Robot {
             need(app.buttons["Can’t reach the App Store. Try again"], 30)
             picture("17-paid-screen-offline")
         } else {
-            let pay = app.buttons["Unlock for $14.99, once"]
+            let pay = app.buttons["Start Cyclamen Plus"]
             need(pay, 20)
+            need(app.descendants(matching: .any)["$4.99 a month"].firstMatch)
             sleep(1)
             picture("17-paid-screen")
             pay.tap()
@@ -145,12 +146,52 @@ final class TourTests: Robot {
         need(app.staticTexts["Your patterns"])
         sleep(1)
         picture("19-patterns")
+        app.buttons["All 5 cycle reports"].tap()
+        need(app.staticTexts["Cycle reports"])
+        sleep(1)
+        picture("19-cycle-reports")
+        app.buttons["Close"].tap()
+        for _ in 0..<3 where !app.buttons["Page for my doctor"].isHittable { app.swipeUp() }
+        picture("19-patterns-lower")
         app.buttons["Page for my doctor"].tap()
         need(app.staticTexts["For your doctor"])
         need(app.buttons["Share or print"])
         sleep(1)
         picture("20-doctor-page")
         session.clearTransactions()
+    }
+
+    func testNewEachMonth() {
+        var app = open("-demo", "five", "-paid", "-today", "2027-02-01")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        app.swipeUp()
+        need(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Renews '")).firstMatch)
+        picture("22-settings-with-plan")
+        row(app, "New each month").tap()
+        need(app.staticTexts["New this month"])
+        sleep(1)
+        picture("25-new-each-month")
+        row(app, "Camellia").tap()
+        XCTAssertTrue(row(app, "Camellia").isSelected)
+        XCTAssertFalse(row(app, "Daffodil").exists, "a color that hasn't come yet can't be picked")
+        app.swipeUp()
+        picture("25-coming")
+        app.buttons["Close"].firstMatch.tap()
+        app.buttons["Close"].firstMatch.tap()
+        need(app.buttons["Patterns"])
+        picture("26-today-in-camellia")
+
+        app = open("-demo", "five", "-today", "2027-02-01")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        app.swipeUp()
+        sleep(1)
+        row(app, "New each month").tap()
+        row(app, "Camellia").tap()
+        need(app.staticTexts["Renews every month until you cancel. Logging and privacy stay free."])
+        sleep(1)
+        picture("17-paid-screen-february")
     }
 
     func testAroundTheApp() {

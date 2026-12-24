@@ -16,6 +16,8 @@ struct CyclamenApp: App {
         WindowGroup {
             RootView().environment(model).environment(unlock).environment(lock)
                 .onAppear { unlock.start() }
+                // The plan may have been renewed, cancelled or stopped while the app was closed.
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in Task { await unlock.check() } }
         }
     }
 }

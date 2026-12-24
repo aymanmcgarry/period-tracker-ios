@@ -67,7 +67,7 @@ struct MainView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bar }
         .fullScreenCover(isPresented: $offersReminder) { ReminderOffer() }
         .onOpenURL { _ in
-            // A tap on a widget that isn't unlocked yet.
+            // A tap on a widget without a plan.
             if !model.paid, !offersReminder { explainsWidgets = true }
         }
         .fullScreenCover(isPresented: $explainsWidgets) { PayView { explainsWidgets = false } }
@@ -88,12 +88,16 @@ struct MainView: View {
                 Button { tab = item } label: {
                     VStack(spacing: 4) {
                         Image(systemName: symbol).font(.system(size: 21, weight: .semibold)).frame(height: 24)
+                            .overlay(alignment: .topTrailing) {
+                                if item == .patterns, model.hasNewReport { Circle().fill(Theme.gold).frame(width: 9, height: 9).offset(x: 6, y: -2) }
+                            }
                         Text(name).font(.text(12, .bold, .caption))
                     }
                     .frame(maxWidth: .infinity, minHeight: 50).contentShape(.rect)
                     .foregroundStyle(tab == .today ? item == tab ? .white : Color(hex: 0xFFB8D8) : item == tab ? Theme.accent : Theme.soft)
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(item == .patterns && model.hasNewReport ? "New cycle report" : "")
                 .accessibilityAddTraits(item == tab ? [.isSelected, .isButton] : .isButton)
             }
         }

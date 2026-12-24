@@ -22,7 +22,10 @@ final class AppModel {
 
     var journal: Journal { saved.journal }
     var settings: Settings { saved.settings }
-    var paid: Bool { saved.paid }
+    var paid: Bool { saved.isPaid(at: .now) }
+    var petals: PetalColor { saved.petals(on: today, at: .now) }
+    var reports: [CycleReport] { CycleReport.all(estimate) }
+    var hasNewReport: Bool { paid && reports.first.map { $0.start > settings.reportSeen ?? $0.start - 1 } ?? false }
     var estimate: Estimate { Estimate(saved.journal, today: today) }
 
     func load() {
@@ -78,8 +81,8 @@ final class AppModel {
     }
 
     func deleteEverything() {
-        let paid = saved.paid
-        change { $0 = Saved(paid: paid) }
+        let plan = saved.plan
+        change { $0 = Saved(plan: plan) }
     }
 
     // MARK: Saved copy

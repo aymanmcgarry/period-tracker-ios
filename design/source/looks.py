@@ -44,11 +44,15 @@ def a_log():
         return D(f'width:48px;height:44px;display:flex;align-items:center;justify-content:center;{HG}font-size:17px;font-weight:700;color:{"#fff" if k else WN if d<=24 else "#A86A8A"};',D(f'width:39px;height:39px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{"#E5132B" if k else "transparent"};',str(d)))
     return phone(closeb(PK,WN)+at(28,66,280,tx(F1,31,700,'Your last period',WN,1.1,'letter-spacing:-.03em'))+at(27,142,336,grid(12,c,48,44,nst=f'{HG}font-size:13px;font-weight:700;color:#8A3560'))+at(28,470,334,D('display:flex;flex-direction:column;gap:12px',field(HG,'Started','Sat, Dec 12',PK,WN,'#7A2C52'),field(HG,'Ended','Wed, Dec 16',PK,WN,'#7A2C52')),tx(HG,16,600,'5 days','#7A2C52',1.4,'margin-top:14px;text-align:center'))+at(28,714,334,btn('Save',MG,'#fff'),tx(HG,16,700,'It hasn’t ended yet',MG,1.4,'text-align:center;margin-top:14px')),'#fff',WN)
 MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-def a_paid(price='$14.99'):
-    # expected start days in 2027 from Jan 9, every 28 days
-    st=[[9],[6],[6],[3],[1,29],[26],[24],[21],[18],[16],[13],[11]]
-    g=''.join(D('width:106px;display:flex;flex-direction:column;align-items:center',flower(88,0,mark=False,pal=dict(per='#C4001A',per2='#FF3B3B',a='#FF8FC0',a2='#FFD0E4',f='#FF9A00',f2='#FFE14A',b='#8E1BD1',b2='#D98BFF',today='#fff',edge=f'rgba(70,0,40,.{25+i})')),D(f'{HG}font-size:14px;font-weight:700;margin-top:-3px',f'{MS[i]} {" & ".join(map(str,s))}')) for i,s in enumerate(st))
-    return phone(closeb('#6B0A40','#fff')+at(28,66,290,tx(F1,33,700,'See the next 12 months',lh=1.07,ex='letter-spacing:-.035em'))+at(20,154,350,D('display:flex;flex-wrap:wrap;gap:5px 16px',g))+at(28,632,334,tx(HG,16,550,'Plus widgets, patterns and a doctor page. Later dates are rougher.','#FFD0E4',1.38))+at(28,696,334,btn(f'Unlock for {price}, once','#FFB81C',WN,h=54))+at(28,762,334,tx(HG,13.5,600,'No subscription. Tracking stays free.','#fff',1.3,'text-align:center;margin-bottom:9px'),links('#FFD0E4',HG,('Not now','Restore','Terms','Privacy'))),WN)
+def a_paid():
+    from fl import pal
+    MM=['Jan 9']+MS[1:]
+    g=''.join(D('width:76px;display:flex;flex-direction:column;align-items:center',flower(76,0,mark=False,pal=dict(pal('Cyclamen'),edge=f'rgba(70,0,40,.{25+i})')),D(f'{HG}font-size:14px;font-weight:700;margin-top:-2px',m)) for i,m in enumerate(MM))
+    li=lambda i,t:D('display:flex;gap:12px;align-items:flex-start',D('color:#FFB81C;margin-top:1px',ic(i,21,w=2.2)),tx(HG,16,550,t,'#fff',1.32))
+    top=tx(HG,16,700,'Cyclamen Plus','#FFB81C',1.3,'margin-bottom:4px')+tx(F1,29,700,'The next 12 months',lh=1.07,ex='letter-spacing:-.03em')
+    gains=[('cal','Every expected date, rougher further out'),('grid','Widgets, patterns and a doctor page'),('hist','A report after each cycle'),('sun','A new flower color each month, Iris in January')]
+    offer=D('text-align:center',D('display:flex;justify-content:center;align-items:baseline;gap:6px',tx(F1,34,700,'$4.99',lh=1.1,ex='letter-spacing:-.03em'),tx(HG,18,700,'a month')),btn('Start Cyclamen Plus','#FFB81C',WN,'margin-top:6px'),tx(HG,13.5,600,'Renews every month until you cancel. Logging and privacy stay free.',ex='margin-top:9px',lh=1.35),D('margin-top:12px',links('#FFD0E4',HG,('Not now','Restore','Terms','Privacy'))))
+    return phone(closeb('#6B0A40','#fff')+at(28,62,290,top)+at(28,142,334,D('display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 10px',g))+at(28,468,334,D('display:flex;flex-direction:column;gap:10px',*[li(*x) for x in gains]))+at(28,650,334,offer),WN)
 # ============ 2 tide
 def wh(d,amp=1): return amp*(math.exp(-((d-14)/4.2)**2)+.16*math.sin(d/28*2*math.pi+2.2))
 def wave(W,H,base,amp,shift=0,col='#0067C7',day0=1,day1=29,op=1):

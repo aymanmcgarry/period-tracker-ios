@@ -4,6 +4,7 @@ import XCTest
 
 @MainActor
 final class UnlockTests: XCTestCase {
+    private let on = Plan(until: .now + 20 * 86_400)
     private var shop: SKTestSession!
 
     /// Waits for Apple's answer to arrive by itself, the way it does after a parent approves.
@@ -27,15 +28,15 @@ final class UnlockTests: XCTestCase {
 
     override func tearDown() async throws { shop?.clearTransactions() }
 
-    func testPayingUnlocksAndSticks() async throws {
+    func testPayingStartsThePlanAndSticks() async throws {
         let (_, unlock) = try await newPhone()
-        XCTAssertEqual(unlock.status, .ready(price: "$14.99"))
+        XCTAssertEqual(unlock.status, .ready(price: "$4.99"))
         await unlock.pay()
         XCTAssertNil(unlock.notice)
-        XCTAssertTrue(try Store.load().paid)
+        XCTAssertTrue(try Store.load().isPaid(at: .now))
     }
 
-    func testARefundLocksAgain() async throws {
+    func testARefundEndsThePlan() async throws {
         let (model, unlock) = try await newPhone()
         XCTAssertNil(model.save(Period(start: model.today - 12, end: model.today - 8)))
         await unlock.pay()
@@ -44,7 +45,7 @@ final class UnlockTests: XCTestCase {
         let deadline = Date.now + 10
         while model.paid, .now < deadline {
             try await Task.sleep(for: .seconds(0.4))
-            await unlock.readReceipt()
+            await unlock.check()
         }
         XCTAssertFalse(model.paid)
         XCTAssertEqual(model.journal.periods.count, 1, "the person's dates stay")
@@ -52,8 +53,8 @@ final class UnlockTests: XCTestCase {
 
     func testNoRecordFromAppleChangesNothing() async throws {
         let (model, unlock) = try await newPhone()
-        model.change { $0.paid = true }
-        await unlock.readReceipt()
+        model.change { $0.plan = self.on }
+        await unlock.check()
         XCTAssertTrue(model.paid)
     }
 
@@ -72,8 +73,8 @@ final class UnlockTests: XCTestCase {
         shop.askToBuyEnabled = true
         await unlock.pay()
         XCTAssertFalse(model.paid)
-        XCTAssertEqual(unlock.notice, "Waiting for approval. It unlocks by itself once approved.")
-        XCTAssertEqual(unlock.status, .ready(price: "$14.99"))
+        XCTAssertEqual(unlock.notice, "Waiting for approval. It starts by itself once approved.")
+        XCTAssertEqual(unlock.status, .ready(price: "$4.99"))
         try shop.approveAskToBuyTransaction(identifier: XCTUnwrap(shop.allTransactions().last).identifier)
         try await wait { model.paid }
         XCTAssertTrue(model.paid)
@@ -87,7 +88,7 @@ final class UnlockTests: XCTestCase {
         try shop.declineAskToBuyTransaction(identifier: XCTUnwrap(shop.allTransactions().last).identifier)
         try await wait(3) { model.paid }
         XCTAssertFalse(model.paid)
-        XCTAssertEqual(unlock.status, .ready(price: "$14.99"), "they can try again")
+        XCTAssertEqual(unlock.status, .ready(price: "$4.99"), "they can try again")
     }
 
     func testAnInterruptedPaymentFinishesOnce() async throws {
@@ -109,15 +110,15 @@ final class UnlockTests: XCTestCase {
         await unlock.pay()
         XCTAssertFalse(model.paid)
         XCTAssertNil(unlock.notice)
-        XCTAssertEqual(unlock.status, .ready(price: "$14.99"))
+        XCTAssertEqual(unlock.status, .ready(price: "$4.99"))
     }
 
-    func testAFailedPaymentUnlocksNothing() async throws {
+    func testAFailedPaymentStartsNothing() async throws {
         let (model, unlock) = try await newPhone()
         try await shop.setSimulatedError(.generic(.networkError(URLError(.networkConnectionLost))), forAPI: .purchase)
         await unlock.pay()
         XCTAssertFalse(model.paid)
-        XCTAssertEqual(unlock.notice, "The payment did not go through, so nothing was unlocked. Please try again.")
+        XCTAssertEqual(unlock.notice, "The payment did not go through, so nothing was started. Please try again.")
         try await shop.setSimulatedError(nil, forAPI: .purchase)
         await unlock.pay()
         XCTAssertTrue(model.paid)
@@ -127,19 +128,19 @@ final class UnlockTests: XCTestCase {
         _ = try await newPhone()
         try await shop.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
         let model = AppModel(), unlock = Unlock(model)
-        model.change { $0.paid = true }
+        model.change { $0.plan = self.on }
         await unlock.fetchPrice()
         XCTAssertEqual(unlock.status, .unreachable)
-        XCTAssertTrue(model.paid, "someone who paid stays unlocked")
+        XCTAssertTrue(model.paid, "someone who paid keeps the plan")
         try await shop.setSimulatedError(nil, forAPI: .loadProducts)
         await unlock.fetchPrice()
-        XCTAssertEqual(unlock.status, .ready(price: "$14.99"))
+        XCTAssertEqual(unlock.status, .ready(price: "$4.99"))
     }
 
     func testRestoring() async throws {
         let (model, unlock) = try await newPhone()
         await unlock.restore()
-        XCTAssertEqual(unlock.notice, "This Apple Account has no earlier payment for this app.")
+        XCTAssertEqual(unlock.notice, "This Apple Account has no active plan for this app.")
         await unlock.pay()
         // A fresh install knows nothing about the payment.
         try Store.save(Saved())
@@ -147,6 +148,78 @@ final class UnlockTests: XCTestCase {
         XCTAssertFalse(model.paid)
         await unlock.restore()
         XCTAssertTrue(model.paid)
-        XCTAssertEqual(unlock.notice, "Restored. Everything is unlocked.")
+        XCTAssertEqual(unlock.notice, "Restored. Cyclamen Plus is on.")
+    }
+
+    // MARK: Later months
+
+    /// A phone with a plan, and two periods logged.
+    private func subscriber() async throws -> (AppModel, Unlock) {
+        let (model, unlock) = try await newPhone()
+        unlock.start()
+        XCTAssertNil(model.save(Period(start: model.today - 40, end: model.today - 36)))
+        XCTAssertNil(model.save(Period(start: model.today - 12, end: model.today - 8)))
+        await unlock.pay()
+        XCTAssertTrue(model.paid)
+        return (model, unlock)
+    }
+
+    private func keepAsking(_ unlock: Unlock, _ seconds: TimeInterval = 20, until done: () -> Bool) async throws {
+        let deadline = Date.now + seconds
+        while !done(), .now < deadline {
+            try await Task.sleep(for: .seconds(0.5))
+            await unlock.check()
+        }
+    }
+
+    func testThePlanEndsAndEveryDateStays() async throws {
+        let (model, unlock) = try await subscriber()
+        let before = model.journal
+        try shop.expireSubscription(productIdentifier: Unlock.productID)
+        try await keepAsking(unlock) { !model.paid }
+        XCTAssertFalse(model.paid)
+        XCTAssertEqual(model.journal, before)
+        XCTAssertEqual(try SavedCopy.read(SavedCopy.write(model.journal)).periods, before.periods, "a copy can still be saved")
+        XCTAssertNotNil(model.estimate.nextPeriod, "the free screens still work")
+        await unlock.pay()
+        XCTAssertTrue(model.paid, "they can come back")
+    }
+
+    func testCancellingKeepsThePaidMonth() async throws {
+        let (model, unlock) = try await subscriber()
+        XCTAssertEqual(model.saved.plan?.renews, true)
+        try shop.disableAutoRenewForTransaction(identifier: XCTUnwrap(shop.allTransactions().last).identifier)
+        try await keepAsking(unlock) { model.saved.plan?.renews == false }
+        XCTAssertEqual(model.saved.plan?.renews, false)
+        XCTAssertTrue(model.paid)
+    }
+
+    func testARenewalMovesTheDate() async throws {
+        let (model, unlock) = try await subscriber()
+        let first = try XCTUnwrap(model.saved.plan?.until)
+        try shop.forceRenewalOfSubscription(productIdentifier: Unlock.productID)
+        try await keepAsking(unlock) { (model.saved.plan?.until ?? first) > first }
+        XCTAssertGreaterThan(try XCTUnwrap(model.saved.plan?.until), first)
+        XCTAssertTrue(model.paid)
+    }
+
+    func testAFailedCardGetsTimeFirst() async throws {
+        let (model, unlock) = try await subscriber()
+        shop.billingGracePeriodIsEnabled = true
+        shop.shouldEnterBillingRetryOnRenewal = true
+        try shop.forceRenewalOfSubscription(productIdentifier: Unlock.productID)
+        try await keepAsking(unlock) { model.saved.plan?.paymentProblem == true }
+        XCTAssertEqual(model.saved.plan?.paymentProblem, true)
+        XCTAssertTrue(model.paid, "Plus stays on while Apple tries the card again")
+    }
+
+    func testAFailedCardWithNoTimeLeftGoesBackToFree() async throws {
+        let (model, unlock) = try await subscriber()
+        shop.billingGracePeriodIsEnabled = false
+        shop.shouldEnterBillingRetryOnRenewal = true
+        try shop.forceRenewalOfSubscription(productIdentifier: Unlock.productID)
+        try await keepAsking(unlock) { !model.paid }
+        XCTAssertFalse(model.paid)
+        XCTAssertEqual(model.journal.periods.count, 2)
     }
 }
