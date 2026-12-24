@@ -64,7 +64,7 @@ struct DatesView: View {
                         .buttonStyle(BigButton(Theme.wine))
                 }
             }
-            Text("An estimate. Cycles shift.").font(.text(14.5, .semibold, .footnote)).foregroundStyle(Theme.soft).padding(.top, 4)
+            Text(Words.notBirthControl).font(.text(14.5, .semibold, .footnote)).foregroundStyle(Theme.soft).padding(.top, 4)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading).padding(20).background(Theme.card, in: .rect(cornerRadius: 26))

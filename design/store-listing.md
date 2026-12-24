@@ -11,7 +11,7 @@ Left out because the app does neither: ovulation, PMS. Closest search to win: "p
 **Plan name (30 characters at most):** Cyclamen Plus
 **Plan description (45 at most):** 12 months, widgets, reports, monthly color
 
-**First picture:** Today, with the caption "Your cycle, drawn as petals"
+**First picture:** the Plan around it screen, with the caption "Will your trip land on your period?" All six are in `store-listing-languages.md`.
 
 **Description**
 
@@ -19,15 +19,18 @@ Your cycle, drawn as a flower. One petal is one day, and today's petal is white,
 
 You log two dates a month: the day your period starts and the day it ends. Cyclamen shows your cycle day, your estimated fertile window and when your next period is expected.
 
+Planning a trip or a wedding? Tap the dates. Cyclamen tells you if your period is expected then, if it would be close, and which nearby dates look clear.
+
 Free, with no time limit:
 - Unlimited logging, with every past period kept
 - Cycle day, this fertile window and your next period
+- Checking any dates up to the end of the month your next period is expected in
 - A quiet reminder that never says what it is for
 - A Face ID lock, saved copies and delete everything
 - Works with Apple Health: if you turn it on, Cyclamen reads and saves your period dates there
 
 Cyclamen Plus, a monthly plan:
-- The next 12 months of expected dates
+- The next 12 months of expected dates, for checking later trips too
 - Home Screen and Lock Screen widgets
 - Patterns in your cycles, and one clean page for your doctor
 - A report after each cycle that compares it with your own earlier ones, made on your iPhone
@@ -47,6 +50,8 @@ Terms: https://jobcatcherapp.com/terms
 **Notes for the reviewer**
 
 What subscribers get new each month: a report when a cycle ends, made from their own dates (Patterns), and one new flower color in each monthly App Store update (Settings, New each month). This version has the first one, Iris. Nothing is locked by date.
+
+What this app does that we did not find in the 10 period trackers we compared on Dec 24, 2026: Calendar, Plan around it. Tap the first and last day of a trip. The app answers "likely then", "close call", "looks clear" or "too far ahead to say", and offers the nearest dates that look clear. The room it leaves grows with distance and with how much the person's own cycles vary. It is about period dates only and says "not birth control".
 
 The free app is complete without the plan. The purchase screen opens by itself once, on the first quiet day after the person has seen their cycle, with a Close button. After that it opens only from Calendar (Look ahead), Patterns, Settings or a widget. No review account is needed.
 

@@ -14,18 +14,18 @@ None of these is in version 1.0. The owner decided on Dec 24, 2026: the first up
 
 Captions are bold, with the key word larger.
 
-| Language | 1 Today | 2 Log the start | 3 Privacy | 4 Year ahead, marked Cyclamen Plus | 5 Cycle report, marked Cyclamen Plus |
-|---|---|---|---|---|---|
-| English | Your cycle, drawn as petals | Just two dates a month | Your dates stay on your iPhone | See 12 months ahead | A report after each cycle |
-| Español (México) | Tu ciclo, dibujado en pétalos | Solo dos fechas al mes | Tus fechas se quedan en tu iPhone | Mira los próximos 12 meses | Un informe después de cada ciclo |
-| Português (Brasil) | Seu ciclo, desenhado em pétalas | Só duas datas por mês | Suas datas ficam no seu iPhone | Veja 12 meses à frente | Um relatório após cada ciclo |
-| 日本語 | 周期が花びらでわかる | 記録は月に2つの日付だけ | 記録はiPhoneの中だけに | 12か月先まで見える | 周期ごとにレポート |
-| Deutsch | Dein Zyklus als Blüte | Nur zwei Daten im Monat | Deine Daten bleiben auf dem iPhone | 12 Monate im Voraus | Ein Bericht nach jedem Zyklus |
-| Français | Votre cycle, en pétales | Deux dates par mois, c’est tout | Vos dates restent sur votre iPhone | Voyez 12 mois à l’avance | Un bilan après chaque cycle |
-| Español (España) | Tu ciclo, dibujado en pétalos | Solo dos fechas al mes | Tus fechas se quedan en tu iPhone | Mira los próximos 12 meses | Un informe después de cada ciclo |
-| Italiano | Il tuo ciclo, in petali | Solo due date al mese | Le tue date restano su iPhone | Guarda 12 mesi avanti | Un resoconto dopo ogni ciclo |
-| 한국어 | 꽃잎으로 보는 내 주기 | 한 달에 날짜 두 개만 | 기록은 내 iPhone에만 | 12개월 앞까지 한눈에 | 주기마다 리포트 |
-| 繁體中文 | 用花瓣看懂週期 | 每月只記兩個日期 | 日期只留在你的 iPhone | 預覽未來 12 個月 | 每個週期一份報告 |
+| Language | 1 Plan around it | 2 Today | 3 Log the start | 4 Privacy | 5 Year ahead, marked Cyclamen Plus | 6 Cycle report, marked Cyclamen Plus |
+|---|---|---|---|---|---|---|
+| English | Will your trip land on your period? | Your cycle, drawn as petals | Just two dates a month | Your dates stay on your iPhone | See 12 months ahead | A report after each cycle |
+| Español (México) | ¿Tu viaje caerá en tu periodo? | Tu ciclo, dibujado en pétalos | Solo dos fechas al mes | Tus fechas se quedan en tu iPhone | Mira los próximos 12 meses | Un informe después de cada ciclo |
+| Português (Brasil) | Sua viagem vai cair na menstruação? | Seu ciclo, desenhado em pétalas | Só duas datas por mês | Suas datas ficam no seu iPhone | Veja 12 meses à frente | Um relatório após cada ciclo |
+| 日本語 | その旅行、生理と重なる？ | 周期が花びらでわかる | 記録は月に2つの日付だけ | 記録はiPhoneの中だけに | 12か月先まで見える | 周期ごとにレポート |
+| Deutsch | Fällt deine Reise auf deine Periode? | Dein Zyklus als Blüte | Nur zwei Daten im Monat | Deine Daten bleiben auf dem iPhone | 12 Monate im Voraus | Ein Bericht nach jedem Zyklus |
+| Français | Vos règles pendant le voyage ? | Votre cycle, en pétales | Deux dates par mois, c’est tout | Vos dates restent sur votre iPhone | Voyez 12 mois à l’avance | Un bilan après chaque cycle |
+| Español (España) | ¿Te coincidirá el viaje con la regla? | Tu ciclo, dibujado en pétalos | Solo dos fechas al mes | Tus fechas se quedan en tu iPhone | Mira los próximos 12 meses | Un informe después de cada ciclo |
+| Italiano | Il viaggio cadrà nei giorni del ciclo? | Il tuo ciclo, in petali | Solo due date al mese | Le tue date restano su iPhone | Guarda 12 mesi avanti | Un resoconto dopo ogni ciclo |
+| 한국어 | 여행이 생리와 겹칠까요? | 꽃잎으로 보는 내 주기 | 한 달에 날짜 두 개만 | 기록은 내 iPhone에만 | 12개월 앞까지 한눈에 | 주기마다 리포트 |
+| 繁體中文 | 旅行會遇上經期嗎？ | 用花瓣看懂週期 | 每月只記兩個日期 | 日期只留在你的 iPhone | 預覽未來 12 個月 | 每個週期一份報告 |
 
 ## Español (México)
 
@@ -41,9 +41,12 @@ Tu ciclo, dibujado como una flor. Un pétalo es un día y el pétalo de hoy es b
 
 Anotas dos fechas al mes: el día que empieza tu periodo y el día que termina. Cyclamen te muestra tu día del ciclo, tu ventana fértil estimada y para cuándo está previsto tu próximo periodo.
 
+¿Planeas un viaje o una boda? Toca las fechas. Cyclamen te dice si se espera tu periodo, si quedaría muy cerca y qué fechas cercanas parecen libres.
+
 Gratis, sin límite de tiempo:
 - Anotaciones ilimitadas, con todos tus periodos anteriores
 - Día del ciclo, ventana fértil estimada de este ciclo y próximo periodo
+- Revisar fechas hasta el final del mes en que se espera tu próximo periodo
 - Un recordatorio discreto que nunca dice de qué se trata
 - Bloqueo con Face ID, copias guardadas y borrar todo
 - Funciona con Salud de Apple: si lo activas, Cyclamen lee y guarda ahí las fechas de tu periodo
@@ -78,9 +81,12 @@ Seu ciclo, desenhado como uma flor. Uma pétala é um dia e a pétala de hoje é
 
 Você registra duas datas por mês: o dia em que a menstruação começa e o dia em que termina. O Cyclamen mostra o dia do ciclo, o período fértil estimado e para quando a próxima menstruação está prevista.
 
+Planejando uma viagem ou um casamento? Toque nas datas. O Cyclamen diz se a menstruação é esperada, se ficaria perto e quais datas próximas parecem livres.
+
 Grátis, sem limite de tempo:
 - Registros ilimitados, com todas as menstruações anteriores
 - Dia do ciclo, período fértil estimado deste ciclo e próxima menstruação
+- Conferir datas até o fim do mês em que a próxima menstruação é esperada
 - Um lembrete discreto que nunca diz do que se trata
 - Bloqueio com Face ID, cópias salvas e apagar tudo
 - Funciona com o app Saúde da Apple: se você ativar, o Cyclamen lê e salva lá as datas da menstruação
@@ -115,9 +121,12 @@ Termos: https://jobcatcherapp.com/terms
 
 記録するのは、生理が始まった日と終わった日、月に2つの日付だけ。周期の何日目か、妊娠しやすい時期の推定、次の生理予定日を表示します。
 
+旅行や結婚式の予定がありますか？日付をタップすると、生理と重なりそうか、ぎりぎりか、近くで重ならなさそうな日程がわかります。
+
 無料で、期限なし：
 ・記録は無制限。過去の生理もすべて記録できます
 ・周期の日数、今回の妊娠しやすい時期（推定）、次の生理
+・次の生理予定がある月の終わりまで、予定の日付をチェック
 ・内容を書かない、控えめなリマインダー
 ・Face IDロック、コピーの保存、すべて削除
 ・Appleヘルスケアに対応。オンにすると、生理の日付を読み込み、保存します
@@ -152,9 +161,12 @@ Dein Zyklus als Blüte. Ein Blütenblatt ist ein Tag, und das von heute ist wei�
 
 Du trägst zwei Daten im Monat ein: den Tag, an dem deine Periode beginnt, und den Tag, an dem sie endet. Cyclamen zeigt dir deinen Zyklustag und wann deine nächste Periode erwartet wird.
 
+Du planst eine Reise oder eine Hochzeit? Tippe auf die Tage. Cyclamen sagt dir, ob deine Periode dann erwartet wird, ob es knapp werden könnte und welche Termine in der Nähe frei aussehen.
+
 Kostenlos, ohne Zeitlimit:
 - Unbegrenzt eintragen, auch alle früheren Perioden
 - Zyklustag und nächste Periode
+- Termine prüfen, bis zum Ende des Monats, in dem deine nächste Periode erwartet wird
 - Eine unauffällige Erinnerung, die nie sagt, worum es geht
 - Sperre mit Face ID, gesicherte Kopien und „Alles löschen“
 - Funktioniert mit Apple Health: Wenn du es einschaltest, liest und sichert Cyclamen dort deine Periodendaten
@@ -189,9 +201,12 @@ Votre cycle, dessiné comme une fleur. Un pétale est un jour et celui d’aujou
 
 Vous notez deux dates par mois : le jour où vos règles commencent et le jour où elles finissent. Cyclamen affiche votre jour de cycle et la date prévue de vos prochaines règles.
 
+Un voyage ou un mariage en vue ? Touchez les dates. Cyclamen vous dit si vos règles sont prévues à ce moment-là, si ce serait juste, et quelles dates proches semblent libres.
+
 Gratuit, sans limite de temps :
 - Saisies illimitées, avec toutes vos règles passées
 - Jour du cycle et prochaines règles
+- Vérifier des dates jusqu’à la fin du mois où vos prochaines règles sont prévues
 - Un rappel discret qui ne dit jamais de quoi il s’agit
 - Verrouillage avec Face ID, copies enregistrées et « Tout supprimer »
 - Fonctionne avec Santé d’Apple : si vous l’activez, Cyclamen y lit et y enregistre vos dates de règles
@@ -226,9 +241,12 @@ Tu ciclo, dibujado como una flor. Un pétalo es un día y el pétalo de hoy es b
 
 Apuntas dos fechas al mes: el día que te viene la regla y el día que se va. Cyclamen te muestra tu día del ciclo y para cuándo está previsto tu próximo periodo.
 
+¿Planeas un viaje o una boda? Toca las fechas. Cyclamen te dice si se espera tu periodo, si quedaría muy justo y qué fechas cercanas parecen libres.
+
 Gratis, sin límite de tiempo:
 - Apuntes ilimitados, con todos tus periodos anteriores
 - Día del ciclo y próximo periodo
+- Consultar fechas hasta el final del mes en que se espera tu próximo periodo
 - Un recordatorio discreto que nunca dice de qué se trata
 - Bloqueo con Face ID, copias guardadas y borrar todo
 - Funciona con Salud de Apple: si lo activas, Cyclamen lee y guarda ahí las fechas de tu periodo
@@ -263,9 +281,12 @@ Il tuo ciclo, disegnato come un fiore. Un petalo è un giorno e quello di oggi �
 
 Registri due date al mese: il giorno in cui iniziano le mestruazioni e il giorno in cui finiscono. Cyclamen mostra il giorno del ciclo e la data prevista delle prossime mestruazioni.
 
+Un viaggio o un matrimonio in programma? Tocca le date. Cyclamen ti dice se le mestruazioni sono previste in quei giorni, se sarebbero molto vicine e quali date vicine sembrano libere.
+
 Gratis, senza limiti di tempo:
 - Registrazioni illimitate, con tutte le mestruazioni passate
 - Giorno del ciclo e prossime mestruazioni
+- Controllare le date fino alla fine del mese in cui sono previste le prossime mestruazioni
 - Un promemoria discreto che non dice mai di cosa si tratta
 - Blocco con Face ID, copie salvate ed Elimina tutto
 - Funziona con Salute di Apple: se lo attivi, Cyclamen legge e salva lì le date delle mestruazioni
@@ -300,9 +321,12 @@ Termini: https://jobcatcherapp.com/terms
 
 생리가 시작된 날과 끝난 날, 한 달에 날짜 두 개만 기록하세요. Cyclamen이 주기 며칠째인지, 예상 가임기, 다음 생리 예정일을 보여 줘요.
 
+여행이나 결혼식을 앞두고 있나요? 날짜를 탭하세요. 생리와 겹칠지, 아슬아슬한지, 가까운 날짜 중 언제가 겹치지 않을 것 같은지 알려 줘요.
+
 기간 제한 없이 무료:
 - 무제한 기록, 지난 생리도 모두 기록 가능
 - 주기 며칠째인지, 이번 주기의 예상 가임기, 다음 생리
+- 다음 생리 예정일이 있는 달의 말일까지 일정 확인
 - 내용을 드러내지 않는 조용한 알림
 - Face ID 잠금, 사본 저장, 모두 삭제
 - Apple 건강 지원: 켜면 Cyclamen이 생리 날짜를 읽고 저장해요
@@ -337,9 +361,12 @@ Cyclamen의 날짜는 기록을 바탕으로 한 예상이에요. 피임법도, 
 
 每月只要記錄兩個日期：經期開始和結束的那一天。Cyclamen 會顯示週期第幾天、推算的易孕期，以及下次經期的預計日期。
 
+正在安排旅行或婚禮？點一下日期，Cyclamen 會告訴你是否可能遇上經期、是否有點接近，以及附近哪些日期看起來不會遇上。
+
 免費，沒有時間限制：
 - 無限記錄，也能加入以前的經期
 - 週期天數、本週期推算的易孕期和下次經期
+- 查看下次預計經期當月底之前的任何日期
 - 低調的提醒，不會透露內容
 - Face ID 鎖定、儲存副本、全部刪除
 - 支援 Apple「健康」：開啟後，Cyclamen 會從中讀取經期日期，並將你的記錄存入
