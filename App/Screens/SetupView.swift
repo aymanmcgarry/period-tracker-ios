@@ -102,7 +102,7 @@ struct SetupView: View {
         Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .length }) {
             Headline("Show your fertile window?")
             VStack(spacing: 12) {
-                choice("Yes, show it", "The six days you’re most likely to get pregnant", true)
+                choice("Yes, show it", "Six estimated days between two periods", true)
                 choice("No, just my period", "You can change this later", false)
             }
             .padding(.vertical, 24)

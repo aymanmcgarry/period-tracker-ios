@@ -2464,16 +2464,16 @@
    "zh-Hant": "最近 {0} 個週期中最短的一次。",
    "es": "El más corto de tus últimos {0} ciclos."
   },
-  "The six days you’re most likely to get pregnant": {
-   "es-MX": "Los seis días con más probabilidad de embarazo",
-   "pt-BR": "Os seis dias com mais chance de engravidar",
-   "ja": "妊娠する可能性が最も高い6日間",
-   "de": "Die sechs Tage mit der höchsten Chance auf eine Schwangerschaft",
-   "fr": "Les six jours où une grossesse est la plus probable",
-   "it": "I sei giorni in cui una gravidanza è più probabile",
-   "ko": "임신 가능성이 가장 높은 6일",
-   "zh-Hant": "最有可能懷孕的六天",
-   "es": "Los seis días con más probabilidad de embarazo"
+  "Six estimated days between two periods": {
+   "es-MX": "Seis días estimados entre dos periodos",
+   "pt-BR": "Seis dias estimados entre duas menstruações",
+   "ja": "生理と生理の間の6日間（推定）",
+   "de": "Sechs geschätzte Tage zwischen zwei Perioden",
+   "fr": "Six jours estimés entre deux périodes de règles",
+   "es": "Seis días estimados entre dos periodos",
+   "it": "Sei giorni stimati tra una mestruazione e l’altra",
+   "ko": "생리와 생리 사이, 추정한 6일",
+   "zh-Hant": "兩次經期之間的六天（推算）"
   },
   "Then the last day": {
    "es-MX": "Luego el último día",
