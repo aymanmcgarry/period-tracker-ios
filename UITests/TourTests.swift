@@ -1,7 +1,7 @@
 import StoreKitTest
 import XCTest
 
-/// Walks through all 24 steps the way a person would, and takes a picture of each.
+/// Walks through every step the way a person would, and takes a picture of each.
 final class TourTests: Robot {
     func testSetupReminderAndCalendar() {
         let app = open("-fresh", "-today", "2026-12-24")
