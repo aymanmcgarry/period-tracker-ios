@@ -5,7 +5,7 @@
 - Free Mac build minutes only, shared by several apps. Batch changes, run `swift test` first, and never turn on paid overage.
 - Every fertile window says it is an estimate. Never say or hint that the app prevents pregnancy.
 - Widgets and reminders never say "period", "cycle" or "fertile", and never mention a price, a purchase or an upgrade.
-- Contact address and privacy page are placeholders in `App/Links.swift`. `scripts/before_submitting.py` must pass before submission.
+- Contact, privacy and terms links are in `App/Links.swift`. If what the app keeps, asks for or sends changes, the public privacy page must change the same week. `scripts/before_submitting.py` must pass before submission.
 - Don't copy starter code from the owner's other apps.
 - Dates never go to iCloud. The file stays out of backups, and only logged dates (never estimates) go to Apple Health.
 - Logging, privacy, the lock, Apple Health and saved copies stay free.

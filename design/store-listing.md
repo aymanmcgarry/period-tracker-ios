@@ -29,3 +29,5 @@ Your dates stay on your iPhone. No account, no ads, no tracking.
 Cyclamen's dates are estimates from what you log. It is not birth control and not medical advice. Talk to a doctor before making medical decisions.
 
 **Rules for the pictures:** Apple's own iPhone frames, real screens from the app, no prices, and "Apple Health" written exactly like that with no Apple logo.
+
+**Links:** privacy https://jobcatcherapp.com/privacy/cyclamen, support https://jobcatcherapp.com/support/cyclamen, terms https://jobcatcherapp.com/terms

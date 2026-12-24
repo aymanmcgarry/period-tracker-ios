@@ -129,10 +129,8 @@ struct SettingsView: View {
                     link("How estimates work") { cover = .how }
                     line
                     link("Privacy") { cover = .privacy }
-                    if let contact = Links.contact {
-                        line
-                        link("Contact") { openURL(contact) }
-                    }
+                    line
+                    link("Contact") { openURL(Links.contact) }
                     line
                     if model.paid {
                         label("Everything is unlocked", "To add a widget, hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
@@ -261,7 +259,7 @@ struct PrivacyView: View {
                 text("A saved copy and a doctor page are ordinary files. Anyone you give them to can read them.")
                 text("Anyone who can unlock this iPhone could open the app. The lock in Settings adds one more step.")
                 text("Apple handles payments. We never see who paid.")
-                if let page = Links.privacyPage { Link("This page on the web", destination: page).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44) }
+                Link("This page on the web", destination: Links.privacyPage).font(.text(16, .bold)).tint(Theme.accent).frame(minHeight: 44)
             }
             .padding(.top, 20)
         } bottom: { EmptyView() }
