@@ -108,6 +108,10 @@ for model, version, runs in PLANS[plan]:
             failed.append(name)
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
+        # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.
+        for film in (OUT / name).glob("*.mp4"):
+            if film.stat().st_size > 40_000_000:
+                film.unlink()
     sim("shutdown", device)
 if plan == "main":
     failed += customer_build()
