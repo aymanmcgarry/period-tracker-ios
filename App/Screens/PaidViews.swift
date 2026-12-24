@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Step 17. Opens only when someone asks for something in the plan.
+/// Step 17. Opens when someone asks for something in the plan, and once by itself.
 struct PayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Unlock.self) private var unlock
@@ -8,6 +8,8 @@ struct PayView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     @State private var showsPrivacy = false
+    @State private var settled = false
+    var cameByItself = false
     /// What to open once the plan is on.
     let unlocked: () -> Void
 
@@ -17,7 +19,7 @@ struct PayView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Cyclamen Plus").font(.text(16, .bold)).foregroundStyle(Theme.gold)
-                        Text("The next 12 months").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Text("Plan 12 months ahead").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     }
                     Spacer()
                     CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
@@ -39,6 +41,9 @@ struct PayView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { if !size.isAccessibilitySize { offer.padding(.horizontal, 28).padding(.top, 10).background(Theme.wine) } }
         .foregroundStyle(.white)
         .background(Theme.wine.ignoresSafeArea())
+        .onAppear { model.change { $0.settings.planShown = true } }
+        // A tap meant for the screen underneath must not start a payment.
+        .task { try? await Task.sleep(for: .seconds(cameByItself ? 1 : 0)); settled = true }
         .task { await unlock.fetchPrice() }
         .onChange(of: model.paid) { _, paid in if paid { unlocked() } }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil } set: { if !$0 { unlock.notice = nil } }) {}
@@ -96,7 +101,7 @@ struct PayView: View {
 
     @ViewBuilder private var payButton: some View {
         switch unlock.status {
-        case .ready: Button("Start Cyclamen Plus") { Task { await unlock.pay() } }
+        case .ready: Button("Start Cyclamen Plus") { if settled { Task { await unlock.pay() } } }
         case .unreachable: Button("Can’t reach the App Store. Try again") { Task { await unlock.fetchPrice() } }
         case .loading, .working: Button {} label: { ProgressView().tint(Theme.wine) }.disabled(true).accessibilityLabel("One moment")
         }

@@ -57,6 +57,16 @@ final class AppModel {
         if new.settings.healthOn, datesChanged || healthTurnedOn { health.write(new.journal.periods) }
     }
 
+    // MARK: The one time the paid screen opens by itself
+
+    /// On a later day than the first look, and never when they may be worried or have something to log.
+    var mayShowPlan: Bool {
+        guard !paid, settings.planShown != true, let first = settings.firstVisit, first < today else { return false }
+        return switch estimate.moment { case .beforeWindow, .fertile, .waiting: true; default: false }
+    }
+
+    func noteVisit() { if settings.firstVisit == nil, !journal.periods.isEmpty { change { $0.settings.firstVisit = today } } }
+
     // MARK: Periods
 
     /// Returns what is wrong, or nothing once it is saved.

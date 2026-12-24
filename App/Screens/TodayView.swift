@@ -4,6 +4,11 @@ struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var sheet: Sheet?
     @State private var showsSettings = false
+    @State private var showsPlan = false
+    @Environment(Unlock.self) private var unlock
+    @Environment(Lock.self) private var lock
+    @Environment(\.scenePhase) private var phase
+    let justOpened: Bool
 
     enum Sheet: Identifiable, Hashable {
         case start, ended(Period), fix(Period), first
@@ -59,6 +64,8 @@ struct TodayView: View {
             .sheetLook(large: sheet == .first)
         }
         .fullScreenCover(isPresented: $showsSettings) { SettingsView() }
+        .fullScreenCover(isPresented: $showsPlan) { PayView(cameByItself: true) { showsPlan = false } }
+        .task(id: phase == .active && !lock.isLocked) { if phase == .active, !lock.isLocked { await showPlanOnce() } }
     }
 
     private func flower(_ estimate: Estimate, side: CGFloat) -> some View {
@@ -81,6 +88,15 @@ struct TodayView: View {
         var flower = Flower(estimate)
         flower.colors = model.petals
         return flower
+    }
+
+    /// Once ever. If the price isn't there within a moment, it waits for another visit rather than get in the way.
+    private func showPlanOnce() async {
+        model.noteVisit()
+        for _ in 0..<4 {
+            guard (try? await Task.sleep(for: .seconds(0.4))) != nil, justOpened, model.mayShowPlan, sheet == nil, !showsSettings, model.alert == nil else { return }
+            if case .ready = unlock.status { showsPlan = true; return }
+        }
     }
 
     private func act(_ action: TodayWords.Action) {

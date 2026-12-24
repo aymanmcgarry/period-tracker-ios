@@ -40,6 +40,6 @@ Cyclamen's dates are estimates from what you log. It is not birth control and no
 
 **Notes for the reviewer**
 
-The free app is complete without the plan. The plan gives something new each month: a report when a cycle ends (Patterns), and one flower color on the 1st of the month. The dated list is in the app under Settings, New each month, and all six colors are inside this version. No review account is needed.
+The free app is complete without the plan. The purchase screen opens by itself once, on the first quiet day after the person has seen their cycle, with a Close button. After that it opens only from Calendar (Look ahead), Patterns, Settings or a widget. The plan gives something new each month: a report when a cycle ends (Patterns), and one flower color on the 1st of the month. The dated list is in the app under Settings, New each month, and all six colors are inside this version. No review account is needed.
 
 **Links:** privacy https://jobcatcherapp.com/privacy/cyclamen, support https://jobcatcherapp.com/support/cyclamen, terms https://jobcatcherapp.com/terms

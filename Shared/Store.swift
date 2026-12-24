@@ -14,6 +14,10 @@ struct Settings: Codable, Equatable {
     var petals: PetalColor?
     /// The first day of the newest cycle report they have opened.
     var reportSeen: Day?
+    /// The day they first saw their cycle on Today.
+    var firstVisit: Day?
+    /// The paid screen has been open, whoever opened it.
+    var planShown: Bool?
 }
 
 /// The answers given so far, so closing the app halfway through setup loses nothing.

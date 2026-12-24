@@ -1,3 +1,4 @@
+import StoreKitTest
 import XCTest
 
 /// Things people do that a tidy walk-through never does.
@@ -47,6 +48,36 @@ final class HabitTests: Robot {
         need(app.buttons["Tuesday, January 12, today"])
         sleep(1)
         XCTAssertNotEqual(app.buttons["Tuesday, January 12, today"].value as? String, "Period", "a second copy was saved")
+    }
+
+    /// The paid screen opens by itself on a later day, once, and closing it leads back to Today.
+    func testThePaidScreenComesByItselfOnce() throws {
+        let session = try SKTestSession(configurationFileNamed: "Cyclamen")
+        session.clearTransactions()
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        need(app.staticTexts["Fertile window"], 30)
+        sleep(3)
+        XCTAssertFalse(app.buttons["Restore"].exists, "not on the first day")
+        app.terminate()
+        app.launchArguments = ["-today", "2026-12-25"]
+        app.launch()
+        need(app.staticTexts["Fertile window"], 30)
+        if #available(iOS 26.3, *) {
+            sleep(3)
+            XCTAssertFalse(app.buttons["Restore"].exists, "no price, so it stays away")
+            return
+        }
+        need(app.buttons["Restore"])
+        sleep(1)
+        picture("27-plan-by-itself")
+        app.buttons["Close"].tap()
+        need(app.buttons["My period started"])
+        app.terminate()
+        app.launchArguments = ["-today", "2026-12-26"]
+        app.launch()
+        need(app.staticTexts["Fertile window"], 30)
+        sleep(3)
+        XCTAssertFalse(app.buttons["Restore"].exists, "a second time")
     }
 
     /// Logging a start takes two taps and nothing else.

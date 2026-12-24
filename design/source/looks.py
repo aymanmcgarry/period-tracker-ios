@@ -49,7 +49,7 @@ def a_paid():
     MM=['Jan 9']+MS[1:]
     g=''.join(D('width:76px;display:flex;flex-direction:column;align-items:center',flower(76,0,mark=False,pal=dict(pal('Cyclamen'),edge=f'rgba(70,0,40,.{25+i})')),D(f'{HG}font-size:14px;font-weight:700;margin-top:-2px',m)) for i,m in enumerate(MM))
     li=lambda i,t:D('display:flex;gap:12px;align-items:flex-start',D('color:#FFB81C;margin-top:1px',ic(i,21,w=2.2)),tx(HG,16,550,t,'#fff',1.32))
-    top=tx(HG,16,700,'Cyclamen Plus','#FFB81C',1.3,'margin-bottom:4px')+tx(F1,29,700,'The next 12 months',lh=1.07,ex='letter-spacing:-.03em')
+    top=tx(HG,16,700,'Cyclamen Plus','#FFB81C',1.3,'margin-bottom:4px')+tx(F1,29,700,'Plan 12 months ahead',lh=1.07,ex='letter-spacing:-.03em')
     gains=[('cal','Every expected date, rougher further out'),('grid','Widgets, patterns and a doctor page'),('hist','A report after each cycle'),('sun','A new flower color each month, Iris in January')]
     offer=D('text-align:center',D('display:flex;justify-content:center;align-items:baseline;gap:6px',tx(F1,34,700,'$4.99',lh=1.1,ex='letter-spacing:-.03em'),tx(HG,18,700,'a month')),btn('Start Cyclamen Plus','#FFB81C',WN,'margin-top:6px'),tx(HG,13.5,600,'Renews every month until you cancel. Logging and privacy stay free.',ex='margin-top:9px',lh=1.35),D('margin-top:12px',links('#FFD0E4',HG,('Not now','Restore','Terms','Privacy'))))
     return phone(closeb('#6B0A40','#fff')+at(28,62,290,top)+at(28,142,334,D('display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 10px',g))+at(28,468,334,D('display:flex;flex-direction:column;gap:10px',*[li(*x) for x in gains]))+at(28,650,334,offer),WN)

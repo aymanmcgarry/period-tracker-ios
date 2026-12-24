@@ -54,11 +54,14 @@ struct MainView: View {
     @State private var tab = Tab.today
     @State private var offersReminder = false
     @State private var explainsWidgets = false
+    /// Until they go anywhere else in the app.
+    @State private var justOpened = true
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         Group {
             switch tab {
-            case .today: TodayView()
+            case .today: TodayView(justOpened: justOpened && !offersReminder && !explainsWidgets)
             case .calendar: CalendarView(today: model.today)
             case .patterns: PatternsView()
             }
@@ -71,7 +74,9 @@ struct MainView: View {
             if !model.paid, !offersReminder { explainsWidgets = true }
         }
         .fullScreenCover(isPresented: $explainsWidgets) { PayView { explainsWidgets = false } }
+        .onChange(of: phase) { _, phase in if phase == .background { justOpened = true } }
         .onChange(of: tab) {
+            justOpened = false
             // Offered once, after they have seen their answer and move on.
             if !model.settings.reminderOffered, !model.settings.reminderOn { offersReminder = true }
         }

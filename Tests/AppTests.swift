@@ -133,6 +133,24 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(WidgetState(estimate: filled().estimate, paid: saved.isPaid(at: after)).line, "Open the app")
     }
 
+    func testThePaidScreenComesByItselfOnceAtACalmMoment() {
+        let model = AppModel()
+        model.noteVisit()
+        XCTAssertNil(model.settings.firstVisit, "nothing to see yet")
+        XCTAssertNil(model.save(Period(start: model.today - 12, end: model.today - 8)))
+        model.noteVisit()
+        XCTAssertFalse(model.mayShowPlan, "never on the first day")
+        model.change { $0.settings.firstVisit = model.today - 1 }
+        XCTAssertTrue(model.mayShowPlan)
+        model.change { $0.plan = Plan(until: .now + 86_400) }
+        XCTAssertFalse(model.mayShowPlan, "never for someone who pays")
+        model.change { $0.plan = nil; $0.settings.planShown = true }
+        XCTAssertFalse(model.mayShowPlan, "once ever")
+        model.change { $0.settings.planShown = nil; $0.journal = Journal() }
+        XCTAssertNil(model.save(Period(start: model.today - 31, end: model.today - 27)))
+        XCTAssertFalse(model.mayShowPlan, "never when a period is late")
+    }
+
     func testANewReportIsMarkedUntilItIsOpened() {
         let model = filled()
         XCTAssertFalse(model.hasNewReport, "only with a plan")
