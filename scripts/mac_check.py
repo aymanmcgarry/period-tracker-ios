@@ -88,9 +88,9 @@ failed, built = [], False
 if plan.startswith("languages"):
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
-    # 26.2 may be installed as 26.2.1 and so on.
-    runtime = next((r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")), None)
-    device = runtime and sim("create", "test", model, runtime)
+    # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
+    fits = [r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")]
+    device = next((made.group() for made in (re.search(r"[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$", sim("create", "test", model, r)) for r in fits) if made), None)
     if not device:
         failed.append(f"{model} on iOS {version} is not on this Mac")
         continue

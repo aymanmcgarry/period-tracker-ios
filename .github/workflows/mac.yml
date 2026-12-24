@@ -34,7 +34,8 @@ jobs:
       max-parallel: 1
       matrix:
         plan: ${{ fromJSON(needs.rules.outputs.plans) }}
-    runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || 'macos-15' }}
+    # Free Macs are easier to get on macos-26. Only the older iOS in the "small" plan needs macos-15.
+    runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || matrix.plan == 'small' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
