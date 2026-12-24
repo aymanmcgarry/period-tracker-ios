@@ -2,8 +2,13 @@
 
 Nothing here is submitted. The name still needs a trademark check, and the owner approves the final text.
 
-**Name:** Cyclamen
-**Subtitle:** Period dates, one petal a day
+**Name:** Cyclamen: Period Tracker
+**Subtitle:** Cycle calendar, fertile days
+**Keywords (US, first guess):** menstrual,menstruation,diary,log,reminder,widget,private,lock,women,flower,petal,monthly,late,doctor
+
+The keywords still have to be checked against real App Store searches, in the US, UK, Australia and Canada, one page each. Spanish (Mexico), Portuguese (Brazil) and Japanese come with the first real update.
+
+**First picture:** Today, with the caption "Your cycle, drawn as petals"
 
 **Description**
 
