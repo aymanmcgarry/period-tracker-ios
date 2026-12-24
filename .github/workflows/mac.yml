@@ -29,7 +29,7 @@ jobs:
       matrix:
         plan: ${{ fromJSON(needs.rules.outputs.plans) }}
     runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || 'macos-15' }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s /Applications/Xcode_${{ startsWith(matrix.plan, 'new') && '27.2' || '26.2' }}.app

@@ -118,18 +118,29 @@ final class TourTests: Robot {
         sleep(1)
         picture("16-look-further-ahead")
         ahead.tap()
-        let pay = app.buttons["Unlock for $14.99, once"]
-        need(pay, 20)
-        sleep(1)
-        picture("17-paid-screen")
-        pay.tap()
-        need(app.staticTexts["2027"], 20)
+        if #available(iOS 26.3, *) {
+            // The simulator's App Store doesn't answer here, so this shows what people see offline.
+            need(app.buttons["Can’t reach the App Store. Try again"], 30)
+            picture("17-paid-screen-offline")
+        } else {
+            let pay = app.buttons["Unlock for $14.99, once"]
+            need(pay, 20)
+            sleep(1)
+            picture("17-paid-screen")
+            pay.tap()
+            need(app.staticTexts["2027"], 20)
+            app.buttons["Close"].tap()
+        }
+
+        app = open("-demo", "five", "-paid", "-today", "2026-12-24")
+        need(app.buttons["Calendar"], 30)
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Next 12 months"])
+        app.buttons["Next 12 months"].tap()
+        need(app.staticTexts["2027"])
         sleep(1)
         picture("18-year-ahead")
         app.buttons["Close"].tap()
-
-        app = open("-demo", "five", "-paid", "-today", "2026-12-24")
-        need(app.buttons["Patterns"], 30)
         app.buttons["Patterns"].tap()
         need(app.staticTexts["Your patterns"])
         sleep(1)

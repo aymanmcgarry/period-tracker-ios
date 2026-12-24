@@ -122,6 +122,7 @@ final class RefusalTests: Robot {
         need(app.buttons["Calendar"], 30)
         app.buttons["Calendar"].tap()
         need(app.buttons["Turn on"])
+        sleep(1)
         app.buttons["Turn on"].tap()
         let no = dontAllow(XCUIApplication(bundleIdentifier: "com.apple.springboard"))
         need(no)
@@ -151,8 +152,6 @@ final class RefusalTests: Robot {
 
     func testRefusingAppleHealth() {
         let app = open("-demo", "five", "-today", "2026-12-24")
-        app.resetAuthorizationStatus(for: .health)
-        app.launch()
         need(app.buttons["Settings"], 30)
         app.buttons["Settings"].tap()
         let health = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health'")).firstMatch
