@@ -6,7 +6,7 @@
    "ja": "* この間に記録されていない生理がある可能性があるため、平均に含めていません。",
    "de": "* In dieser Lücke wurde vielleicht eine Periode nicht eingetragen. Sie zählt deshalb nicht zum Durchschnitt.",
    "fr": "* Des règles n’ont peut-être pas été notées dans cet intervalle, il ne compte donc pas dans la moyenne.",
-   "it": "* In questo intervallo potrebbero mancare delle mestruazioni, quindi non conta nella media.",
+   "it": "* In questo intervallo alcune mestruazioni potrebbero non essere state registrate, quindi non conta nella media.",
    "ko": "* 이 사이에 기록하지 않은 생리가 있을 수 있어 평균에서 제외했습니다.",
    "zh-Hant": "* 這段期間可能有一次經期沒有記錄，因此不列入平均。",
    "es": "* Es posible que en este intervalo falte un periodo por apuntar, así que no cuenta en la media."
@@ -136,11 +136,11 @@
    "es-MX": "Un periodo dura más de 7 días, tus ciclos duran menos de 21 o más de 35 días, o dejas de tener periodos.",
    "pt-BR": "Uma menstruação durar mais de 7 dias, os ciclos durarem menos de 21 ou mais de 35 dias, ou a menstruação parar de vir.",
    "ja": "生理が7日より長い、周期が21日より短いか35日より長い、または生理が来なくなったとき。",
-   "de": "Eine Periode über 7 Tage dauert, Zyklen kürzer als 21 oder länger als 35 Tage sind oder deine Periode ausbleibt.",
-   "fr": "Vos règles durent plus de 7 jours, vos cycles font moins de 21 ou plus de 35 jours, ou vos règles s’arrêtent.",
+   "de": "Eine Periode über 7 Tage dauert, Zyklen kürzer als 21 oder länger als 35 Tage sind oder deine Periode längere Zeit ausbleibt.",
+   "fr": "Vos règles durent plus de 7 jours, vos cycles font moins de 21 ou plus de 35 jours, ou vous n’avez plus vos règles.",
    "it": "Le mestruazioni durano più di 7 giorni, i cicli durano meno di 21 o più di 35 giorni, oppure le mestruazioni non arrivano più.",
-   "ko": "생리가 7일보다 길거나, 주기가 21일보다 짧거나 35일보다 길거나, 생리가 멈췄을 때.",
-   "zh-Hant": "經期超過 7 天、週期少於 21 天或超過 35 天，或經期不再來。",
+   "ko": "생리가 7일보다 길거나, 주기가 21일보다 짧거나 35일보다 길거나, 생리를 더 이상 하지 않을 때.",
+   "zh-Hant": "經期超過 7 天、週期少於 21 天或超過 35 天，或月經停止。",
    "es": "Un periodo dura más de 7 días, tus ciclos duran menos de 21 o más de 35 días, o dejas de tener periodos."
   },
   "A quiet note {0} before your next period. It never says the word period.": {
@@ -169,7 +169,7 @@
    "es-MX": "Una copia guardada y la página para el médico son archivos normales. Cualquiera a quien se los des puede leerlos.",
    "pt-BR": "Uma cópia salva e a página para a consulta são arquivos comuns. Qualquer pessoa que os receber pode ler.",
    "ja": "保存したコピーと医師に見せるページは普通のファイルです。渡した相手は誰でも読めます。",
-   "de": "Eine gespeicherte Kopie und die Seite für die Praxis sind normale Dateien. Alle, denen du sie gibst, können sie lesen.",
+   "de": "Eine gespeicherte Kopie und die Seite für den Arztbesuch sind normale Dateien. Alle, denen du sie gibst, können sie lesen.",
    "fr": "Une copie enregistrée et la page pour le médecin sont des fichiers ordinaires. Toute personne à qui vous les donnez peut les lire.",
    "it": "Una copia salvata e la pagina per il medico sono normali file. Chiunque li riceva da te può leggerli.",
    "ko": "저장한 사본과 의사용 페이지는 일반 파일이에요. 받은 사람은 누구나 읽을 수 있어요.",
@@ -271,7 +271,7 @@
    "de": "Trag deine letzte Periode ein, um die nächsten Monate zu sehen.",
    "fr": "Ajoutez vos dernières règles pour voir les mois à venir.",
    "it": "Aggiungi le ultime mestruazioni per vedere i prossimi mesi.",
-   "ko": "지난 생리를 추가하면 앞으로의 달을 볼 수 있어요.",
+   "ko": "지난 생리를 추가하면 앞으로 몇 달의 예정일을 볼 수 있어요.",
    "zh-Hant": "加入上次的經期，即可查看未來幾個月。",
    "es": "Añade tu último periodo para ver los próximos meses."
   },
@@ -361,7 +361,7 @@
    "it": "Impossibile accedere a Salute di Apple. Riprova.",
    "ko": "Apple 건강에 연결할 수 없어요. 다시 시도해 주세요.",
    "zh-Hant": "無法連接 Apple「健康」，請再試一次。",
-   "es": "No se pudo conectar con Salud de Apple. Inténtalo de nuevo."
+   "es": "No se ha podido conectar con Salud de Apple. Inténtalo de nuevo."
   },
   "Apple Health could not be read. Please try again.": {
    "es-MX": "No se pudo leer Salud de Apple. Inténtalo de nuevo.",
@@ -372,7 +372,7 @@
    "it": "Impossibile leggere Salute di Apple. Riprova.",
    "ko": "Apple 건강을 읽을 수 없어요. 다시 시도해 주세요.",
    "zh-Hant": "無法讀取 Apple「健康」，請再試一次。",
-   "es": "No se pudo leer Salud de Apple. Inténtalo de nuevo."
+   "es": "No se ha podido leer Salud de Apple. Inténtalo de nuevo."
   },
   "Apple Health is off until you turn it on. The app then reads and saves period dates only, never estimates.": {
    "es-MX": "La conexión con Salud de Apple está desactivada hasta que la actives. Entonces la app lee y guarda solo fechas del periodo, nunca estimaciones.",
@@ -404,8 +404,8 @@
    "fr": "Apple n’a pas pu débiter votre carte. Mettez-la à jour dans Gérer l’abonnement pour garder Plus.",
    "it": "Apple non è riuscita ad addebitare la tua carta. Aggiornala in Gestisci abbonamento per mantenere Plus.",
    "ko": "Apple이 카드로 결제하지 못했어요. Plus를 유지하려면 구독 관리에서 카드를 업데이트하세요.",
-   "zh-Hant": "Apple 無法向你的卡片收費。請在「管理訂閱」更新卡片以保留 Plus。",
-   "es": "Apple no pudo hacer el cargo a tu tarjeta. Actualízala en Gestionar suscripción para conservar Plus."
+   "zh-Hant": "Apple 無法從你的卡片扣款。請在「管理訂閱」更新卡片以保留 Plus。",
+   "es": "Apple no ha podido hacer el cargo a tu tarjeta. Actualízala en Gestionar suscripción para conservar Plus."
   },
   "Apple handles payments. We never see who paid. This iPhone remembers when your plan renews and the flower color you picked.": {
    "es-MX": "Apple se encarga de los pagos. Nunca vemos quién pagó. Este iPhone recuerda cuándo se renueva tu plan y el color de flor que elegiste.",
@@ -415,8 +415,8 @@
    "fr": "Apple gère les paiements. Nous ne voyons jamais qui a payé. Cet iPhone retient la date de renouvellement de votre abonnement et la couleur de fleur choisie.",
    "it": "I pagamenti sono gestiti da Apple. Non vediamo mai chi ha pagato. Questo iPhone ricorda quando si rinnova il tuo abbonamento e il colore del fiore che hai scelto.",
    "ko": "결제는 Apple이 처리해요. 누가 결제했는지 저희는 알 수 없어요. 구독 갱신일과 고른 꽃 색은 이 iPhone에 저장돼요.",
-   "zh-Hant": "付款由 Apple 處理，我們不會知道是誰付款。這部 iPhone 會記住你的方案續訂日期和所選的花色。",
-   "es": "Apple se encarga de los pagos. Nunca vemos quién pagó. Este iPhone recuerda cuándo se renueva tu plan y el color de flor que elegiste."
+   "zh-Hant": "付款由 Apple 處理，我們不會知道是誰付款。這部 iPhone 會記住你的方案續訂日期和所選的花朵顏色。",
+   "es": "Apple se encarga de los pagos. Nunca vemos quién ha pagado. Este iPhone recuerda cuándo se renueva tu suscripción y el color de flor que elegiste."
   },
   "Apple has not confirmed this payment yet. Try Restore in a minute.": {
    "es-MX": "Apple aún no confirma este pago. Toca Restaurar en un minuto.",
@@ -427,7 +427,7 @@
    "it": "Apple non ha ancora confermato il pagamento. Tocca Ripristina tra un minuto.",
    "ko": "Apple이 아직 결제를 확인하지 않았어요. 1분 뒤에 복원을 눌러 보세요.",
    "zh-Hant": "Apple 尚未確認這筆付款。請一分鐘後點一下「回復」。",
-   "es": "Apple aún no ha confirmado este pago. Toca Restaurar en un minuto."
+   "es": "Apple aún no ha confirmado este pago. Espera un minuto y toca Restaurar."
   },
   "At": {
    "es-MX": "Hora",
@@ -504,7 +504,7 @@
    "it": "Annullato. Resta attivo fino al giorno {0}.",
    "ko": "취소됨. {0}까지 사용할 수 있어요.",
    "zh-Hant": "已取消，可使用至 {0}。",
-   "es": "Cancelado. Sigue activo hasta el {0}."
+   "es": "Cancelada. Sigue activa hasta el {0}."
   },
   "Can’t reach the App Store. Try again": {
    "es-MX": "Sin conexión con la App Store. Reintentar",
@@ -669,7 +669,7 @@
    "it": "Vale la pena parlare con un medico dei cicli sotto i 21 o sopra i 35 giorni.",
    "ko": "주기가 21일보다 짧거나 35일보다 길면 의사와 상담해 보세요.",
    "zh-Hant": "週期少於 21 天或超過 35 天時，建議告訴醫師。",
-   "es": "Conviene comentar a un médico los ciclos de menos de 21 o más de 35 días."
+   "es": "Conviene comentar con un médico los ciclos de menos de 21 o más de 35 días."
   },
   "Day": {
    "es-MX": "Día",
@@ -801,7 +801,7 @@
    "it": "Le mestruazioni sono finite?",
    "ko": "생리가 끝났나요?",
    "zh-Hant": "經期結束了嗎？",
-   "es": "¿Ya terminó tu periodo?"
+   "es": "¿Ha terminado ya tu periodo?"
   },
   "Done": {
    "es-MX": "Listo",
@@ -812,7 +812,7 @@
    "it": "Fine",
    "ko": "완료",
    "zh-Hant": "完成",
-   "es": "Listo"
+   "es": "OK"
   },
   "Each cycle next to the ones before it. Only your own dates are compared, on this iPhone.": {
    "es-MX": "Cada ciclo junto a los anteriores. Solo se comparan tus propias fechas, en este iPhone.",
@@ -832,9 +832,9 @@
    "de": "Jedes monatliche Update bringt eine Blütenfarbe. Nach jedem Zyklus gibt es einen Bericht.",
    "fr": "Chaque mise à jour mensuelle ajoute une couleur de fleur. Un bilan arrive après chaque cycle.",
    "es": "Cada actualización mensual añade un color de flor. Después de cada ciclo hay un informe.",
-   "it": "Ogni aggiornamento mensile aggiunge un colore del fiore. Dopo ogni ciclo arriva un resoconto.",
+   "it": "Ogni aggiornamento mensile aggiunge un colore per il fiore. Dopo ogni ciclo arriva un resoconto.",
    "ko": "매달 업데이트마다 꽃 색이 하나씩 늘어요. 주기가 끝나면 리포트가 나와요.",
-   "zh-Hant": "每月更新會增加一種花色。每個週期結束後會有一份報告。"
+   "zh-Hant": "每月更新會增加一種花朵顏色。每個週期結束後會有一份報告。"
   },
   "Earlier": {
    "es-MX": "Anteriores",
@@ -845,7 +845,7 @@
    "es": "Anteriores",
    "it": "Precedenti",
    "ko": "이전 색",
-   "zh-Hant": "先前的花色"
+   "zh-Hant": "先前的花朵顏色"
   },
   "End": {
    "es-MX": "Fin",
@@ -867,7 +867,7 @@
    "it": "Fine",
    "ko": "종료일",
    "zh-Hant": "結束日",
-   "es": "Terminó"
+   "es": "Fin"
   },
   "Erases every date in this app": {
    "es-MX": "Borra todas las fechas de esta app",
@@ -896,7 +896,7 @@
    "pt-BR": "Cada data prevista, menos exata quanto mais longe",
    "ja": "1年分の予定日。先になるほど不確かになります",
    "de": "Alle erwarteten Termine, je weiter weg, desto ungenauer",
-   "fr": "Chaque date prévue, moins précise plus elle est loin",
+   "fr": "Chaque date prévue, moins précise au fil des mois",
    "it": "Ogni data prevista, meno precisa se lontana",
    "ko": "1년치 예정일, 멀수록 덜 정확해요",
    "zh-Hant": "所有預計日期，越遠越不準確",
@@ -907,8 +907,8 @@
    "pt-BR": "Previsto",
    "ja": "予定",
    "de": "Erwartet",
-   "fr": "Prévu",
-   "it": "Previsto",
+   "fr": "Prévues",
+   "it": "Previste",
    "ko": "예정",
    "zh-Hant": "預計",
    "es": "Previsto"
@@ -973,7 +973,7 @@
    "pt-BR": "Fértil, est.",
    "ja": "妊娠しやすい時期（推定）",
    "de": "Fruchtbar, gesch.",
-   "fr": "Fertile, est.",
+   "fr": "Fertile (estim.)",
    "it": "Fertile, stima",
    "ko": "가임기, 예상",
    "zh-Hant": "易孕期（推算）",
@@ -1007,19 +1007,19 @@
    "ja": "花の色と周期レポート",
    "de": "Blütenfarben und Zyklusberichte",
    "fr": "Couleurs de fleur et bilans de cycle",
-   "it": "Colori del fiore e resoconti del ciclo",
+   "it": "Colori per il fiore e resoconti del ciclo",
    "ko": "꽃 색과 주기 리포트",
-   "zh-Hant": "花色和週期報告",
+   "zh-Hant": "花朵顏色和週期報告",
    "es": "Colores de flor e informes de ciclo"
   },
   "For your doctor": {
    "es-MX": "Para tu médico",
    "pt-BR": "Para mostrar na consulta",
    "ja": "医師に見せるページ",
-   "de": "Für die Praxis",
+   "de": "Für den Arztbesuch",
    "fr": "Pour le médecin",
    "it": "Per il medico",
-   "ko": "의사에게 보여 줄 페이지",
+   "ko": "의사용 페이지",
    "zh-Hant": "給醫師看",
    "es": "Para tu médico"
   },
@@ -1082,11 +1082,11 @@
    "es-MX": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían, un informe después de cada ciclo y una página clara para mostrar a tu médico.",
    "pt-BR": "Quanto duram de verdade seus ciclos e menstruações, quanto variam, um relatório após cada ciclo e uma página clara para mostrar na consulta.",
    "ja": "周期と生理の実際の長さ、ばらつき、周期ごとのレポート、医師に見せられる見やすい1ページ。",
-   "de": "Wie lang deine Zyklen und Perioden wirklich sind, wie stark sie schwanken, ein Bericht nach jedem Zyklus und eine übersichtliche Seite für die Praxis.",
+   "de": "Wie lang deine Zyklen und Perioden wirklich sind, wie stark sie schwanken, ein Bericht nach jedem Zyklus und eine übersichtliche Seite für den Arztbesuch.",
    "fr": "La vraie durée de vos cycles et de vos règles, leurs variations, un bilan après chaque cycle et une page claire à montrer à un médecin.",
    "it": "Quanto durano davvero cicli e mestruazioni, quanto variano, un resoconto dopo ogni ciclo e una pagina chiara da mostrare al medico.",
    "ko": "주기와 생리의 실제 길이, 달라지는 정도, 주기마다 나오는 리포트, 의사에게 보여 줄 깔끔한 한 페이지.",
-   "zh-Hant": "週期和經期的實際長度、變化幅度、每個週期後的報告，以及一頁清楚的醫師用資料。",
+   "zh-Hant": "週期和經期的實際長度、變化幅度、每個週期後的報告，以及一頁可給醫師看的清楚摘要。",
    "es": "Cuánto duran de verdad tus ciclos y periodos, cuánto varían, un informe después de cada ciclo y una página clara para mostrar a tu médico."
   },
   "If you could be pregnant, a test can tell you.": {
@@ -1096,7 +1096,7 @@
    "de": "Falls du schwanger sein könntest, kann ein Test das klären.",
    "fr": "Si une grossesse est possible, un test peut le confirmer.",
    "it": "Se potresti essere incinta, un test può confermarlo.",
-   "ko": "임신일 가능성이 있다면 테스트로 확인할 수 있어요.",
+   "ko": "임신일 가능성이 있다면 임신 테스트로 확인할 수 있어요.",
    "zh-Hant": "如果可能懷孕，可以用驗孕棒確認。",
    "es": "Si pudieras estar embarazada, una prueba puede confirmarlo."
   },
@@ -1104,12 +1104,12 @@
    "es-MX": "Si dejaste de tener periodos, consulta a un médico.",
    "pt-BR": "Se a menstruação parou de vir, procure um médico.",
    "ja": "生理が来なくなったときは、医師に相談してください。",
-   "de": "Wenn deine Periode ausbleibt, sprich mit einer Ärztin oder einem Arzt.",
-   "fr": "Si vos règles se sont arrêtées, consultez un médecin.",
+   "de": "Wenn deine Periode längere Zeit ausbleibt, sprich mit einer Ärztin oder einem Arzt.",
+   "fr": "Si vous n’avez plus vos règles, consultez un médecin.",
    "it": "Se le mestruazioni non arrivano più, consulta un medico.",
-   "ko": "생리가 멈췄다면 의사와 상담하세요.",
-   "zh-Hant": "如果經期不再來，請就醫。",
-   "es": "Si dejaste de tener periodos, consulta a un médico."
+   "ko": "생리를 더 이상 하지 않는다면 의사와 상담하세요.",
+   "zh-Hant": "如果月經停了，請就醫。",
+   "es": "Si has dejado de tener el periodo, consulta a un médico."
   },
   "Iris": {
    "es-MX": "Iris",
@@ -1129,8 +1129,8 @@
    "de": "Die App kann den Eisprung nicht erkennen. Krankheit, Stress, Verhütungsmittel und Schwangerschaft verändern die Termine.",
    "fr": "L’app ne voit pas l’ovulation. La maladie, le stress, la contraception et la grossesse changent les dates.",
    "it": "L’app non può vedere l’ovulazione. Malattie, stress, contraccettivi e gravidanza cambiano le date.",
-   "ko": "앱은 배란을 확인할 수 없어요. 질병, 스트레스, 피임약, 임신에 따라 날짜가 달라져요.",
-   "zh-Hant": "App 無法得知排卵。生病、壓力、避孕藥和懷孕都會改變日期。",
+   "ko": "앱은 배란을 확인할 수 없어요. 질병, 스트레스, 호르몬 피임, 임신에 따라 날짜가 달라져요.",
+   "zh-Hant": "App 無法得知排卵。生病、壓力、荷爾蒙避孕和懷孕都會改變日期。",
    "es": "No puede ver la ovulación. Las enfermedades, el estrés, los anticonceptivos y el embarazo cambian las fechas."
   },
   "It comes from your dates alone. Bodies vary, so don’t use it to prevent pregnancy.": {
@@ -1259,7 +1259,7 @@
    "pt-BR": "Registre duas menstruações primeiro",
    "ja": "まず生理を2回記録してください",
    "de": "Trag zuerst zwei Perioden ein",
-   "fr": "Notez d’abord vos règles deux fois",
+   "fr": "Notez d’abord deux périodes de règles",
    "it": "Prima registra due mestruazioni",
    "ko": "먼저 생리를 두 번 기록하세요",
    "zh-Hant": "請先記錄兩次經期",
@@ -1283,7 +1283,7 @@
    "de": "Vorausschauen",
    "fr": "Voir plus loin",
    "it": "Guarda avanti",
-   "ko": "미리 보기",
+   "ko": "앞으로의 일정 보기",
    "zh-Hant": "看更遠",
    "es": "Ver más adelante"
   },
@@ -1351,7 +1351,7 @@
    "it": "Le mestruazioni sono finite",
    "ko": "생리가 끝났어요",
    "zh-Hant": "經期結束了",
-   "es": "Terminó mi periodo"
+   "es": "Ha terminado mi periodo"
   },
   "My period started": {
    "es-MX": "Empezó mi periodo",
@@ -1362,7 +1362,7 @@
    "it": "Le mestruazioni sono iniziate",
    "ko": "생리가 시작됐어요",
    "zh-Hant": "經期開始了",
-   "es": "Empezó mi periodo"
+   "es": "Ha empezado mi periodo"
   },
   "New colors are part of Cyclamen Plus.": {
    "es-MX": "Los colores nuevos son parte de Cyclamen Plus.",
@@ -1372,7 +1372,7 @@
    "fr": "Les nouvelles couleurs font partie de Cyclamen Plus.",
    "it": "I nuovi colori fanno parte di Cyclamen Plus.",
    "ko": "새로운 색은 Cyclamen Plus에 포함돼요.",
-   "zh-Hant": "新花色屬於 Cyclamen Plus。",
+   "zh-Hant": "新花朵顏色屬於 Cyclamen Plus。",
    "es": "Los colores nuevos son parte de Cyclamen Plus."
   },
   "New cycle report": {
@@ -1391,9 +1391,9 @@
    "pt-BR": "Novo a cada mês",
    "ja": "毎月の新着",
    "de": "Jeden Monat neu",
-   "fr": "Nouveau chaque mois",
+   "fr": "Une nouveauté chaque mois",
    "it": "Novità ogni mese",
-   "ko": "매달 새로운 것",
+   "ko": "매달 새로워져요",
    "zh-Hant": "每月新內容",
    "es": "Nuevo cada mes"
   },
@@ -1448,9 +1448,9 @@
    "de": "In Apple Health wurden keine neuen Perioden gefunden. Falls du welche erwartet hast, prüfe, ob diese App sie lesen darf: Health, dein Profilbild, Apps.",
    "fr": "Aucune nouvelle date de règles dans Santé d’Apple. Si vous en attendiez, vérifiez que cette app peut les lire : Santé, votre photo de profil, Apps.",
    "it": "Nessuna nuova mestruazione trovata in Salute di Apple. Se te ne aspettavi, controlla che questa app possa leggerle: Salute, la tua foto profilo, App.",
-   "ko": "Apple 건강에서 새로운 생리 기록을 찾지 못했어요. 기록이 있어야 한다면 건강 앱에서 프로필 사진을 누르고 앱을 열어 읽기 권한을 확인하세요.",
+   "ko": "Apple 건강에서 새로운 생리 기록을 찾지 못했어요. 기록이 있어야 한다면 건강 앱에서 프로필 사진을 누르고 ‘앱’을 선택해 읽기 권한을 확인하세요.",
    "zh-Hant": "在 Apple「健康」中找不到新的經期。如果應該有，請在「健康」點一下個人檔案照片，再點 App，確認允許讀取。",
-   "es": "No se encontraron periodos nuevos en Salud de Apple. Si esperabas alguno, revisa que esta app pueda leerlos: Salud, tu foto de perfil, Apps."
+   "es": "No se han encontrado periodos nuevos en Salud de Apple. Si esperabas alguno, revisa que esta app pueda leerlos: Salud, tu foto de perfil, Apps."
   },
   "No new periods were found.": {
    "es-MX": "No se encontraron periodos nuevos.",
@@ -1461,7 +1461,7 @@
    "it": "Nessuna nuova mestruazione trovata.",
    "ko": "새로운 생리 기록이 없어요.",
    "zh-Hant": "找不到新的經期。",
-   "es": "No se encontraron periodos nuevos."
+   "es": "No se han encontrado periodos nuevos."
   },
   "No period expected to start": {
    "es-MX": "No se prevé que empiece un periodo",
@@ -1471,7 +1471,7 @@
    "fr": "Aucun début de règles prévu",
    "it": "Nessun inizio di mestruazioni previsto",
    "ko": "시작 예정인 생리가 없어요",
-   "zh-Hant": "預計沒有經期開始",
+   "zh-Hant": "目前沒有預計的經期",
    "es": "No se prevé que empiece un periodo"
   },
   "No, just my period": {
@@ -1538,7 +1538,7 @@
    "it": "Non ancora finite",
    "ko": "아직 진행 중",
    "zh-Hant": "尚未結束",
-   "es": "Aún no termina"
+   "es": "Aún no ha terminado"
   },
   "Nothing has been deleted. Restart your iPhone and try again.": {
    "es-MX": "No se borró nada. Reinicia tu iPhone e inténtalo de nuevo.",
@@ -1549,7 +1549,7 @@
    "it": "Non è stato eliminato nulla. Riavvia l’iPhone e riprova.",
    "ko": "아무것도 삭제되지 않았어요. iPhone을 재시동한 뒤 다시 시도하세요.",
    "zh-Hant": "沒有刪除任何內容。請重新啟動 iPhone 後再試一次。",
-   "es": "No se borró nada. Reinicia tu iPhone e inténtalo de nuevo."
+   "es": "No se ha borrado nada. Reinicia tu iPhone e inténtalo de nuevo."
   },
   "Nothing was missed": {
    "es-MX": "No faltó nada",
@@ -1560,7 +1560,7 @@
    "it": "Non manca nulla",
    "ko": "빠진 기록 없음",
    "zh-Hant": "沒有漏記",
-   "es": "No faltó nada"
+   "es": "No falta nada"
   },
   "Notifications are off for this app. You can turn them on in iPhone Settings.": {
    "es-MX": "Las notificaciones de esta app están desactivadas. Puedes activarlas en Configuración del iPhone.",
@@ -1635,9 +1635,9 @@
    "de": "Jeden Monat eine neue Blütenfarbe",
    "fr": "Une nouvelle couleur de fleur chaque mois",
    "es": "Un nuevo color de flor cada mes",
-   "it": "Un nuovo colore del fiore ogni mese",
+   "it": "Un nuovo colore per il fiore ogni mese",
    "ko": "매달 새로운 꽃 색 하나",
-   "zh-Hant": "每月一種新花色"
+   "zh-Hant": "每月一種新的花朵顏色"
   },
   "Open a saved copy": {
    "es-MX": "Abrir una copia guardada",
@@ -1679,7 +1679,7 @@
    "de": "Deine Daten öffnen",
    "fr": "Ouvrir vos dates",
    "it": "Apri le tue date",
-   "ko": "기록을 엽니다",
+   "ko": "기록 열기",
    "zh-Hant": "打開你的日期",
    "es": "Abre tus fechas"
   },
@@ -1709,10 +1709,10 @@
    "es-MX": "Página para mi médico",
    "pt-BR": "Página para a consulta",
    "ja": "医師に見せるページを作る",
-   "de": "Seite für die Praxis",
+   "de": "Seite für den Arztbesuch",
    "fr": "Page pour mon médecin",
    "it": "Pagina per il medico",
-   "ko": "의사에게 보여 줄 페이지 만들기",
+   "ko": "의사용 페이지",
    "zh-Hant": "給醫師看的頁面",
    "es": "Página para mi médico"
   },
@@ -1757,7 +1757,7 @@
    "fr": "Règles prévues aujourd’hui",
    "it": "Mestruazioni previste oggi",
    "ko": "오늘 생리 예정",
-   "zh-Hant": "預計今天來經期",
+   "zh-Hant": "經期預計今天開始",
    "es": "Periodo previsto para hoy"
   },
   "Period due tomorrow": {
@@ -1768,7 +1768,7 @@
    "fr": "Règles prévues demain",
    "it": "Mestruazioni previste domani",
    "ko": "내일 생리 예정",
-   "zh-Hant": "預計明天來經期",
+   "zh-Hant": "經期預計明天開始",
    "es": "Periodo previsto para mañana"
   },
   "Period expected": {
@@ -1788,10 +1788,10 @@
    "ja": "生理予定は{0}ごろ",
    "de": "Periode erwartet um den {0}",
    "fr": "Règles prévues vers le {0}",
-   "it": "Mestruazioni previste: circa {0}",
+   "it": "Mestruazioni previste: {0} circa",
    "ko": "생리 예정일 {0}쯤",
-   "zh-Hant": "預計經期約 {0}",
-   "es": "Periodo previsto cerca del {0}"
+   "zh-Hant": "經期預計約 {0} 開始",
+   "es": "Periodo previsto hacia el {0}"
   },
   "Period in {0} days": {
    "es-MX": "Periodo en {0} días",
@@ -1801,7 +1801,7 @@
    "fr": "Règles dans {0} jours",
    "it": "Mestruazioni tra {0} giorni",
    "ko": "생리까지 {0}일",
-   "zh-Hant": "{0} 天後來經期",
+   "zh-Hant": "經期 {0} 天後開始",
    "es": "Periodo en {0} días"
   },
   "Periods over 7 days are worth telling a doctor.": {
@@ -1813,7 +1813,7 @@
    "it": "Vale la pena parlare con un medico delle mestruazioni oltre i 7 giorni.",
    "ko": "생리가 7일보다 길면 의사와 상담해 보세요.",
    "zh-Hant": "經期超過 7 天時，建議告訴醫師。",
-   "es": "Conviene comentar a un médico los periodos de más de 7 días."
+   "es": "Conviene comentar con un médico los periodos de más de 7 días."
   },
   "Pick": {
    "es-MX": "Elegir",
@@ -1855,7 +1855,7 @@
    "de": "Datenschutz",
    "fr": "Confidentialité",
    "it": "Privacy",
-   "ko": "개인정보",
+   "ko": "개인정보 보호",
    "zh-Hant": "隱私權",
    "es": "Privacidad"
   },
@@ -1919,11 +1919,11 @@
    "pt-BR": "Renovação automática todo mês até você cancelar. Registrar suas datas e a privacidade continuam grátis.",
    "ja": "解約するまで毎月自動更新されます。記録とプライバシー機能は引き続き無料です。",
    "de": "Verlängert sich automatisch jeden Monat, bis du kündigst. Eintragen und Datenschutz bleiben kostenlos.",
-   "fr": "Renouvellement automatique chaque mois jusqu’à résiliation. Noter vos dates et la confidentialité restent gratuits.",
-   "it": "Si rinnova automaticamente ogni mese finché non annulli. Registrare le date e la privacy restano gratis.",
+   "fr": "Renouvellement automatique chaque mois jusqu’à résiliation. La saisie des dates et la confidentialité restent gratuites.",
+   "it": "Si rinnova automaticamente ogni mese finché non annulli. La registrazione delle date e la privacy restano gratis.",
    "ko": "취소할 때까지 매달 자동으로 갱신돼요. 기록과 개인정보 보호 기능은 계속 무료예요.",
    "zh-Hant": "每月自動續訂，直到你取消為止。記錄和隱私功能維持免費。",
-   "es": "Se renueva automáticamente cada mes hasta que canceles. Apuntar tus fechas y la privacidad siguen siendo gratis."
+   "es": "Se renueva automáticamente cada mes hasta que canceles. El registro de fechas y la privacidad siguen siendo gratis."
   },
   "Renews {0}": {
    "es-MX": "Se renueva el {0}",
@@ -2176,7 +2176,7 @@
    "it": "Inizio",
    "ko": "시작일",
    "zh-Hant": "開始日",
-   "es": "Empezó"
+   "es": "Inicio"
   },
   "Started {0}": {
    "es-MX": "Empezó el {0}",
@@ -2259,7 +2259,7 @@
    "es-MX": "Avísame",
    "pt-BR": "Avisar",
    "ja": "お知らせ",
-   "de": "Hinweis",
+   "de": "Erinnere mich",
    "fr": "Me prévenir",
    "it": "Avvisami",
    "ko": "알려 주기",
@@ -2275,7 +2275,7 @@
    "it": "Termini",
    "ko": "이용 약관",
    "zh-Hant": "條款",
-   "es": "Términos"
+   "es": "Condiciones"
   },
   "That could not be saved.": {
    "es-MX": "No se pudo guardar.",
@@ -2286,7 +2286,7 @@
    "it": "Impossibile salvare.",
    "ko": "저장할 수 없어요.",
    "zh-Hant": "無法儲存。",
-   "es": "No se pudo guardar."
+   "es": "No se ha podido guardar."
   },
   "That day hasn’t happened yet.": {
    "es-MX": "Ese día aún no llega.",
@@ -2297,7 +2297,7 @@
    "it": "Questo giorno non è ancora arrivato.",
    "ko": "아직 오지 않은 날이에요.",
    "zh-Hant": "這一天還沒到。",
-   "es": "Ese día aún no llega."
+   "es": "Ese día aún no ha llegado."
   },
   "That file isn’t a copy saved by this app.": {
    "es-MX": "Ese archivo no es una copia guardada por esta app.",
@@ -2315,7 +2315,7 @@
    "pt-BR": "São mais de {0} dias. Confira as datas.",
    "ja": "{0}日を超えています。日付を確認してください。",
    "de": "Das sind über {0} Tage. Prüfe die Daten.",
-   "fr": "Cela fait plus de {0} jours. Vérifiez les dates.",
+   "fr": "Cette durée dépasse {0} jours. Vérifiez les dates.",
    "it": "Sono più di {0} giorni. Controlla le date.",
    "ko": "{0}일이 넘어요. 날짜를 확인하세요.",
    "zh-Hant": "超過 {0} 天了，請檢查日期。",
@@ -2374,7 +2374,7 @@
    "it": "Il blocco non è stato attivato. Serve {0} o un codice di iPhone.",
    "ko": "잠금을 켜지 못했어요. {0} 또는 iPhone 암호가 필요해요.",
    "zh-Hant": "無法開啟鎖定，需要 {0} 或 iPhone 密碼。",
-   "es": "No se activó el bloqueo. Necesita {0} o un código en el iPhone."
+   "es": "No se ha activado el bloqueo. Necesita {0} o un código en el iPhone."
   },
   "The longest of your last {0} cycles.": {
    "es-MX": "El más largo de tus últimos {0} ciclos.",
@@ -2388,15 +2388,15 @@
    "es": "El más largo de tus últimos {0} ciclos."
   },
   "The method, from Apple": {
-   "es-MX": "El método, según Apple",
-   "pt-BR": "O método, segundo a Apple",
+   "es-MX": "El método, explicado por Apple",
+   "pt-BR": "O método, explicado pela Apple",
    "ja": "Appleによる計算方法の説明",
    "de": "Die Methode, erklärt von Apple",
-   "fr": "La méthode, selon Apple",
-   "it": "Il metodo, secondo Apple",
+   "fr": "La méthode, expliquée par Apple",
+   "it": "Il metodo, spiegato da Apple",
    "ko": "Apple이 설명하는 계산 방법",
-   "zh-Hant": "Apple 的計算方法說明",
-   "es": "El método, según Apple"
+   "zh-Hant": "Apple 對此方法的說明",
+   "es": "El método, explicado por Apple"
   },
   "The page could not be made.": {
    "es-MX": "No se pudo crear la página.",
@@ -2407,7 +2407,7 @@
    "it": "Impossibile creare la pagina.",
    "ko": "페이지를 만들 수 없어요.",
    "zh-Hant": "無法製作頁面。",
-   "es": "No se pudo crear la página."
+   "es": "No se ha podido crear la página."
   },
   "The page is made on your iPhone. You choose where it goes.": {
    "es-MX": "La página se crea en tu iPhone. Tú eliges a dónde va.",
@@ -2429,15 +2429,15 @@
    "it": "Il pagamento non è andato a buon fine, quindi non è stato attivato nulla. Riprova.",
    "ko": "결제가 완료되지 않아 아무것도 시작되지 않았어요. 다시 시도해 주세요.",
    "zh-Hant": "付款未完成，因此沒有啟用任何方案。請再試一次。",
-   "es": "El pago no se completó, así que no se inició nada. Inténtalo de nuevo."
+   "es": "El pago no se ha completado, así que no se ha iniciado nada. Inténtalo de nuevo."
   },
   "The period from {0} is still open. Add its last day first.": {
    "es-MX": "El periodo que empezó el {0} sigue abierto. Primero agrega su último día.",
    "pt-BR": "A menstruação que começou em {0} ainda está aberta. Adicione o último dia primeiro.",
    "ja": "{0}に始まった生理がまだ終わっていません。先に最後の日を追加してください。",
    "de": "Die Periode, die am {0} begann, ist noch offen. Trag zuerst ihren letzten Tag ein.",
-   "fr": "Les règles commencées le {0} sont encore ouvertes. Ajoutez d’abord leur dernier jour.",
-   "it": "Le mestruazioni con inizio {0} sono ancora aperte. Aggiungi prima l’ultimo giorno.",
+   "fr": "Il manque le dernier jour des règles commencées le {0}. Ajoutez-le d’abord.",
+   "it": "Manca l’ultimo giorno delle mestruazioni iniziate in data {0}. Aggiungilo prima.",
    "ko": "{0}에 시작한 생리가 아직 끝나지 않았어요. 먼저 마지막 날을 추가하세요.",
    "zh-Hant": "{0} 開始的經期尚未結束，請先加入最後一天。",
    "es": "El periodo que empezó el {0} sigue abierto. Primero añade su último día."
@@ -2539,7 +2539,7 @@
    "it": "Questo Apple Account non ha un abbonamento attivo per questa app.",
    "ko": "이 Apple 계정에는 이 앱의 활성 구독이 없어요.",
    "zh-Hant": "這個 Apple 帳號沒有此 App 的有效訂閱。",
-   "es": "Esta cuenta de Apple no tiene un plan activo para esta app."
+   "es": "Esta cuenta de Apple no tiene una suscripción activa para esta app."
   },
   "This app may not save to Apple Health. You can change that in Health, under your picture, Apps.": {
    "es-MX": "Esta app no tiene permiso para guardar en Salud de Apple. Puedes cambiarlo en Salud, en tu foto de perfil, Apps.",
@@ -2548,7 +2548,7 @@
    "de": "Diese App darf nicht in Apple Health sichern. Du kannst das in Health ändern: dein Profilbild, dann Apps.",
    "fr": "Cette app n’est pas autorisée à enregistrer dans Santé d’Apple. Vous pouvez changer cela dans Santé, sous votre photo de profil, Apps.",
    "it": "Questa app non può salvare in Salute di Apple. Puoi cambiarlo in Salute, sotto la tua foto profilo, App.",
-   "ko": "이 앱은 Apple 건강에 저장할 권한이 없어요. 건강 앱에서 프로필 사진을 누르고 앱에서 바꿀 수 있어요.",
+   "ko": "이 앱은 Apple 건강에 저장할 권한이 없어요. 건강 앱에서 프로필 사진을 누른 뒤 ‘앱’에서 바꿀 수 있어요.",
    "zh-Hant": "此 App 未獲准儲存到 Apple「健康」。你可以在「健康」點一下個人檔案照片，再點 App 更改。",
    "es": "Esta app no tiene permiso para guardar en Salud de Apple. Puedes cambiarlo en Salud, en tu foto de perfil, Apps."
   },
@@ -2667,11 +2667,11 @@
    "pt-BR": "Com duas ou três menstruações anteriores, as estimativas passam a ser suas, não uma média geral.",
    "ja": "過去の生理を2〜3回分入れると、一般的な平均ではなく、あなたの記録をもとに推定します。",
    "de": "Mit zwei oder drei früheren Perioden beruhen die Schätzungen auf dir, nicht auf einem Durchschnitt.",
-   "fr": "Avec deux ou trois règles passées, les estimations sont les vôtres et non une moyenne.",
-   "it": "Con due o tre mestruazioni passate le stime diventano tue, non una media.",
+   "fr": "Avec deux ou trois périodes de règles passées, les estimations reposent sur vos cycles et non sur une moyenne.",
+   "it": "Con due o tre mestruazioni passate le stime si basano su di te, non su una media.",
    "ko": "지난 생리 두세 번을 추가하면 일반 평균이 아니라 내 기록으로 예상해요.",
-   "zh-Hant": "加入兩三次以前的經期，推算就會依據你自己，而不是一般平均。",
-   "es": "Con dos o tres periodos anteriores, las estimaciones serán tuyas y no una media general."
+   "zh-Hant": "加入兩三次以前的經期，推算就會依據你自己的週期，而不是一般平均。",
+   "es": "Con dos o tres periodos anteriores, las estimaciones se basan en ti y no en una media general."
   },
   "Unlock with {0}": {
    "es-MX": "Desbloquear con {0}",
@@ -2710,7 +2710,7 @@
    "es-MX": "Esperando aprobación. Empezará automáticamente cuando se apruebe.",
    "pt-BR": "Aguardando aprovação. Começa automaticamente quando for aprovado.",
    "ja": "承認待ちです。承認されると自動で始まります。",
-   "de": "Wartet auf Genehmigung. Danach startet es von selbst.",
+   "de": "Wartet auf Genehmigung. Das Abo startet danach von selbst.",
    "fr": "En attente d’approbation. L’abonnement démarre tout seul une fois approuvé.",
    "it": "In attesa di approvazione. Si attiva da solo una volta approvato.",
    "ko": "승인을 기다리고 있어요. 승인되면 자동으로 시작돼요.",
@@ -2732,12 +2732,12 @@
    "es-MX": "¿Faltó anotar un periodo?",
    "pt-BR": "Faltou registrar uma menstruação?",
    "ja": "記録し忘れた生理はありますか？",
-   "de": "Fehlt eine Periode?",
+   "de": "Hast du eine Periode nicht eingetragen?",
    "fr": "Des règles ont-elles été oubliées ?",
-   "it": "Mancano delle mestruazioni?",
+   "it": "Hai dimenticato di registrare delle mestruazioni?",
    "ko": "빠뜨린 생리가 있나요?",
    "zh-Hant": "是否漏記了一次經期？",
-   "es": "¿Faltó apuntar un periodo?"
+   "es": "¿Has olvidado apuntar un periodo?"
   },
   "We collect nothing. There is no account, no server, no ads and no tracking. Your dates never leave this iPhone unless you send them somewhere.": {
    "es-MX": "No recopilamos nada. No hay cuenta, servidor, anuncios ni rastreo. Tus fechas nunca salen de este iPhone a menos que tú las envíes.",
@@ -2776,7 +2776,7 @@
    "es-MX": "Widgets, patrones y una página para tu médico",
    "pt-BR": "Widgets, padrões e uma página para a consulta",
    "ja": "ウィジェット、傾向、医師に見せるページ",
-   "de": "Widgets, Muster und eine Seite für die Praxis",
+   "de": "Widgets, Muster und eine Seite für den Arztbesuch",
    "fr": "Widgets, tendances et page pour le médecin",
    "it": "Widget, andamento e pagina per il medico",
    "ko": "위젯, 패턴, 의사에게 보여 줄 페이지",
@@ -2787,7 +2787,7 @@
    "es-MX": "Dentro de tu rango reciente de {0} a {1} días.",
    "pt-BR": "Dentro da sua faixa recente de {0} a {1} dias.",
    "ja": "最近の範囲（{0}〜{1}日）の中です。",
-   "de": "In deinem letzten Bereich von {0} bis {1} Tagen.",
+   "de": "Im Bereich deiner letzten Zyklen: {0} bis {1} Tage.",
    "fr": "Dans votre fourchette récente de {0} à {1} jours.",
    "it": "Nel tuo intervallo recente, da {0} a {1} giorni.",
    "ko": "최근 범위인 {0}~{1}일 안에 있어요.",
@@ -2836,7 +2836,7 @@
    "it": "Impossibile salvare la modifica. Forse lo spazio su iPhone è esaurito.",
    "ko": "변경 사항을 저장할 수 없어요. iPhone 저장 공간이 부족할 수 있어요.",
    "zh-Hant": "無法儲存更改，iPhone 的儲存空間可能不足。",
-   "es": "No se pudo guardar el cambio. Quizá tu iPhone no tiene espacio."
+   "es": "No se ha podido guardar el cambio. Quizá tu iPhone no tiene espacio."
   },
   "Your color shows on Today and in your widgets. Calendar colors stay the same.": {
    "es-MX": "Tu color aparece en Hoy y en tus widgets. Los colores del calendario no cambian.",
@@ -2846,7 +2846,7 @@
    "fr": "Votre couleur s’affiche dans Aujourd’hui et dans vos widgets. Les couleurs du calendrier ne changent pas.",
    "it": "Il tuo colore appare in Oggi e nei widget. I colori del calendario non cambiano.",
    "ko": "고른 색은 오늘 화면과 위젯에 표시돼요. 캘린더 색은 그대로예요.",
-   "zh-Hant": "你的花色會顯示在「今天」和小工具上，日曆顏色不變。",
+   "zh-Hant": "你的花朵顏色會顯示在「今天」和小工具上，日曆顏色不變。",
    "es": "Tu color aparece en Hoy y en tus widgets. Los colores del calendario no cambian."
   },
   "Your cycles are close in length, so your estimates are steadier.": {
@@ -2902,7 +2902,7 @@
    "it": "Impossibile aprire le tue date",
    "ko": "날짜를 열 수 없어요",
    "zh-Hant": "無法打開你的日期",
-   "es": "No se pudieron abrir tus fechas"
+   "es": "No se han podido abrir tus fechas"
   },
   "Your day and how many are left.": {
    "es-MX": "Tu día y cuántos faltan.",
@@ -2920,7 +2920,7 @@
    "pt-BR": "Seu primeiro ciclo completo aqui. O próximo relatório será comparado com ele.",
    "ja": "このアプリで最初の1周期です。次のレポートでは、この周期と比べます。",
    "de": "Dein erster vollständiger Zyklus hier. Der nächste Bericht vergleicht damit.",
-   "fr": "Votre premier cycle complet ici. Le prochain bilan s’y comparera.",
+   "fr": "Votre premier cycle complet ici. Il servira de comparaison pour le prochain bilan.",
    "it": "Il tuo primo ciclo completo qui. Il prossimo resoconto lo userà come confronto.",
    "ko": "여기서 기록한 첫 번째 전체 주기예요. 다음 리포트에서 이 주기와 비교해요.",
    "zh-Hant": "這是你在這裡的第一個完整週期，下一份報告會與它比較。",
@@ -3086,10 +3086,10 @@
    "ja": "{0}ごろ",
    "de": "um den {0}",
    "fr": "vers le {0}",
-   "it": "circa {0}",
+   "it": "{0} circa",
    "ko": "{0}쯤",
    "zh-Hant": "約 {0}",
-   "es": "cerca del {0}"
+   "es": "hacia el {0}"
   },
   "day, period": {
    "es-MX": "día, periodo",
@@ -3218,10 +3218,10 @@
    "ja": "{1}から{2}まで{0}日あいたため、この周期は平均に含めていません。",
    "de": "Zwischen {1} und {2} liegen {0} Tage, deshalb zählt dieser Zyklus nicht zu deinem Durchschnitt.",
    "fr": "{0} jours se sont écoulés entre le {1} et le {2}, ce cycle ne compte donc pas dans votre moyenne.",
-   "it": "Tra {1} e {2} sono passati {0} giorni, quindi questo ciclo non conta nella tua media.",
+   "it": "{1} – {2}: sono passati {0} giorni, quindi questo ciclo non conta nella tua media.",
    "ko": "{1}부터 {2}까지 {0}일이 지나서 이 주기는 평균에서 제외했어요.",
    "zh-Hant": "{1}到{2}之間相隔 {0} 天，因此這個週期不列入平均。",
-   "es": "Pasaron {0} días entre el {1} y el {2}, así que ese ciclo no cuenta en tu media."
+   "es": "Han pasado {0} días entre el {1} y el {2}, así que ese ciclo no cuenta en tu media."
   },
   "{0} days shorter than your usual {1}.": {
    "es-MX": "{0} días menos que tus {1} habituales.",
@@ -3272,11 +3272,11 @@
    "pt-BR": "{0} a {1}",
    "ja": "{0}〜{1}",
    "de": "{0} bis {1}",
-   "fr": "{0} à {1}",
+   "fr": "{0} – {1}",
    "it": "{0}–{1}",
    "ko": "{0}~{1}",
    "zh-Hant": "{0} 至 {1}",
-   "es": "{0} a {1}"
+   "es": "{0} – {1}"
   },
   "{0}, today": {
    "es-MX": "{0}, hoy",

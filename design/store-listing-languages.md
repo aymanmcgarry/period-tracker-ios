@@ -3,7 +3,7 @@
 None of these is in version 1.0. The owner decided on Dec 24, 2026: the first update after four weeks of English results adds Spanish (Mexico), Portuguese (Brazil), Japanese and German, if the English page gets downloads. The update after that adds French, Spanish (Spain), Italian, Korean and Traditional Chinese. `python3 scripts/words.py first` puts in the first four, `on` puts in all nine.
 
 **Before they go live**
-- A fluent reader of each language checks this page, the purchase screen and every health sentence in `translations/words.json`. A separate check translated everything back to English on Dec 24, 2026 and its findings are fixed, but no fluent person has read them yet.
+- A fluent reader of each language checks this page, the purchase screen and every health sentence in `translations/words.json`. A separate check translated all nine back to English on Dec 24, 2026 and its findings are fixed, but no fluent person has read them yet.
 - Search the words again in each country's App Store. The ones below come from the suggestions each store gave on Dec 24, 2026.
 - Take the pictures in that language.
 - German, French, Spanish (Spain) and Italian also wait for the check of EU privacy and medical device rules.
@@ -145,7 +145,7 @@ Cyclamen Plus（月額プラン）：
 
 **Description**
 
-Dein Zyklus als Blüte. Ein Blütenblatt ist ein Tag, und das Blatt von heute ist weiß. So siehst du auf einen Blick, wo du stehst.
+Dein Zyklus als Blüte. Ein Blütenblatt ist ein Tag, und das von heute ist weiß. So siehst du auf einen Blick, wo du stehst.
 
 Du trägst zwei Daten im Monat ein: den Tag, an dem deine Periode beginnt, und den Tag, an dem sie endet. Cyclamen zeigt dir deinen Zyklustag, deine geschätzten fruchtbaren Tage und wann deine nächste Periode erwartet wird.
 
@@ -159,7 +159,7 @@ Kostenlos, ohne Zeitlimit:
 Cyclamen Plus, ein Monatsabo:
 - Die nächsten 12 Monate mit erwarteten Terminen
 - Widgets für Home-Bildschirm und Sperrbildschirm
-- Die Muster deiner Zyklen und eine übersichtliche Seite für die Praxis
+- Die Muster deiner Zyklen und eine übersichtliche Seite für den Arztbesuch
 - Ein Bericht nach jedem Zyklus, der ihn mit deinen früheren vergleicht, erstellt auf deinem iPhone
 - Eine neue Blütenfarbe mit jedem monatlichen Update
 
@@ -167,13 +167,13 @@ Das Abo verlängert sich automatisch jeden Monat, bis du es in der App oder in d
 
 Deine Daten bleiben auf deinem iPhone. Kein Konto, keine Werbung, kein Tracking.
 
-Die Termine in Cyclamen sind Schätzungen aus dem, was du einträgst. Die App ist keine Verhütung und kein medizinischer Rat. Sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst.
+Die Termine in Cyclamen sind Schätzungen aus dem, was du einträgst. Die App ist kein Verhütungsmittel und kein medizinischer Rat. Sprich mit einer Ärztin oder einem Arzt, bevor du medizinische Entscheidungen triffst.
 
 Nutzungsbedingungen: https://jobcatcherapp.com/terms
 
 ## Français (France et Canada)
 
-**Name:** Calendrier menstruel: Cyclamen
+**Name:** Calendrier menstruel Cyclamen
 **Subtitle:** Suivi des règles et du cycle
 **Keywords:** menstruation,mes,jours,fertiles,journal,femme,privé,simple,rappel,widget,agenda,appli,fleur
 **Plan name:** Cyclamen Plus
@@ -186,7 +186,7 @@ Votre cycle, dessiné comme une fleur. Un pétale est un jour et celui d’aujou
 Vous notez deux dates par mois : le jour où vos règles commencent et le jour où elles finissent. Cyclamen affiche votre jour de cycle, votre fenêtre fertile estimée et la date prévue de vos prochaines règles.
 
 Gratuit, sans limite de temps :
-- Notes illimitées, avec toutes vos règles passées
+- Saisies illimitées, avec toutes vos règles passées
 - Jour du cycle, fenêtre fertile estimée de ce cycle et prochaines règles
 - Un rappel discret qui ne dit jamais de quoi il s’agit
 - Verrouillage avec Face ID, copies enregistrées et « Tout supprimer »
@@ -228,14 +228,14 @@ Gratis, sin límite de tiempo:
 - Bloqueo con Face ID, copias guardadas y borrar todo
 - Funciona con Salud de Apple: si lo activas, Cyclamen lee y guarda ahí las fechas de tu periodo
 
-Cyclamen Plus, un plan mensual:
+Cyclamen Plus, una suscripción mensual:
 - Los próximos 12 meses de fechas previstas
 - Widgets para la pantalla de inicio y la pantalla de bloqueo
 - Los patrones de tus ciclos y una página clara para tu médico
 - Un informe después de cada ciclo que lo compara con tus ciclos anteriores, creado en tu iPhone
 - Un nuevo color de flor con cada actualización mensual
 
-El plan se renueva automáticamente cada mes hasta que lo canceles, en la app o en tu cuenta de Apple. Si termina, conservas todas tus fechas y todas las funciones gratuitas.
+La suscripción se renueva automáticamente cada mes hasta que la canceles, en la app o en tu cuenta de Apple. Si termina, conservas todas tus fechas y todas las funciones gratuitas.
 
 Tus fechas se quedan en tu iPhone. Sin cuenta, sin anuncios, sin rastreo.
 
@@ -268,8 +268,8 @@ Cyclamen Plus, un abbonamento mensile:
 - I prossimi 12 mesi di date previste
 - Widget per la schermata Home e la schermata di blocco
 - L’andamento dei tuoi cicli e una pagina chiara per il medico
-- Un resoconto dopo ogni ciclo che lo confronta con i tuoi precedenti, creato sul tuo iPhone
-- Un nuovo colore del fiore con ogni aggiornamento mensile
+- Un resoconto dopo ogni ciclo che lo confronta con i tuoi cicli precedenti, creato sul tuo iPhone
+- Un nuovo colore per il fiore con ogni aggiornamento mensile
 
 L’abbonamento si rinnova automaticamente ogni mese finché non lo annulli, nell’app o nel tuo Apple Account. Se finisce, conservi tutte le date e tutte le funzioni gratuite.
 
@@ -295,8 +295,8 @@ Termini: https://jobcatcherapp.com/terms
 
 기간 제한 없이 무료:
 - 무제한 기록, 지난 생리도 모두 기록 가능
-- 주기 일수, 이번 주기의 예상 가임기, 다음 생리
-- 무엇에 대한 것인지 말하지 않는 조용한 알림
+- 주기 며칠째인지, 이번 주기의 예상 가임기, 다음 생리
+- 내용을 드러내지 않는 조용한 알림
 - Face ID 잠금, 사본 저장, 모두 삭제
 - Apple 건강 지원: 켜면 Cyclamen이 생리 날짜를 읽고 저장해요
 
@@ -317,9 +317,9 @@ Cyclamen의 날짜는 기록을 바탕으로 한 예상이에요. 피임법도, 
 
 ## 繁體中文
 
-**Name:** 經期紀錄: Cyclamen
+**Name:** 經期記錄: Cyclamen
 **Subtitle:** 生理期與週期，一朵花看懂
-**Keywords:** 月經,生理期紀錄,月經週期,經期追蹤,經期日曆,經期月曆,易孕期,日記,提醒,小工具,女性,簡單,離線,花
+**Keywords:** 月經,生理期記錄,月經週期,經期追蹤,經期日曆,經期月曆,易孕期,日記,提醒,小工具,女性,簡單,離線,花
 **Plan name:** Cyclamen Plus
 **Plan description:** 12 個月預計日期、小工具、規律、報告
 
@@ -332,16 +332,16 @@ Cyclamen의 날짜는 기록을 바탕으로 한 예상이에요. 피임법도, 
 免費，沒有時間限制：
 - 無限記錄，也能加入以前的經期
 - 週期天數、本週期推算的易孕期和下次經期
-- 低調的提醒，絕不會說明內容
+- 低調的提醒，不會透露內容
 - Face ID 鎖定、儲存副本、全部刪除
-- 支援 Apple「健康」：開啟後，Cyclamen 會在那裡讀取和儲存你的經期日期
+- 支援 Apple「健康」：開啟後，Cyclamen 會從中讀取經期日期，並將你的記錄存入
 
-Cyclamen Plus 月訂方案：
+Cyclamen Plus（每月訂閱）：
 - 未來 12 個月的預計日期
 - 主畫面和鎖定畫面小工具
-- 你的週期規律，以及一頁清楚的醫師用資料
+- 你的週期規律，以及一頁可給醫師看的清楚摘要
 - 每個週期結束後的報告，與你先前的週期比較，在 iPhone 上製作
-- 每月更新增加一種新花色
+- 每月更新增加一種新的花朵顏色
 
 方案每月自動續訂，直到你在 App 或 Apple 帳號中取消為止。方案結束後，所有日期和免費功能都會保留。
 
