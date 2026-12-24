@@ -11,6 +11,12 @@ final class LanguageTests: Robot {
     func testSpanish() throws { try walk("es-MX") }
     func testPortuguese() throws { try walk("pt-BR") }
     func testJapanese() throws { try walk("ja") }
+    func testGerman() throws { try walk("de") }
+    func testFrench() throws { try walk("fr") }
+    func testSpanishInSpain() throws { try walk("es") }
+    func testItalian() throws { try walk("it") }
+    func testKorean() throws { try walk("ko") }
+    func testChinese() throws { try walk("zh-Hant") }
 
     private func say(_ english: String, _ values: String...) -> String {
         var text = words[english]?[language] ?? "not translated: \(english)"
@@ -20,7 +26,7 @@ final class LanguageTests: Robot {
 
     private func start(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = arguments + ["-AppleLanguages", "(\(language))", "-AppleLocale", language.replacingOccurrences(of: "-", with: "_")]
+        app.launchArguments = arguments + ["-AppleLanguages", "(\(language))", "-AppleLocale", ["ja": "ja_JP", "de": "de_DE", "fr": "fr_FR", "es": "es_ES", "it": "it_IT", "ko": "ko_KR", "zh-Hant": "zh_TW"][language] ?? language.replacingOccurrences(of: "-", with: "_")]
         app.launch()
         return app
     }
@@ -109,7 +115,7 @@ final class LanguageTests: Robot {
         need(app.buttons[say("See my patterns")])
         try show(app, "19-patterns-free")
         app.buttons[say("See my patterns")].tap()
-        need(app.buttons[say("Start Cyclamen Plus")], 20)
+        need(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "4")).firstMatch, 20)
         try show(app, "17-paid-screen")
 
         app = start("-demo", "five", "-paid", "-today", "2027-02-01")
@@ -137,7 +143,7 @@ final class LanguageTests: Robot {
         app.swipeUp()
         sleep(1)
         row(app, say("New each month")).tap()
-        need(app.staticTexts[say("New this month")])
+        need(app.staticTexts[say("Newest")])
         try show(app, "25-new-each-month")
 
         app = start("-demo", "five", "-paid", "-widgets", "-today", "2026-12-24")

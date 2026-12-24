@@ -1,0 +1,122 @@
+[
+ {
+  "name": "camellia",
+  "hexes": [
+   "0x8E0020",
+   "0xD91E38",
+   "0xFF8C7A",
+   "0xFFC6B5",
+   "0xFFC23A",
+   "0xFFEA9A",
+   "0xFF4F2E",
+   "0xFF9670"
+  ],
+  "words": {
+   "es-MX": "Camelia",
+   "pt-BR": "Camélia",
+   "ja": "ツバキ",
+   "de": "Kamelie",
+   "fr": "Camélia",
+   "it": "Camelia",
+   "ko": "동백",
+   "zh-Hant": "山茶花",
+   "es": "Camelia"
+  }
+ },
+ {
+  "name": "daffodil",
+  "hexes": [
+   "0xF04E00",
+   "0xFF8A1A",
+   "0xFFD54A",
+   "0xFFEFA0",
+   "0x00935C",
+   "0x6FE0A0",
+   "0xE89B00",
+   "0xFFC93A"
+  ],
+  "words": {
+   "es-MX": "Narciso",
+   "pt-BR": "Narciso",
+   "ja": "スイセン",
+   "de": "Narzisse",
+   "fr": "Jonquille",
+   "it": "Narciso",
+   "ko": "수선화",
+   "zh-Hant": "水仙",
+   "es": "Narciso"
+  }
+ },
+ {
+  "name": "tulip",
+  "hexes": [
+   "0x5410A8",
+   "0x9A48FF",
+   "0xFF86BE",
+   "0xFFC4DE",
+   "0xFF6A00",
+   "0xFFC04D",
+   "0xB312C9",
+   "0xF573F5"
+  ],
+  "words": {
+   "es-MX": "Tulipán",
+   "pt-BR": "Tulipa",
+   "ja": "チューリップ",
+   "de": "Tulpe",
+   "fr": "Tulipe",
+   "it": "Tulipano",
+   "ko": "튤립",
+   "zh-Hant": "鬱金香",
+   "es": "Tulipán"
+  }
+ },
+ {
+  "name": "poppy",
+  "hexes": [
+   "0xC4001A",
+   "0xFF4A2B",
+   "0xFFA78C",
+   "0xFFD6C4",
+   "0x1F9E60",
+   "0x92E8AC",
+   "0xFF7200",
+   "0xFFB04A"
+  ],
+  "words": {
+   "es-MX": "Amapola",
+   "pt-BR": "Papoula",
+   "ja": "ポピー",
+   "de": "Mohn",
+   "fr": "Coquelicot",
+   "it": "Papavero",
+   "ko": "양귀비",
+   "zh-Hant": "罌粟花",
+   "es": "Amapola"
+  }
+ },
+ {
+  "name": "hydrangea",
+  "hexes": [
+   "0x1A3CC0",
+   "0x4B80FF",
+   "0x7CCBF7",
+   "0xC4EAFF",
+   "0xFFC91A",
+   "0xFFF08A",
+   "0x5646D6",
+   "0xA096FF"
+  ],
+  "words": {
+   "es-MX": "Hortensia",
+   "pt-BR": "Hortênsia",
+   "ja": "アジサイ",
+   "de": "Hortensie",
+   "fr": "Hortensia",
+   "it": "Ortensia",
+   "ko": "수국",
+   "zh-Hant": "繡球花",
+   "es": "Hortensia"
+  }
+ }
+]

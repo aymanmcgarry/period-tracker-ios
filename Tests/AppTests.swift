@@ -54,7 +54,7 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(saved.journal.periods.map(\.start), [Day(2026, 8, 20), Day(2026, 10, 17), Day(2026, 12, 12)])
         XCTAssertNil(saved.journal.last?.end)
         XCTAssertEqual(saved.journal.usualLength, 30)
-        XCTAssertTrue(saved.isPaid(at: .now) && saved.petals(on: Day(2027, 2, 1), at: .now) == .iris && saved.settings.locked && saved.settings.reminderMinute == 15 && !saved.journal.showsFertileWindow)
+        XCTAssertTrue(saved.isPaid(at: .now) && saved.petals(at: .now) == .iris && saved.settings.locked && saved.settings.reminderMinute == 15 && !saved.journal.showsFertileWindow)
     }
 
     /// Every sentence on the Today screen, for steady, short, long, uneven and missed cycles, on every day.
@@ -139,8 +139,8 @@ final class AppTests: XCTestCase {
         var saved = Saved(plan: Plan(until: Date(timeIntervalSince1970: 1_800_000_000), renews: false))
         saved.settings.petals = .iris
         let before = Date(timeIntervalSince1970: 1_799_990_000), after = Date(timeIntervalSince1970: 1_800_010_000), today = Day(2027, 2, 1)
-        XCTAssertEqual(saved.petals(on: today, at: before), .iris)
-        XCTAssertEqual(saved.petals(on: today, at: after), .cyclamen)
+        XCTAssertEqual(saved.petals(at: before), .iris)
+        XCTAssertEqual(saved.petals(at: after), .cyclamen)
         XCTAssertEqual(WidgetState(estimate: filled().estimate, paid: saved.isPaid(at: after)).line, "Open the app")
     }
 

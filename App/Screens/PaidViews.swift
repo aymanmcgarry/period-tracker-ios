@@ -30,7 +30,7 @@ struct PayView: View {
                     gain("calendar", "Every expected date, rougher further out")
                     gain("square.grid.2x2.fill", "Widgets, patterns and a doctor page")
                     gain("chart.bar.fill", "A report after each cycle")
-                    gain("camera.macro", newColor)
+                    gain("camera.macro", "One new flower color every month")
                 }
                 .padding(.top, 18)
                 if size.isAccessibilitySize { offer.padding(.top, 24) }
@@ -66,12 +66,6 @@ struct PayView: View {
         .accessibilityHidden(true)
     }
 
-    /// Names only a color that is already in the app.
-    private var newColor: String {
-        let color = PetalColor.allCases.first { $0.isNew(on: model.today) } ?? PetalColor.coming(after: model.today).first
-        return color.map { say("A new flower color each month, {0} in {1}", Words.inside($0.name), Words.month($0.month!)) } ?? say("A new flower color each month")
-    }
-
     private func gain(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: symbol).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.gold).frame(width: 24).accessibilityHidden(true)
@@ -101,7 +95,7 @@ struct PayView: View {
 
     @ViewBuilder private var payButton: some View {
         switch unlock.status {
-        case .ready: Button("Start Cyclamen Plus") { if settled { Task { await unlock.pay() } } }
+        case .ready(let price): Button(say("Subscribe for {0} a month", price)) { if settled { Task { await unlock.pay() } } }
         case .unreachable: Button("Can’t reach the App Store. Try again") { Task { await unlock.fetchPrice() } }
         case .loading, .working: Button {} label: { ProgressView().tint(Theme.wine) }.disabled(true).accessibilityLabel("One moment")
         }

@@ -36,9 +36,6 @@ enum Words {
     /// Spanish and Portuguese write days and months in small letters, except at the start of a line.
     static func atStart(_ text: String) -> String { text.prefix(1).uppercased(with: locale) + text.dropFirst() }
 
-    /// A flower's name in the middle of a sentence.
-    static func inside(_ name: String) -> String { isEnglish ? name : name.lowercased(with: locale) }
-
     /// Dec 22 to 27, or Dec 28 to Jan 2
     static func range(_ days: ClosedRange<Day>) -> String {
         if days.lowerBound == days.upperBound { return short(days.lowerBound) }

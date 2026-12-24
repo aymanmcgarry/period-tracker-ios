@@ -11,13 +11,13 @@ A private period tracker for iPhone. You log when a period starts and ends. It s
 
 ## Before it goes to the App Store
 
-- `python3 scripts/before_submitting.py` checks the contact address, privacy page, terms, and that six months of new colors are inside. The public privacy page must match `PrivacyView`.
+- `python3 scripts/before_submitting.py` checks the contact address, privacy page, terms, that at least two new flower colors are waiting in `later/`, and that version 1.0 is English only. The public privacy page must match `PrivacyView`.
 - Pass on a real iPhone and a real iPad, with each permission refused once.
 - Keep the Apple Health line in `design/store-listing.md`, and use Apple's own iPhone frames for the pictures.
 - Make the release build in Xcode Cloud. The signing key never goes into this repo or any other service.
-- In App Store Connect: one monthly plan, product `app.cyclamen.ios.plus.monthly`, and turn on the billing grace period. Put the "Coming" list in the notes for the reviewer.
+- In App Store Connect: one monthly plan, product `app.cyclamen.ios.plus.monthly`, and turn on the billing grace period. Each month: `python3 scripts/add_color.py`, raise the version, test, submit.
 - Check the search words in `design/store-listing.md` against each country's App Store.
-- Version 1.0 is English only. `translations/words.json` holds Spanish (Mexico), Portuguese (Brazil) and Japanese, and `python3 scripts/words.py on` puts them in for the first update. A fluent reader checks them first.
+- Version 1.0 is English only. `translations/words.json` holds nine more languages. `python3 scripts/words.py first` puts in the first four, `on` all nine. A fluent reader checks them first.
 - Go through `docs/interruptions.md`.
 - Declare the medical device status, and get the owner's go-ahead.
 

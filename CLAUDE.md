@@ -1,10 +1,11 @@
 # Rules for this repo
 
 - Approved by the owner on Dec 24, 2026: look 1 (Petals), logo A (Bloom), and the steps (now 25, in `design/workflow-25-steps.jpg`). Price: one plan, $4.99 a month, no yearly plan, no trial, no one-time price (it replaced $14.99 once the same day). A price change needs their approval.
-- Something new comes every month: one flower color (`Shared/Core/PetalColor.swift`) and a report after each cycle. Every version ships with at least six months of colors inside. Only promise what is already in the app.
+- Something new comes every month: one flower color in a real App Store update, and a report after each cycle. Nothing is locked by date and there is no "Coming" list (owner, Dec 24, 2026). The next colors wait in `later/`, at least two at any time, and `scripts/add_color.py` moves one in. Only promise what is already in the app.
 - When the plan ends nothing is deleted: dates, saved copies and every free feature stay.
 - The paid screen opens by itself once ever, on a later day than the first look, never when a period is due or late, and never over anything else (`AppModel.mayShowPlan`).
 - Cycle reports count and compare. They never say what a difference means.
+- App Store name: "Period Tracker: Cyclamen", search words first. Under the icon it is "Cyclamen".
 - Native SwiftUI and Apple frameworks only. No server, account, ads, tracking, analytics or outside package.
 - Free Mac build minutes only, shared by several apps. Batch changes, run `swift test` first, and never turn on paid overage.
 - Every fertile window says it is an estimate. Never say or hint that the app prevents pregnancy.
@@ -16,5 +17,5 @@
 - The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.
 - Never put the owner's name or email in the app, its listing or its files.
 - Submitting to the App Store needs the owner's go-ahead.
-- Version 1.0 is English only. Spanish (Mexico), Portuguese (Brazil) and Japanese are in `translations/words.json` and go live in the first update after four weeks, if the English page gets downloads (owner, Dec 24, 2026). A fluent reader checks health and payment text first.
-- Every new sentence goes through `say(...)` or a plain SwiftUI literal, and into `translations/words.json` in all three languages. `python3 scripts/words.py check` fails otherwise.
+- Version 1.0 is English only. Nine languages are in `translations/words.json`. Spanish (Mexico), Portuguese (Brazil), Japanese and German go live in the first update after four weeks, if the English page gets downloads. French, Spanish (Spain), Italian, Korean and Traditional Chinese follow in the next (owner, Dec 24, 2026). The EU languages wait for the EU privacy and medical device check. A fluent reader checks health and payment text first.
+- Every new sentence goes through `say(...)` or a plain SwiftUI literal, and into `translations/words.json` in all nine languages. `python3 scripts/words.py check` fails otherwise.

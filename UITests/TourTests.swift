@@ -123,7 +123,7 @@ final class TourTests: Robot {
             need(app.buttons["Can’t reach the App Store. Try again"], 30)
             picture("17-paid-screen-offline")
         } else {
-            let pay = app.buttons["Start Cyclamen Plus"]
+            let pay = app.buttons["Subscribe for $4.99 a month"]
             need(pay, 20)
             need(app.descendants(matching: .any)["$4.99 a month"].firstMatch)
             sleep(1)
@@ -169,18 +169,15 @@ final class TourTests: Robot {
         need(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Renews '")).firstMatch)
         picture("22-settings-with-plan")
         row(app, "New each month").tap()
-        need(app.staticTexts["New this month"])
+        need(app.staticTexts["Newest"])
         sleep(1)
         picture("25-new-each-month")
-        row(app, "Camellia").tap()
-        XCTAssertTrue(row(app, "Camellia").isSelected)
-        XCTAssertFalse(row(app, "Daffodil").exists, "a color that hasn't come yet can't be picked")
-        app.swipeUp()
-        picture("25-coming")
+        row(app, "Iris").tap()
+        XCTAssertTrue(row(app, "Iris").isSelected)
         app.buttons["Close"].firstMatch.tap()
         app.buttons["Close"].firstMatch.tap()
         need(app.buttons["Patterns"])
-        picture("26-today-in-camellia")
+        picture("26-today-in-iris")
 
         app = open("-demo", "five", "-today", "2027-02-01")
         need(app.buttons["Settings"], 30)
@@ -188,10 +185,10 @@ final class TourTests: Robot {
         app.swipeUp()
         sleep(1)
         row(app, "New each month").tap()
-        row(app, "Camellia").tap()
+        row(app, "Iris").tap()
         need(app.staticTexts["Renews every month until you cancel. Logging and privacy stay free."])
         sleep(1)
-        picture("17-paid-screen-february")
+        picture("17-paid-screen-from-colors")
     }
 
     func testAroundTheApp() {

@@ -2,7 +2,8 @@
 """The app's sentences and their translations.
 
     python3 scripts/words.py check   fails when a sentence is missing, a value got lost, or a private place says too much
-    python3 scripts/words.py on      puts the finished languages into the app, for tests or for the release that adds them
+    python3 scripts/words.py on      puts every language into the app, for tests or for the update that adds the last five
+    python3 scripts/words.py first   puts in only the first four
     python3 scripts/words.py off     takes them out again
 
 The first App Store version is English only, so the files made by `on` stay out of git until the owner says go.
@@ -13,13 +14,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGUAGES = ["es-MX", "pt-BR", "ja"]
+# The owner's order: the first four in the first update after four weeks, the other five in the next.
+FIRST, NEXT = ["es-MX", "pt-BR", "ja", "de"], ["fr", "es", "it", "ko", "zh-Hant"]
+LANGUAGES = FIRST + NEXT
 WORDS = json.loads((ROOT / "translations/words.json").read_text())
 MADE = {ROOT / "Shared/Localizable.xcstrings": WORDS["app"], ROOT / "App/InfoPlist.xcstrings": WORDS["permissions"]}
 # Widgets and notifications sit where anyone can see them.
 PUBLIC = ["Open the app", "Open to update", "1 day to go", "{0} days to go", "Today", "1 day over", "{0} days over", "Day {0}", "One day to go.",
           "Two days to go.", "Three days to go.", "{0} days to go.", "about {0}", "Day", "Your day and how many are left."]
-TELLING = ["period", "regla", "menstr", "ciclo", "fértil", "fertil", "ovul", "perío", "生理", "月経", "周期", "妊娠", "排卵"]
+TELLING = ["period", "regla", "menstr", "ciclo", "fértil", "fertil", "ovul", "perío", "生理", "月経", "周期", "妊娠", "排卵", "zyklus", "fruchtbar", "règle", "cycle", "fertile", "mestru", "생리", "월경", "주기", "가임", "經期", "月經", "週期", "孕"]
 # File, font, color and setting names, never shown to anyone.
 NOT_WORDS = re.compile(r"^(Logo$|Not a date$|\.pdf$|HankenGrotesk|EpilogueRoman|app\.|group\.|cyclamen:|https?:|mailto:|-|en$|en_US$|ja$|saved\.json|spare\.json|[MEdLy, ]+$|[a-z0-9]+(\.[a-z0-9]+)+$|[a-z]+$)")
 
@@ -62,20 +65,20 @@ def check():
     print(f"{len(WORDS['app'])} sentences in {', '.join(LANGUAGES)}")
 
 
-def turn_on():
+def turn_on(languages):
     for file, rows in MADE.items():
         strings = {}
         for english, row in rows.items():
-            values = {language: row[language] for language in LANGUAGES} | {"en": row.get("en", english)}
+            values = {language: row[language] for language in languages} | {"en": row.get("en", english)}
             strings[english] = {"extractionState": "manual", "localizations": {k: {"stringUnit": {"state": "translated", "value": v}} for k, v in values.items()}}
         file.write_text(json.dumps({"sourceLanguage": "en", "strings": strings, "version": "1.0"}, ensure_ascii=False, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "check"
-    if command == "on":
+    if command in ("on", "first"):
         check()
-        turn_on()
+        turn_on(LANGUAGES if command == "on" else FIRST)
     elif command == "off":
         for file in MADE:
             file.unlink(missing_ok=True)

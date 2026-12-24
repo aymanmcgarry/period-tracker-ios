@@ -52,21 +52,19 @@ struct ReportsView: View {
     }
 }
 
-/// What came this month, what is here, and what comes next. Everything listed is already in the app.
+/// The newest color first, then the earlier ones. Only what this version really has.
 struct ColorsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var pays = false
 
     var body: some View {
-        let here = PetalColor.allCases.filter { $0.isHere(on: model.today) }, new = here.filter { $0.isNew(on: model.today) }
         Page(fill: Theme.screen, chip: Theme.card, title: "New each month", close: { dismiss() }) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("One more flower color on the 1st of each month, and a report after each cycle.")
+                Text("Each monthly update adds one flower color. A report comes after each cycle.")
                     .font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                if !new.isEmpty { list("New this month", new) }
-                list("Here now", here.filter { !new.contains($0) })
-                list("Coming", PetalColor.coming(after: model.today))
+                list("Newest", [PetalColor.newest])
+                list("Earlier", PetalColor.allCases.dropLast().reversed())
                 Text(model.paid ? "Your color shows on Today and in your widgets. Calendar colors stay the same." : "New colors are part of Cyclamen Plus.")
                     .font(.text(15)).foregroundStyle(Theme.soft).padding(.top, 6)
             }
@@ -75,8 +73,8 @@ struct ColorsView: View {
         .fullScreenCover(isPresented: $pays) { PayView { pays = false } }
     }
 
-    @ViewBuilder private func list(_ title: String, _ colors: [PetalColor]) -> some View {
-        if !colors.isEmpty {
+    private func list(_ title: String, _ colors: [PetalColor]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             Text(say(title)).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(colors) { color in
@@ -88,23 +86,17 @@ struct ColorsView: View {
         }
     }
 
-    @ViewBuilder private func row(_ color: PetalColor) -> some View {
-        let isHere = color.isHere(on: model.today), isOn = model.petals == color
-        let content = HStack(spacing: 14) {
-            Flower.whole(color).frame(width: 64, height: 64)
-            VStack(alignment: .leading, spacing: 2) {
+    private func row(_ color: PetalColor) -> some View {
+        let isOn = model.petals == color
+        return Button { if model.paid || color == .cyclamen { model.change { $0.settings.petals = color } } else { pays = true } } label: {
+            HStack(spacing: 14) {
+                Flower.whole(color).frame(width: 64, height: 64)
                 Text(color.name).font(.text(18, .bold)).foregroundStyle(Theme.ink)
-                if let month = color.month { Text(isHere ? Words.atStart(Words.monthAndYear(month)) : Words.long(month.first)).font(.text(15, .medium, .subheadline)).foregroundStyle(Theme.soft) }
+                Spacer(minLength: 0)
+                if isOn { Image(systemName: "checkmark.circle.fill").font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.accent) }
             }
-            Spacer(minLength: 0)
-            if isOn { Image(systemName: "checkmark.circle.fill").font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.accent) }
+            .padding(.vertical, 7).contentShape(.rect)
         }
-        .padding(.vertical, 7).contentShape(.rect)
-        if isHere {
-            Button { if model.paid || color == .cyclamen { model.change { $0.settings.petals = color } } else { pays = true } } label: { content }
-                .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
-        } else {
-            content.accessibilityElement(children: .combine)
-        }
+        .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

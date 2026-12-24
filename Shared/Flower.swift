@@ -80,36 +80,7 @@ struct Flower: View {
 
 extension Flower {
     private func gradient(_ part: Part) -> [Color] {
-        let hexes: (UInt, UInt) = switch (colors, part) {
-        case (.cyclamen, .period): (0xC4001A, 0xFF3B3B)
-        case (.cyclamen, .before): (0xFF8FC0, 0xFFD0E4)
-        case (.cyclamen, .fertile): (0xFF9A00, 0xFFE14A)
-        case (.cyclamen, .after): (0x8E1BD1, 0xD98BFF)
-        case (.iris, .period): (0x2A1AA0, 0x5A4BFF)
-        case (.iris, .before): (0x9C8CFF, 0xD2C8FF)
-        case (.iris, .fertile): (0xFFB000, 0xFFE66B)
-        case (.iris, .after): (0x0068B8, 0x4CC3FF)
-        case (.camellia, .period): (0x8E0020, 0xD91E38)
-        case (.camellia, .before): (0xFF8C7A, 0xFFC6B5)
-        case (.camellia, .fertile): (0xFFC23A, 0xFFEA9A)
-        case (.camellia, .after): (0xFF4F2E, 0xFF9670)
-        case (.daffodil, .period): (0xF04E00, 0xFF8A1A)
-        case (.daffodil, .before): (0xFFD54A, 0xFFEFA0)
-        case (.daffodil, .fertile): (0x00935C, 0x6FE0A0)
-        case (.daffodil, .after): (0xE89B00, 0xFFC93A)
-        case (.tulip, .period): (0x5410A8, 0x9A48FF)
-        case (.tulip, .before): (0xFF86BE, 0xFFC4DE)
-        case (.tulip, .fertile): (0xFF6A00, 0xFFC04D)
-        case (.tulip, .after): (0xB312C9, 0xF573F5)
-        case (.poppy, .period): (0xC4001A, 0xFF4A2B)
-        case (.poppy, .before): (0xFFA78C, 0xFFD6C4)
-        case (.poppy, .fertile): (0x1F9E60, 0x92E8AC)
-        case (.poppy, .after): (0xFF7200, 0xFFB04A)
-        case (.hydrangea, .period): (0x1A3CC0, 0x4B80FF)
-        case (.hydrangea, .before): (0x7CCBF7, 0xC4EAFF)
-        case (.hydrangea, .fertile): (0xFFC91A, 0xFFF08A)
-        case (.hydrangea, .after): (0x5646D6, 0xA096FF)
-        }
-        return [Color(hex: hexes.0), Color(hex: hexes.1)]
+        let first = switch part { case .period: 0; case .before: 2; case .fertile: 4; case .after: 6 }
+        return [Color(hex: colors.hexes[first]), Color(hex: colors.hexes[first + 1])]
     }
 }

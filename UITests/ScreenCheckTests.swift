@@ -123,7 +123,7 @@ final class ScreenCheckTests: ScreenCheck {
         app.swipeUp()
         sleep(1)
         row(app, "New each month").tap()
-        need(app.staticTexts["Coming"])
+        need(app.staticTexts["Newest"])
         try check(app, "new each month")
         app.buttons["Close"].firstMatch.tap()
         row(app, "How estimates work").tap()

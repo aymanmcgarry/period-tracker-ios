@@ -115,7 +115,7 @@ def build():
     project.add("project", "PBXProject", attributes={"LastUpgradeCheck": "2600", "TargetAttributes": {
         key(t): {"TestTargetID": key("Cyclamen")} for t in ("CyclamenTests", "CyclamenUITests")}},
         buildConfigurationList=project.configurations("project", WHOLE_PROJECT, per_flavor=True), compatibilityVersion="Xcode 16.0",
-        developmentRegion="en", knownRegions=["en", "Base", "es-MX", "pt-BR", "ja"], mainGroup=main, productRefGroup=products,
+        developmentRegion="en", knownRegions=["en", "Base", "es-MX", "pt-BR", "ja", "de", "fr", "es", "it", "ko", "zh-Hant"], mainGroup=main, productRefGroup=products,
         projectDirPath="", projectRoot="", targets=[key(t) for t in TARGETS])
     return {"archiveVersion": "1", "classes": {}, "objectVersion": "77", "objects": project.objects, "rootObject": key("project")}
 

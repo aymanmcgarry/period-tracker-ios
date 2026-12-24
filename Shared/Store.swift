@@ -43,7 +43,7 @@ struct Saved: Codable, Equatable {
     var setup: SetupAnswers?
 
     func isPaid(at now: Date) -> Bool { plan?.isOn(at: now) ?? false }
-    func petals(on today: Day, at now: Date) -> PetalColor { .shown(chosen: settings.petals, paid: isPaid(at: now), today: today) }
+    func petals(at now: Date) -> PetalColor { .shown(chosen: settings.petals, paid: isPaid(at: now)) }
 }
 
 /// The file lives where the widgets can read it. iPhone encrypts it, and it stays out of iCloud and computer backups.

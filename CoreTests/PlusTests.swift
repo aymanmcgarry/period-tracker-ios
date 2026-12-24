@@ -84,19 +84,16 @@ final class PlusTests: XCTestCase {
 
     // MARK: Colors
 
-    func testOneNewColorAMonth() {
-        let months = PetalColor.allCases.compactMap(\.month)
-        XCTAssertEqual(months, (0..<months.count).map { months[0].advanced(by: $0) }, "one each month, no gaps")
-        XCTAssertGreaterThanOrEqual(months.count, 6)
-        XCTAssertEqual(PetalColor.allCases.filter { $0.isHere(on: Day(2026, 12, 31)) }, [.cyclamen])
-        XCTAssertTrue(PetalColor.iris.isNew(on: Day(2027, 1, 1)))
-        XCTAssertEqual(PetalColor.coming(after: Day(2027, 2, 3)).first, .daffodil)
+    func testTheFirstVersionHasTwoColorsAndTheNewestIsLast() {
+        XCTAssertGreaterThanOrEqual(PetalColor.allCases.count, 2, "the free one, and at least one for the plan")
+        XCTAssertNotEqual(PetalColor.newest, .cyclamen)
+        for color in PetalColor.allCases { XCTAssertEqual(color.hexes.count, 8, color.rawValue) }
+        XCTAssertEqual(Set(PetalColor.allCases.map(\.hexes)).count, PetalColor.allCases.count, "no color twice")
     }
 
     func testTheColorGoesBackWhenThePlanEnds() {
-        let today = Day(2027, 3, 1)
-        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: true, today: today), .iris)
-        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: false, today: today), .cyclamen)
-        XCTAssertEqual(PetalColor.shown(chosen: .poppy, paid: true, today: today), .cyclamen, "not here yet")
+        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: true), .iris)
+        XCTAssertEqual(PetalColor.shown(chosen: .iris, paid: false), .cyclamen)
+        XCTAssertEqual(PetalColor.shown(chosen: nil, paid: true), .cyclamen)
     }
 }

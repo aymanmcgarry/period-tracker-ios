@@ -23,7 +23,7 @@ final class AppModel {
     var journal: Journal { saved.journal }
     var settings: Settings { saved.settings }
     var paid: Bool { saved.isPaid(at: .now) }
-    var petals: PetalColor { saved.petals(on: today, at: .now) }
+    var petals: PetalColor { saved.petals(at: .now) }
     var reports: [CycleReport] { CycleReport.all(estimate) }
     var hasNewReport: Bool { paid && reports.first.map { $0.start > settings.reportSeen ?? $0.start - 1 } ?? false }
     var estimate: Estimate { Estimate(saved.journal, today: today) }
