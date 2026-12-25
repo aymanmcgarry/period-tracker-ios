@@ -124,6 +124,44 @@ final class TourTests: Robot {
         need(app.buttons["Save changes"])
     }
 
+    /// iOS 27 still hands over a purchase that a parent refused. It must not start the plan, now or at the next opening.
+    func testAParentSaysNo() throws {
+        let session = try SKTestSession(configurationFileNamed: "Cyclamen")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        session.askToBuyEnabled = true
+        defer { session.askToBuyEnabled = false; session.clearTransactions() }
+        var app = open("-demo", "five", "-today", "2026-12-24")
+        let ahead = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Look ahead'")).firstMatch
+        func reachLookAhead() {
+            need(app.buttons["Calendar"], 30)
+            app.buttons["Calendar"].tap()
+            need(app.staticTexts["December"])
+            for _ in 0..<6 where !(ahead.exists && ahead.isHittable && ahead.frame.maxY < app.buttons["Today"].frame.minY - 40) { app.swipeUp() }
+            need(ahead)
+        }
+        reachLookAhead()
+        ahead.tap()
+        let pay = app.buttons["Subscribe for $4.99 a month"]
+        if #available(iOS 26.3, *), !pay.waitForExistence(timeout: 30) { throw XCTSkip("This simulator's App Store doesn't answer") }
+        need(pay, 20)
+        pay.tap()
+        need(app.alerts.firstMatch, 60)
+        picture("17-waiting-for-a-parent")
+        app.alerts.buttons.firstMatch.tap()
+        try session.declineAskToBuyTransaction(identifier: XCTUnwrap(session.allTransactions().last).identifier)
+        sleep(10)
+        XCTAssertFalse(app.staticTexts["2027"].exists, "a refused purchase opened the year")
+        need(pay)
+
+        app = open("-demo", "five", "-today", "2026-12-24")
+        sleep(10)
+        reachLookAhead()
+        XCTAssertFalse(app.buttons["Next 12 months"].exists, "a refused purchase started the plan at the next opening")
+        picture("17-after-a-parent-said-no")
+    }
+
     func testLookingAheadAndPaying() throws {
         let session = try SKTestSession(configurationFileNamed: "Cyclamen")
         session.disableDialogs = true
