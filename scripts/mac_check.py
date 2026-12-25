@@ -27,7 +27,9 @@ DARK = [UI + "DarkTests"]
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
 PLANS = {
     "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
-    "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK])],
+    "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK + [UI + "ScreenCheckTests/testMainScreens"]])],
+    "smallagain": [("iPhone SE (3rd generation)", "26.2", [[UI + "ScreenCheckTests/testMainScreens"]]),
+                   ("iPhone 16", "18.6", [["CyclamenTests/UnlockTests", UI + "TourTests/testLookingAheadAndPaying", UI + "ScreenCheckTests/testMainScreens"]])],
     "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt", UI + "TourTests/testHowWasToday", UI + "TourTests/testTheDoctorPageIsFree"]])],
     # Only what failed or changed in the last full run.
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],

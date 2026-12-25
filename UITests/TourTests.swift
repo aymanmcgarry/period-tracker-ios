@@ -149,7 +149,8 @@ final class TourTests: Robot {
             sleep(1)
             picture("17-paid-screen")
             pay.tap()
-            need(app.staticTexts["2027"], 20)
+            // On iOS 18 the simulator's App Store can report the payment late. The app opens the year whenever it arrives.
+            need(app.staticTexts["2027"], 90)
             front(app, "Close").tap()
         }
 

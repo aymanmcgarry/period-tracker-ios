@@ -31,9 +31,9 @@ class ScreenCheck: Robot {
         if issue.auditType == .dynamicType { return true }
         // Text the check only sees in the picture: the color key, which VoiceOver skips because every day says what it is.
         guard let element = issue.element else { return issue.auditType == .elementDetection || issue.auditType == .contrast && screen.contains("calendar") }
-        // iPhones without a Home button show low sheets a little smaller, so every text there, even one short word, measures as cut off.
-        // The "small" plan checks the same sheets on an iPhone SE, which shows them at full size.
-        if issue.auditType == .textClipped, Self.lowSheets.contains(screen), app.frame.height > 700 { return true }
+        // iOS 26 shows low sheets a little smaller, so every text there, even one short word, measures as cut off.
+        // The "small" plan checks the same sheets on iOS 18, which shows them at full size.
+        if #available(iOS 26, *), issue.auditType == .textClipped, Self.lowSheets.contains(screen) { return true }
         // The check misreads some plain white text on pink. The real colors on the screen decide.
         if issue.auditType == .contrast, contrast(in: element.frame) >= 4.5 { return true }
         // A small picture of the printed page. The page itself is checked as a PDF.
