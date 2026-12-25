@@ -117,7 +117,7 @@ struct TodayWords: Equatable {
         case .period(let day):
             let last = e.journal.last!
             title = say("Day {0} of your period", day)
-            detail = day > 8 ? say("Over 8 days is worth telling a doctor.") : say("Started {0}", Words.full(last.start))
+            detail = day > 8 ? say("It may help to talk with a doctor.") : say("Started {0}", Words.full(last.start))
             if last.end == nil {
                 label = say("Usually lasts"); value = Words.days(e.periodDays)
                 button = say("My period ended"); action = .end

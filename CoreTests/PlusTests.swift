@@ -41,8 +41,10 @@ final class PlusTests: XCTestCase {
     // MARK: The EU version
 
     func testOnlyAppStoresUnderEURulesHideTheFertileWindow() {
-        for code in ["DEU", "DE", "FRA", "ESP", "ITA", "IRL", "MLT", "NOR", "CHE", "SWE"] { XCTAssertTrue(StoreCountry.hidesFertileWindow(code), code) }
-        for code in ["USA", "US", "GBR", "GB", "CAN", "AUS", "MEX", "BRA", "JPN", "KOR", "TWN", ""] { XCTAssertFalse(StoreCountry.hidesFertileWindow(code), code) }
+        for code in ["DEU", "DE", "FRA", "ESP", "ITA", "IRL", "MLT", "NOR", "CHE", "SWE", "AUS", "AU",
+                     "DZA", "BHR", "EGY", "IRQ", "JOR", "KWT", "LBN", "LBY", "MRT", "MAR", "OMN", "QAT", "SAU", "TUN", "ARE", "YEM",
+                     "DZ", "BH", "EG", "IQ", "JO", "KW", "LB", "LY", "MR", "MA", "OM", "QA", "SA", "TN", "AE", "YE"] { XCTAssertTrue(StoreCountry.hidesFertileWindow(code), code) }
+        for code in ["USA", "US", "GBR", "GB", "CAN", "MEX", "BRA", "JPN", "KOR", "TWN", ""] { XCTAssertFalse(StoreCountry.hidesFertileWindow(code), code) }
     }
 
     // MARK: Reports

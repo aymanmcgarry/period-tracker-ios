@@ -1,6 +1,6 @@
 # App Store listing, draft
 
-Nothing here is submitted. The name still needs a trademark check, and the owner approves the final text.
+Nothing here is submitted. The first trademark look (Dec 24, 2026, US register and web) found low risk; it is not legal clearance. The owner approves the final text.
 
 **Name:** Period Tracker: Cyclamen (the name under the icon stays Cyclamen)
 **Subtitle:** Cycle calendar, fertile days
@@ -61,7 +61,13 @@ The free app is complete without the plan. The purchase screen opens by itself o
 
 ## UK, Australia and Canada
 
-Same name, pictures and description as the US page, with "colour" for "color". The words come from the suggestions each store gave on Dec 24, 2026. The fertile window stays in the description but out of the subtitle and keywords, until the medical device answer for that country is settled.
+Same name and description as the US page, with "colour" for "color". The words come from the suggestions each store gave on Dec 24, 2026.
+
+**UK and Canada:** the fertile window stays in the description, but out of the subtitle and keywords.
+
+**Australia:** no fertile window anywhere: not in the app, the description or the pictures. Two lines change, and picture 2 is taken with that setting off:
+- "Cyclamen shows your cycle day and when your next period is expected."
+- "- Cycle day and your next period"
 
 | Country | Subtitle | Keywords | Why these words |
 |---|---|---|---|
@@ -69,4 +75,4 @@ Same name, pictures and description as the US page, with "colour" for "color". T
 | Australia | Menstrual cycle calendar | my,simple,private,offline,log,women,diary,dates,reminder,widget,lock,late,flower,monthly | "menstrual cycle calendar" is suggested here |
 | Canada | Menstrual cycle calendar, log | my,simple,private,offline,diary,women,dates,reminder,widget,lock,late,flower,monthly | "menstrual period tracker" and "my period log" are suggested here |
 
-Version 1.0 stays out of the EU countries.
+Version 1.0 stays out of the EU countries and the 16 Arab stores. Those open with the update that adds their languages, without the fertile window.

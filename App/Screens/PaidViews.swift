@@ -253,8 +253,7 @@ struct PatternsView: View {
     }
 
     private func advice(_ estimate: Estimate, _ shortest: Int, _ longest: Int) -> String {
-        if shortest < 24 || longest > 38 { return "Cycles under 24 or over 38 days are worth telling a doctor." }
-        if estimate.periodDays > 8 { return "Periods over 8 days are worth telling a doctor." }
+        if shortest < 24 || longest > 38 || estimate.periodDays > 8 { return "It may help to talk with a doctor." }
         if estimate.used.count < 3 { return "A few more cycles will make this clearer." }
         return estimate.extraDays == 0 ? "Your cycles are close in length, so your estimates are steadier." : "Your cycles vary in length, so your estimates are rougher."
     }
