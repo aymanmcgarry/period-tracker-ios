@@ -173,7 +173,8 @@ struct PeriodPicker: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // A little closer together on the smallest screens, or the button covers the foot of the last line.
+        VStack(alignment: .leading, spacing: isShort ? 8 : 12) {
             HStack {
                 Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                 Spacer()

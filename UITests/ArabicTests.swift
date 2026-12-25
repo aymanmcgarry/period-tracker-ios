@@ -47,7 +47,11 @@ final class ArabicTests: LanguageRobot {
         try show(app, "06-reminder-offer")
         front(app, say("Not now")).tap()
         try sweep(app, "08-calendar")
-        front(app, say("Add older periods")).tap()
+        // On a small iPhone the button can sit under the bar that explains the colors.
+        let older = app.buttons.matching(NSPredicate(format: "label == %@", say("Add older periods"))).element(boundBy: 1)
+        for _ in 0..<4 where older.frame.minY < 60 { app.swipeDown() }
+        for _ in 0..<4 where older.frame.maxY > app.buttons[say("Today")].frame.minY - 70 { app.swipeUp(velocity: .slow) }
+        older.tap()
         need(row(app, say("Tap them in")))
         try show(app, "09-add-older")
         row(app, say("Tap them in")).tap()

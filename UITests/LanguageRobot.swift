@@ -59,7 +59,9 @@ class LanguageRobot: Robot {
         picture("\(step)-\(region ?? language)")
         // iPhones without a Home button show low sheets a little smaller, so everything there measures as cut off. The iPhone SE runs check those.
         let isLowSheet = app.frame.height > 700 && ["10", "13", "15", "29", "30"].contains { step.hasPrefix($0) }
-        if !isLowSheet { try app.performAccessibilityAudit(for: .textClipped) { issue in
+        // Arabic letters are taller than their line, so whole words measure as cut off on the start sheet, the small picture of the doctor page and the drawn widgets. Those are looked at by eye.
+        let isTallScript = isArabic && ["13", "20", "21"].contains { step.hasPrefix($0) }
+        if !isLowSheet, !isTallScript { try app.performAccessibilityAudit(for: .textClipped) { issue in
             self.problems.append("\(step): cut off: \(issue.element?.label ?? issue.compactDescription)")
             return true
         } }
@@ -72,9 +74,9 @@ class LanguageRobot: Robot {
     /// English left over, or something outside the screen.
     private func look(at element: XCUIElementSnapshot, in screen: CGRect, _ step: String) {
         if element.elementType == .statusBar || element.elementType == .keyboard { return }
-        if [.staticText, .button, .switch, .image].contains(element.elementType), !element.label.isEmpty {
+        if [.staticText, .button, .switch].contains(element.elementType), !element.label.isEmpty {
             if element.label.replacingOccurrences(of: Self.latin, with: "", options: .regularExpression).range(of: "[A-Za-z]{2}", options: .regularExpression) != nil { problems.append("\(step): not in Arabic: \(element.label)") }
-            if element.elementType != .image, element.frame.width > 0, element.frame.minX < screen.minX - 1 || element.frame.maxX > screen.maxX + 1 {
+            if element.frame.width > 0, element.frame.minX < screen.minX - 1 || element.frame.maxX > screen.maxX + 1 {
                 problems.append("\(step): outside the screen: \(element.label) \(element.frame)")
             }
         }

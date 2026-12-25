@@ -106,7 +106,7 @@
    "ko": "12개월, 위젯, 패턴, 리포트",
    "zh-Hant": "12 個月、小工具、規律、報告",
    "es": "12 meses, widgets, patrones, informes",
-   "ar": "توقعات 12 شهرًا وأدوات وأنماط وتقارير"
+   "ar": "توقعات اثني عشر شهرًا وأدوات وأنماط وتقارير"
   },
   "A few more cycles will make this clearer.": {
    "es-MX": "Con unos ciclos más, esto será más claro.",
@@ -154,7 +154,7 @@
    "ko": "생리가 8일보다 길거나, 주기가 24일보다 짧거나 38일보다 길거나, 생리를 더 이상 하지 않을 때.",
    "zh-Hant": "經期超過 8 天、週期少於 24 天或超過 38 天，或月經停止。",
    "es": "Un periodo dura más de 8 días, tus ciclos duran menos de 24 o más de 38 días, o dejas de tener periodos.",
-   "ar": "استمر الحيض أكثر من 8 أيام، أو كانت الدورة أقصر من 24 يومًا أو أطول من 38 يومًا، أو انقطع الحيض."
+   "ar": "استمر الحيض أكثر من ثمانية أيام، أو كانت الدورة أقصر من أربعة وعشرين يومًا أو أطول من ثمانية وثلاثين يومًا، أو انقطع الحيض."
   },
   "A quiet note {0} before your next period. It never says the word period.": {
    "es-MX": "Un aviso discreto {0} antes de tu próximo periodo. Nunca dice la palabra periodo.",
@@ -1786,7 +1786,7 @@
    "ko": "앞으로 12개월",
    "zh-Hant": "未來 12 個月",
    "es": "Próximos 12 meses",
-   "ar": "الأشهر الـ 12 القادمة"
+   "ar": "الأشهر الاثنا عشر القادمة"
   },
   "Next period": {
    "es-MX": "Próximo periodo",
@@ -2530,7 +2530,7 @@
    "ko": "앞으로 12개월 보기",
    "zh-Hant": "查看未來 12 個月",
    "es": "Ver los próximos 12 meses",
-   "ar": "عرض الأشهر الـ 12 القادمة"
+   "ar": "عرض الأشهر الاثني عشر القادمة"
   },
   "Seeing a doctor?": {
    "es-MX": "¿Vas al médico?",
@@ -2638,7 +2638,7 @@
    "ko": "다음 생리 예정일 약 13일 전에 끝나는 6일이에요. 주기가 일정하지 않으면 더 길어져요.",
    "zh-Hant": "共六天，約在下次預計經期前 13 天結束。如果週期變動較大，範圍會變長。",
    "es": "Seis días que terminan unos 13 días antes de tu próximo periodo previsto. Si tus ciclos varían, se hace más amplia.",
-   "ar": "ستة أيام تنتهي قبل الحيض المتوقع القادم بنحو 13 يومًا. وتتسع إذا اختلفت أطوال دوراتك."
+   "ar": "ستة أيام تنتهي قبل الحيض المتوقع القادم بنحو ثلاثة عشر يومًا. وتتسع إذا اختلفت أطوال دوراتك."
   },
   "Six estimated days between two periods": {
    "es-MX": "Seis días estimados entre dos periodos",
