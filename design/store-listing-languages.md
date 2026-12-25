@@ -26,7 +26,7 @@ Captions are bold, with the key word larger.
 | Italiano | Il viaggio cadrà nei giorni del ciclo? | Il tuo ciclo, in petali | Solo due date al mese | Le tue date restano su iPhone | Guarda 12 mesi avanti | Un resoconto dopo ogni ciclo |
 | 한국어 | 여행이 생리와 겹칠까요? | 꽃잎으로 보는 내 주기 | 한 달에 날짜 두 개만 | 기록은 내 iPhone에만 | 12개월 앞까지 한눈에 | 주기마다 리포트 |
 | 繁體中文 | 旅行會遇上經期嗎？ | 用花瓣看懂週期 | 每月只記兩個日期 | 日期只留在你的 iPhone | 預覽未來 12 個月 | 每個週期一份報告 |
-| العربية | هل يوافق الحيض موعد رحلتك؟ | دورتك مرسومة كبتلات زهرة | تاريخان فقط كل شهر | تواريخك تبقى على iPhone | نظرة على 12 شهرًا قادمة | تقرير بعد كل دورة |
+| العربية | هل يتزامن الحيض مع رحلتك؟ | دورتك مرسومة كبتلات زهرة | تاريخان فقط كل شهر | تواريخك تبقى على iPhone | نظرة على 12 شهرًا قادمة | تقرير بعد كل دورة |
 
 ## Español (México)
 
@@ -408,13 +408,13 @@ Cyclamen 的日期是依據你的記錄推算而來，不能用來避孕，也�
 
 ## العربية (`ar-SA`: 16 Arab stores and the United States)
 
-Checked by a separate back-translation of the app's text on Dec 24, 2026 (Central); no fluent person has read it yet. The owner decided on Dec 24, 2026 to sell in Arab countries without fertile days. Apple also shows this page to people in the United States who use Arabic, where the app does show the fertile window, so the page stays silent about it everywhere. The pictures come from an app opened with `-store SAU`. When the Arab stores open, their fallback page is the UK English one, so its fertile-window line first needs "not shown in every country".
+The app's text and this page were each checked by a separate back-translation on Dec 24, 2026 (Central); no fluent person has read it yet. The owner decided on Dec 24, 2026 to sell in Arab countries without fertile days. Apple also shows this page to people in the United States who use Arabic, where the app does show the fertile window, so the page stays silent about it everywhere. The pictures come from an app opened with `-store SAU`. When the Arab stores open, their fallback page is the UK English one, so its fertile-window line first needs "not shown in every country".
 
 **Name:** الدورة الشهرية: Cyclamen
 **Subtitle:** حاسبة وتقويم ومتابعة الدورة
-**Keywords:** حساب,تتبع,برنامج,تطبيق,دورة,شهرية,حيض,موعد,تذكير,أعراض,يوميات,طبيب,ويدجت,للعزباء,بدون نت,خصوصية,زهرة
+**Keywords:** حساب,تتبع,برنامج,تطبيق,دورة,شهرية,حيض,موعد,تذكير,أعراض,يوميات,طبيب,ويدجت,مفكرة,بدون نت,خصوصية,زهرة
 **Plan name:** Cyclamen Plus
-**Plan description:** توقعات 12 شهرًا وأدوات وتقارير ولون كل شهر
+**Plan description:** توقعات 12 شهرًا وويدجت وتقارير ولون جديد
 
 **Description**
 
@@ -425,18 +425,18 @@ Checked by a separate back-translation of the app's text on Dec 24, 2026 (Centra
 رحلة أو زفاف قريبًا؟ يكفي اختيار الأيام، ويوضّح Cyclamen هل الحيض متوقع فيها أو قريب منها، وما المواعيد القريبة المناسبة.
 
 مجانًا ودون حد زمني:
-- تسجيل غير محدود، مع كل المرات السابقة
+- تسجيل غير محدود، مع كل مرات الحيض السابقة
 - رقم اليوم في الدورة وموعد الحيض القادم
-- مراجعة أي أيام حتى نهاية الشهر الذي يُتوقع فيه الحيض القادم
+- التحقق من أي أيام قادمة، حتى نهاية الشهر المتوقع فيه الحيض القادم
 - تذكير هادئ لا يذكر سببه
-- كيف كان اليوم؟ تسجيل الغزارة والأعراض لمن ترغب
+- كيف كان اليوم؟ تسجيل غزارة الحيض والأعراض، والأمر اختياري
 - صفحة واضحة بتواريخك لطبيبك، للمشاركة أو الطباعة
 - قفل ببصمة الوجه، ونسخ محفوظة، وحذف كل شيء
 - يعمل مع تطبيق «صحتي» من Apple: عند تشغيل الربط، يقرأ Cyclamen تواريخ الحيض منه ويحفظها فيه
 
 Cyclamen Plus، اشتراك شهري:
 - المواعيد المتوقعة للأشهر الـ 12 القادمة
-- أدوات للشاشة الرئيسية وشاشة القفل
+- أدوات (ويدجت) للشاشة الرئيسية وشاشة القفل
 - أنماط دوراتك
 - تقرير بعد كل دورة يقارنها بدوراتك السابقة، يُعدّ على iPhone
 - لون جديد للزهرة مع كل تحديث شهري
@@ -445,7 +445,7 @@ Cyclamen Plus، اشتراك شهري:
 
 تواريخك تبقى على iPhone. لا حساب ولا إعلانات ولا تتبع.
 
-المواعيد في Cyclamen تقديرات مبنية على ما يُسجَّل، وليست نصيحة طبية. تلزم استشارة طبيب قبل أي قرار صحي.
+المواعيد في Cyclamen تقديرات مبنية على ما يُسجَّل، وليست نصيحة طبية. ينبغي استشارة طبيب قبل اتخاذ أي قرار صحي.
 
 سياسة الخصوصية: https://jobcatcherapp.com/privacy/cyclamen
 الشروط: https://jobcatcherapp.com/terms

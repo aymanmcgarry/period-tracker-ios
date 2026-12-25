@@ -1186,7 +1186,7 @@
    "it": "Flusso",
    "ko": "생리 양",
    "zh-Hant": "經血量",
-   "ar": "الغزارة"
+   "ar": "غزارة الحيض"
   },
   "Flow and symptoms, {0}": {
    "es-MX": "Flujo y síntomas, {0}",
@@ -3466,7 +3466,7 @@
    "it": "Un viaggio o un matrimonio cadrà durante le mestruazioni?",
    "ko": "여행이나 결혼식이 생리와 겹칠까요?",
    "zh-Hant": "旅行或婚禮會遇上經期嗎？",
-   "ar": "هل يوافق الحيض موعد رحلة أو زفاف؟"
+   "ar": "هل يتزامن الحيض مع رحلة أو زفاف؟"
   },
   "Within your recent range of {0} to {1} days.": {
    "es-MX": "Dentro de tu rango reciente de {0} a {1} días.",
@@ -3790,7 +3790,7 @@
    "it": "Mestruazioni previste: {0}. Se arrivano un po’ prima o dopo, toccano queste date.",
    "ko": "생리 예정일은 {0}이에요. 조금 빨라지거나 늦어지면 이 날짜와 겹쳐요.",
    "zh-Hant": "經期預計在 {0}。稍微提早或延後，就會碰到這些日期。",
-   "ar": "الحيض متوقع {0}. إذا تقدم أو تأخر قليلًا، فسيوافق هذه الأيام."
+   "ar": "الحيض متوقع {0}. إذا تقدم أو تأخر قليلًا، فسيتزامن مع هذه الأيام."
   },
   "Your period is likely then": {
    "es-MX": "Es probable que coincida con tu periodo",
