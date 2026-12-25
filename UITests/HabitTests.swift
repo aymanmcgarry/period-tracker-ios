@@ -264,8 +264,14 @@ final class RefusalTests: Robot {
         if #available(iOS 27, *) { sleep(60) }
         let no = dontAllow(app)
         need(no, 60)
-        picture("61-health-asks")
-        no.tap()
+        // On iOS 27 the page first shows without its buttons, and they can come and go while it loads.
+        for _ in 0..<4 where !app.alerts.firstMatch.exists {
+            if #available(iOS 27, *) { sleep(15) }
+            guard no.waitForExistence(timeout: 30), no.isHittable else { continue }
+            picture("61-health-asks")
+            no.tap()
+            _ = app.alerts.firstMatch.waitForExistence(timeout: 20)
+        }
         need(app.alerts.firstMatch, 20)
         picture("62-health-refused")
         app.alerts.buttons.firstMatch.tap()
