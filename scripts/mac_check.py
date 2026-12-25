@@ -38,7 +38,7 @@ PLANS = {
     "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
-    "newsizesagain": [("iPad (A16)", "27.2", [[UI + "TourTests/testSetupReminderAndCalendar"]])],
+    "newsizesagain": [("iPad (A16)", "27.2", [[UI + "TourTests/testDueLateAndLogging", UI + "TourTests/testSetupReminderAndCalendar"]])],
     # The finished translations, which stay out of version 1.0.
     # On the smallest screen, where long words are cut off first.
     "languages": [("iPhone SE (3rd generation)", "26.2", [LANGUAGES[:4]])],
@@ -121,6 +121,11 @@ for model, version, runs in PLANS[plan]:
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "420",
                       "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
             failed.append(name)
+            # What the simulator itself did with a permission question or a page of Apple's that never came.
+            with open(OUT / f"{name}-system.log", "w") as file:
+                subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "8m", "--info", "--style", "compact", "--predicate",
+                                f'eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process CONTAINS "usernotifications" OR process == "tccd" OR process CONTAINS "ealth")'],
+                               stdout=file, stderr=subprocess.STDOUT, timeout=300)
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
         # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.
