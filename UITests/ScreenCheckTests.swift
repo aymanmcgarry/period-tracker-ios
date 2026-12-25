@@ -208,8 +208,8 @@ final class ScreenCheckTests: ScreenCheck {
         row(app, "Privacy").tap()
         need(app.staticTexts["Privacy"])
         try check(app, "privacy")
-        app = open("-demo", "five", "-lock", "-today", "2026-12-24")
-        sleep(2)
+        app = open("-demo", "five", "-lock", "-stay-locked", "-today", "2026-12-24")
+        need(app.staticTexts["Locked"])
         try check(app, "locked")
         report()
     }

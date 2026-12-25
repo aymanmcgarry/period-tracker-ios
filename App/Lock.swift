@@ -19,6 +19,7 @@ final class Lock {
     func check() async -> Bool {
         #if DEBUG
         if Demo.unlocksByItself { return true }
+        if Demo.staysLocked { return false }
         #endif
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }

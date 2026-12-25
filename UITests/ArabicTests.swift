@@ -193,7 +193,7 @@ final class ArabicTests: LanguageRobot {
         app = start("-demo", "five", "-widgets", "-today", "2026-12-24")
         sleep(3)
         try show(app, "21-widgets-without-plan")
-        app = start("-demo", "five", "-lock", "-today", "2026-12-24")
+        app = start("-demo", "five", "-lock", "-stay-locked", "-today", "2026-12-24")
         sleep(3)
         try show(app, "24-locked")
 

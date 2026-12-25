@@ -333,8 +333,9 @@ final class TourTests: Robot {
         sleep(1)
         picture("23-how-estimates-work")
 
-        app = open("-demo", "five", "-lock", "-today", "2026-12-24")
-        sleep(3)
+        app = open("-demo", "five", "-lock", "-stay-locked", "-today", "2026-12-24")
+        need(app.staticTexts["Locked"], 30)
+        sleep(1)
         picture("24-locked")
         app = open("-demo", "five", "-lock", "-unlock", "-today", "2026-12-24")
         need(app.staticTexts["Fertile window"], 30)

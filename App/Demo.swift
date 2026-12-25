@@ -14,6 +14,8 @@ enum Demo {
     /// `-store DEU` pretends the App Store is the German one.
     static var store: String? { value("-store") }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }
+    /// Otherwise Apple's passcode page covers the app's own locked screen.
+    static var staysLocked: Bool { arguments.contains("-stay-locked") }
     static var tintsWidgets: Bool { arguments.contains("-tinted") }
     static var showsWidgets: Bool { arguments.contains("-widgets") }
 

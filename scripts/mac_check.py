@@ -30,7 +30,7 @@ PLANS = {
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK])],
     "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt", UI + "TourTests/testHowWasToday", UI + "TourTests/testTheDoctorPageIsFree"]])],
     # Only what failed or changed in the last full run.
-    "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests"], DARK])],
+    "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],
     "new": [("iPhone 17", "27.2", [REFUSE, ALL, DARK])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
@@ -74,7 +74,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
