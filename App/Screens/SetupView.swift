@@ -183,7 +183,7 @@ struct PeriodPicker: View {
                     .disabled(shown >= Month(latest)).opacity(shown >= Month(latest) ? 0.35 : 1)
             }
             WeekdayRow()
-            MonthGrid(month: shown, rowHeight: 44, cell: cell).frame(minHeight: 264, alignment: .top)
+            MonthGrid(month: shown, rowHeight: 44, cell: cell).frame(minHeight: isShort ? 220 : 264, alignment: .top)
             // Side by side when there is little height, so the next step is never hidden under the buttons.
             let fields = isShort && !textSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 12))
             fields {

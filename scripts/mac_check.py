@@ -31,6 +31,8 @@ PLANS = {
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK + [UI + "ScreenCheckTests/testMainScreens"]])],
     "smallagain": [("iPhone SE (3rd generation)", "26.2", [[UI + "TourTests/testBiggestText"]]),
                    ("iPhone 16", "18.6", [["CyclamenTests/UnlockTests/testAnInterruptedPaymentFinishesOnce", UI + "TourTests/testBiggestText", UI + "ScreenCheckTests/testMainScreens"]])],
+    # After the date page and the paid page got tighter on small iPhones.
+    "smallest": [("iPhone SE (3rd generation)", "26.2", [[UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testLookingAheadAndPaying", "testAParentSaysNo", "testAroundTheApp", "testBiggestText")]])],
     "buying": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests", UI + "HabitTests/testThePaidScreenComesByItselfOnce", UI + "TourTests/testLookingAheadAndPaying", UI + "TourTests/testPlanningAroundIt", UI + "TourTests/testHowWasToday", UI + "TourTests/testTheDoctorPageIsFree"]])],
     # Only what failed or changed in the last full run.
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],

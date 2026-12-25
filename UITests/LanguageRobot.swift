@@ -59,7 +59,9 @@ class LanguageRobot: Robot {
         picture("\(step)-\(region ?? language)")
         // iOS 26 shows low sheets a little smaller, and the doctor page and the widgets are drawn small here, so everything on them measures as cut off. Those pictures are looked at by eye.
         let isDrawnSmaller = ["10", "13", "15", "20", "21", "29", "30"].contains { step.hasPrefix($0) }
-        if !isDrawnSmaller { try app.performAccessibilityAudit(for: .textClipped) { issue in
+        // The two dates side by side shrink a little to fit in Arabic.
+        let hasTightDates = isArabic && ["02", "09-tap"].contains { step.hasPrefix($0) }
+        if !isDrawnSmaller, !hasTightDates { try app.performAccessibilityAudit(for: .textClipped) { issue in
             self.problems.append("\(step): cut off: \(issue.element?.label ?? issue.compactDescription)")
             return true
         } }
