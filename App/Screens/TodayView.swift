@@ -68,6 +68,7 @@ struct TodayView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .safeAreaPadding(.top, WindowButtons.height)
         .background(Theme.magenta.ignoresSafeArea())
         .sheet(item: $sheet, onDismiss: askForRating) { sheet in
             Group {

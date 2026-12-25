@@ -43,10 +43,22 @@ struct CircleButton: View {
     }
 }
 
+/// An iPhone app on an iPad runs in a window, and since iOS 26 Apple's window buttons lie on its top left corner, over the title.
+enum WindowButtons {
+    static let height: CGFloat = {
+        guard #available(iOS 26, *) else { return 0 }
+        var system = utsname()
+        uname(&system)
+        let machine = withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        // A simulator gives the Mac's name there and the real one here.
+        return (ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? machine).hasPrefix("iPad") ? 34 : 0
+    }()
+}
+
 extension View {
-    /// Keeps scrolling text from showing through the clock.
+    /// Keeps scrolling text from showing through the clock, and the top of the page clear of an iPad's window buttons.
     func clockCover(_ fill: Color) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background { fill.ignoresSafeArea(edges: .top) } }
+        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1 + WindowButtons.height).background { fill.ignoresSafeArea(edges: .top) } }
     }
 }
 

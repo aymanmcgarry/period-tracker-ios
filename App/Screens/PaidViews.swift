@@ -42,6 +42,7 @@ struct PayView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) { if !size.isAccessibilitySize { offer.padding(.horizontal, 28).padding(.top, 10).background(Theme.wine) } }
+        .safeAreaPadding(.top, WindowButtons.height)
         .foregroundStyle(.white)
         .background(Theme.wine.ignoresSafeArea())
         .onAppear { model.change { $0.settings.planShown = true } }

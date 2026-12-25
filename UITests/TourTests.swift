@@ -134,7 +134,7 @@ final class TourTests: Robot {
         app.buttons["Calendar"].tap()
         need(app.staticTexts["December"])
         let ahead = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Look ahead'")).firstMatch
-        for _ in 0..<6 where !(ahead.exists && ahead.isHittable) { app.swipeUp() }
+        for _ in 0..<6 where !(ahead.exists && ahead.isHittable && ahead.frame.maxY < app.buttons["Today"].frame.minY - 40) { app.swipeUp() }
         sleep(1)
         picture("16-look-further-ahead")
         ahead.tap()

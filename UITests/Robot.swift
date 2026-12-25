@@ -30,7 +30,9 @@ class Robot: XCTestCase {
         need(app.staticTexts[month], line: line)
         sleep(1)
         let place = app.staticTexts[month].frame
-        XCTAssertTrue((20...160).contains(place.minY) && place.minX >= 20, "\(month) is at \(place)", line: line)
+        // On an iPad the window buttons end at 65. The iPhone Duo has its clock at the side, so a page starts almost at the top.
+        let isPad = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPad") ?? false
+        XCTAssertTrue(((isPad ? 65 : 4)...160).contains(place.minY) && place.minX >= 20, "\(month) is at \(place)", line: line)
     }
 
     /// Rows made of a title and a smaller line read as one label.

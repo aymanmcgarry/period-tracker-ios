@@ -108,6 +108,6 @@ struct MainView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(.top, 8).padding(.horizontal, 20)
-        .background((tab == .today ? Theme.magentaDeep : Theme.card).ignoresSafeArea(edges: .bottom))
+        .background((tab == .today ? Theme.magentaDeep : Theme.card).ignoresSafeArea(edges: [.bottom, .horizontal]))
     }
 }

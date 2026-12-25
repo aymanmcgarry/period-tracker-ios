@@ -37,6 +37,7 @@ PLANS = {
     "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
+    "newsizesagain": [("iPhone 18 Pro Max", "27.2", [[UI + "TourTests/testDueLateAndLogging"]]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
     # The finished translations, which stay out of version 1.0.
     # On the smallest screen, where long words are cut off first.
     "languages": [("iPhone SE (3rd generation)", "26.2", [LANGUAGES[:4]])],
