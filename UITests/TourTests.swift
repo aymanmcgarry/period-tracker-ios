@@ -31,6 +31,8 @@ final class TourTests: Robot {
         picture("06-reminder-offer")
         app.buttons["Continue"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        // A new iOS 27 simulator can lose the first request. People would tap again too.
+        if !allow.waitForExistence(timeout: 30) { app.buttons["Continue"].tap() }
         need(allow, 60)
         picture("07-iphone-asks")
         allow.tap()

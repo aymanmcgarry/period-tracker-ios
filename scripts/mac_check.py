@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 OUT = Path("out")
@@ -108,6 +109,9 @@ for model, version, runs in PLANS[plan]:
             sys.exit("The app did not build.")
         built = True
     sim("bootstatus", device, "-b")
+    if version == "27.2":
+        # It says it is ready while the parts that ask for permissions are still starting.
+        time.sleep(90)
     sim("status_bar", device, "override", "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100", "--cellularMode", "active", "--cellularBars", "4", "--wifiBars", "3")
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")

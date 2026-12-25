@@ -213,7 +213,8 @@ final class RefusalTests: Robot {
         sleep(1)
         app.buttons["Continue"].tap()
         let no = dontAllow(XCUIApplication(bundleIdentifier: "com.apple.springboard"))
-        // A simulator that has just started can take a while to ask.
+        // A new iOS 27 simulator can lose the first request. People would tap again too.
+        if !no.waitForExistence(timeout: 30) { app.buttons["Continue"].tap() }
         need(no, 60)
         no.tap()
         need(app.alerts.firstMatch)
