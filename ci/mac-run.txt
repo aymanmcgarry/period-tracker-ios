@@ -3,4 +3,4 @@ Monthly colors by real update, Subscribe button, EU version without the fertile 
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
 On iOS 27 the test App Store now answers at times, so purchases are tried there too.
-On an iPad every page now starts below the window buttons, and the iPhone Duo's bottom bar runs to the edge.
+On an iPad every page now starts below the window buttons, and the iPhone Duo's bottom bar runs to the edge. Both are checked on their own screens.

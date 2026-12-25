@@ -28,7 +28,7 @@ PUBLIC = ["Open the app", "Open to update", "1 day to go", "{0} days to go", "To
           "Two days to go.", "Three days to go.", "{0} days to go.", "about {0}", "Day", "Your day and how many are left."]
 TELLING = ["period", "regla", "menstr", "ciclo", "fértil", "fertil", "ovul", "perío", "生理", "月経", "周期", "妊娠", "排卵", "zyklus", "fruchtbar", "règle", "cycle", "fertile", "mestru", "생리", "월경", "주기", "가임", "經期", "月經", "週期", "孕", "حيض", "دورة", "شهري", "خصوب", "إباض", "حمل"]
 # File, font, color and setting names, never shown to anyone.
-NOT_WORDS = re.compile(r"^(Logo$|Not a date$|\.pdf$|HankenGrotesk|EpilogueRoman|ReadexPro|Alexandria|app\.|group\.|cyclamen:|https?:|mailto:|-|en$|en_US$|ja$|saved\.json|spare\.json|[MEdLy, ]+$|[a-z0-9]+(\.[a-z0-9]+)+$|[a-z]+$)")
+NOT_WORDS = re.compile(r"^(Logo$|iPad$|SIMULATOR_MODEL_IDENTIFIER$|Not a date$|\.pdf$|HankenGrotesk|EpilogueRoman|ReadexPro|Alexandria|app\.|group\.|cyclamen:|https?:|mailto:|-|en$|en_US$|ja$|saved\.json|spare\.json|[MEdLy, ]+$|[a-z0-9]+(\.[a-z0-9]+)+$|[a-z]+$)")
 
 
 def sentences():
