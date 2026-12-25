@@ -258,14 +258,21 @@ final class RefusalTests: Robot {
         let health = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health'")).firstMatch
         need(health)
         health.switches.firstMatch.exists ? health.switches.firstMatch.tap() : health.tap()
-        if #available(iOS 27, *) { sleep(60) }
+        if #available(iOS 27, *) { sleep(15) }
         let no = dontAllow(app)
         need(no, 60)
-        // On iOS 27 the page first shows without its buttons, and they can come and go while it loads.
+        // On iOS 27 the page can show without its buttons. Scrolling, or choosing everything and then nothing, makes it draw them.
         for _ in 0..<4 where !app.alerts.firstMatch.exists {
-            if #available(iOS 27, *) { sleep(15) }
-            guard no.waitForExistence(timeout: 30), no.isHittable else { continue }
+            guard no.waitForExistence(timeout: 30) else { continue }
+            for _ in 0..<3 where !no.isHittable { app.swipeUp() }
             picture("61-health-asks")
+            let every = app.cells["UIA.Health.AuthSheet.AllCategoryButton"]
+            if !no.isHittable, every.exists {
+                for _ in 0..<3 where !every.isHittable { app.swipeDown() }
+                if every.isHittable { every.tap(); sleep(2); every.tap(); sleep(2) }
+                picture("61-health-asks-again")
+            }
+            guard no.isHittable else { continue }
             no.tap()
             _ = app.alerts.firstMatch.waitForExistence(timeout: 20)
         }
