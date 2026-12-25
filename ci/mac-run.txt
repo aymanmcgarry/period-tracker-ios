@@ -1,4 +1,4 @@
-newagain newsizesagain
+newagain languages languagesnext arabic newarabic
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -6,3 +6,4 @@ On iOS 27 the test App Store now answers at times, so purchases are tried there 
 On an iPad every page now starts below the window buttons, and the iPhone Duo's bottom bar runs to the edge. Both are checked on their own screens.
 The last two repeats on iOS 27 wait until the simulator's own notification and Health services are ready.
 The Mac run now waits until the iOS 27 simulator itself says its notification service has started.
+Next: the last Apple Health repeat, then every screen in the other languages and in Arabic.
