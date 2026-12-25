@@ -99,6 +99,8 @@ final class Unlock {
         case .inGracePeriod?: .grace
         case .inBillingRetryPeriod?: .retrying
         case .expired?, .revoked?: .expired
+        // iOS 27 still hands over the purchase after a parent said no, with a date in the future. Only this 0, which is no real state, tells.
+        case let state? where state.rawValue == 0: .refused
         default: .unknown
         }
         let plan = Plan.read(expires: payment.expirationDate ?? payment.purchaseDate, refunded: payment.revocationDate != nil, status: status,

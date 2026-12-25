@@ -97,6 +97,15 @@ final class UnlockTests: XCTestCase {
         try await wait(3) { model.paid }
         XCTAssertFalse(model.paid)
         XCTAssertEqual(unlock.status, .ready(price: "$4.99"), "they can try again")
+        // Asking Apple again, the way Restore and the next opening do, must not start it either.
+        for _ in 0..<10 {
+            await unlock.check()
+            XCTAssertFalse(model.paid, "a refused purchase started the plan")
+            try await Task.sleep(for: .seconds(0.5))
+        }
+        let next = AppModel()
+        await Unlock(next).check()
+        XCTAssertFalse(next.paid, "a refused purchase started the plan at the next opening")
     }
 
     func testAnInterruptedPaymentFinishesOnce() async throws {

@@ -58,7 +58,7 @@ enum WindowButtons {
 extension View {
     /// Keeps scrolling text from showing through the clock, and the top of the page clear of an iPad's window buttons.
     func clockCover(_ fill: Color) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1 + WindowButtons.height).background { fill.ignoresSafeArea(edges: .top) } }
+        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1 + WindowButtons.height).background { fill.ignoresSafeArea(edges: [.top, .horizontal]) } }
     }
 }
 

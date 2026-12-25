@@ -1,4 +1,4 @@
-newagain
+newagain buyingagain languages languagesnext
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -8,3 +8,4 @@ The last two repeats on iOS 27 wait until the simulator's own notification and H
 The Mac run now waits until the iOS 27 simulator itself says its notification service has started.
 Next: the last Apple Health repeat, then every screen in the other languages and in Arabic.
 On iOS 27 Apple's Health page keeps its buttons out of sight at first, so the test scrolls for them.
+A purchase a parent refused never starts the plan, also on iOS 27, where Apple still hands it over.

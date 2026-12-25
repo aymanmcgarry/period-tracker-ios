@@ -32,6 +32,8 @@ final class PlusTests: XCTestCase {
         for status in [Plan.Status.active, .grace, .unknown] { XCTAssertNil(read(status, expires: 20, refunded: true, grace: 20)) }
     }
 
+    func testAParentSaidNo() { XCTAssertNil(read(.refused, expires: 30)) }
+
     func testOffline() {
         XCTAssertEqual(read(.unknown, expires: 5)?.isOn(at: now), true)
         XCTAssertEqual(read(.unknown, expires: -2)?.isOn(at: now), true, "it probably renewed")

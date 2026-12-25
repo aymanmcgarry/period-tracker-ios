@@ -13,7 +13,7 @@ struct Plan: Codable, Equatable {
 
     func isOn(at now: Date) -> Bool { now < until + (renews ? Self.leeway : 0) }
 
-    enum Status { case active, grace, retrying, expired, unknown }
+    enum Status { case active, grace, retrying, expired, refused, unknown }
 
     /// Turns Apple's answer into a plan, or nothing when it has ended.
     static func read(expires: Date, refunded: Bool, status: Status, graceEnds: Date?, renews: Bool, now: Date) -> Plan? {
@@ -21,7 +21,7 @@ struct Plan: Codable, Equatable {
         switch status {
         case .active: return Plan(until: max(expires, now), renews: renews)
         case .grace: return Plan(until: max(graceEnds ?? expires, now), renews: renews, paymentProblem: true)
-        case .retrying, .expired: return nil
+        case .retrying, .expired, .refused: return nil
         case .unknown:
             let plan = Plan(until: expires, renews: renews)
             return plan.isOn(at: now) ? plan : nil
