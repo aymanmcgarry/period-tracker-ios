@@ -376,5 +376,11 @@ final class TourTests: Robot {
         app.buttons["Calendar"].tap()
         sleep(1)
         picture("42-big-text-calendar")
+        app.buttons["Today"].tap()
+        for _ in 0..<4 where !app.buttons["My period started"].isHittable { app.swipeUp() }
+        app.buttons["My period started"].tap()
+        need(app.staticTexts["When did it start?"])
+        sleep(1)
+        picture("42-big-text-log-the-start")
     }
 }

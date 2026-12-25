@@ -4,6 +4,7 @@ import SwiftUI
 struct StartSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
     @State private var picked: Day?
     @State private var other = false
     @State private var problem: String?
@@ -12,7 +13,9 @@ struct StartSheet: View {
     var body: some View {
         let today = model.today, day = picked ?? today
         SheetPage(title: "When did it start?") {
-            HStack(spacing: 10) {
+            // Side by side there is no room for very large letters.
+            let row = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            row {
                 chip(Words.atStart(Words.weekday(today - 1)), Words.short(today - 1), on: !other && day == today - 1) { other = false; picked = today - 1 }
                 chip("Today", Words.short(today), on: !other && day == today) { other = false; picked = today }
                 chip("Other", "Pick", on: other) { other = true; if day >= today - 1 { picked = today - 2 } }

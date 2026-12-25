@@ -7,8 +7,8 @@ final class UnlockTests: XCTestCase {
     private let on = Plan(until: .now + 20 * 86_400)
     private var shop: SKTestSession!
 
-    /// Waits for Apple's answer to arrive by itself, the way it does after a parent approves.
-    private func wait(_ seconds: TimeInterval = 10, until done: () -> Bool) async throws {
+    /// Waits for Apple's answer to arrive by itself, the way it does after a parent approves. On iOS 18 the simulator can take over 10 seconds.
+    private func wait(_ seconds: TimeInterval = 45, until done: () -> Bool) async throws {
         let deadline = Date.now + seconds
         while !done(), .now < deadline { try await Task.sleep(for: .seconds(0.3)) }
     }
