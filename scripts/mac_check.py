@@ -122,10 +122,12 @@ for model, version, runs in PLANS[plan]:
                       "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
             failed.append(name)
             # What the simulator itself did with a permission question or a page of Apple's that never came.
+            about = f'eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications"'
             with open(OUT / f"{name}-system.log", "w") as file:
-                subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "8m", "--info", "--style", "compact", "--predicate",
-                                f'eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process CONTAINS "usernotifications" OR process == "tccd" OR process CONTAINS "ealth")'],
-                               stdout=file, stderr=subprocess.STDOUT, timeout=300)
+                try:
+                    subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "6m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
+                except subprocess.TimeoutExpired:
+                    print("The simulator's log took too long")
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
         # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.
