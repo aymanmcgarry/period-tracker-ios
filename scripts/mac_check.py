@@ -112,6 +112,15 @@ for model, version, runs in PLANS[plan]:
     if version == "27.2":
         # It says it is ready while the parts that ask for permissions are still starting.
         time.sleep(90)
+        # The notification service starts last. In two runs it was ready seconds after a test had waited for its question in vain, so wait for its own word.
+        if any("testSetupReminder" in t or "testRefusing" in t or "/" not in t for tests in runs for t in tests):
+            began = time.time()
+            while time.time() - began < 720:
+                found = subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "20m", "--style", "compact", "--predicate", 'process == "SpringBoard" AND eventMessage CONTAINS "notificationSourcesDidInstall"'], capture_output=True, text=True).stdout
+                if "initialLoad=1" in found:
+                    break
+                time.sleep(20)
+            print(f"Notification service: {'ready' if 'initialLoad=1' in found else 'never said ready'} after {time.time() - began:.0f} s more", flush=True)
     sim("status_bar", device, "override", "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100", "--cellularMode", "active", "--cellularBars", "4", "--wifiBars", "3")
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
