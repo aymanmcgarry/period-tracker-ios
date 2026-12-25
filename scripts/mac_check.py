@@ -122,10 +122,10 @@ for model, version, runs in PLANS[plan]:
                       "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
             failed.append(name)
             # What the simulator itself did with a permission question or a page of Apple's that never came.
-            about = f'eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications"'
+            about = f'subsystem != "com.apple.dt.xctest" AND (eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications")'
             with open(OUT / f"{name}-system.log", "w") as file:
                 try:
-                    subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "6m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
+                    subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "12m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
                 except subprocess.TimeoutExpired:
                     print("The simulator's log took too long")
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)

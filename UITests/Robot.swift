@@ -47,6 +47,19 @@ class Robot: XCTestCase {
         button.tap()
     }
 
+    /// Taps "Continue" until Apple's notification question shows.
+    /// A new iOS 27 simulator can take three minutes to start its notification service and shows no question before that. The simulator's own log says when it is ready.
+    func askForNotifications(_ app: XCUIApplication, _ question: XCUIElement, line: UInt = #line) {
+        for _ in 0..<6 {
+            app.buttons["Continue"].tap()
+            if question.waitForExistence(timeout: 10) { return }
+            guard #available(iOS 27, *) else { break }
+            sleep(30)
+            if question.exists { return }
+        }
+        need(question, line: line)
+    }
+
     func need(_ element: XCUIElement, _ timeout: TimeInterval = 10, line: UInt = #line) {
         guard !element.waitForExistence(timeout: timeout) else { return }
         picture("99-failed-at-line-\(line)")

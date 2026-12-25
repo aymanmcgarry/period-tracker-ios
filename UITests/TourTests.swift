@@ -29,11 +29,8 @@ final class TourTests: Robot {
         need(app.staticTexts["Want a heads-up?"])
         sleep(1)
         picture("06-reminder-offer")
-        app.buttons["Continue"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
-        // A new iOS 27 simulator can lose the first request. People would tap again too.
-        if !allow.waitForExistence(timeout: 30) { app.buttons["Continue"].tap() }
-        need(allow, 60)
+        askForNotifications(app, allow)
         picture("07-iphone-asks")
         allow.tap()
         need(app.staticTexts["December"])

@@ -211,11 +211,8 @@ final class RefusalTests: Robot {
         app.buttons["Calendar"].tap()
         need(app.buttons["Continue"])
         sleep(1)
-        app.buttons["Continue"].tap()
         let no = dontAllow(XCUIApplication(bundleIdentifier: "com.apple.springboard"))
-        // A new iOS 27 simulator can lose the first request. People would tap again too.
-        if !no.waitForExistence(timeout: 30) { app.buttons["Continue"].tap() }
-        need(no, 60)
+        askForNotifications(app, no)
         no.tap()
         need(app.alerts.firstMatch)
         XCTAssertTrue(app.alerts.firstMatch.label.contains("iPhone Settings"))
