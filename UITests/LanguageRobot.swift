@@ -57,11 +57,9 @@ class LanguageRobot: Robot {
     func show(_ app: XCUIApplication, _ step: String) throws {
         sleep(1)
         picture("\(step)-\(region ?? language)")
-        // iPhones without a Home button show low sheets a little smaller, so everything there measures as cut off. The iPhone SE runs check those.
-        let isLowSheet = app.frame.height > 700 && ["10", "13", "15", "29", "30"].contains { step.hasPrefix($0) }
-        // Arabic letters are taller than their line, so whole words measure as cut off on the start sheet, the small picture of the doctor page and the drawn widgets. Those are looked at by eye.
-        let isTallScript = isArabic && ["13", "20", "21"].contains { step.hasPrefix($0) }
-        if !isLowSheet, !isTallScript { try app.performAccessibilityAudit(for: .textClipped) { issue in
+        // iOS 26 shows low sheets a little smaller, and the doctor page and the widgets are drawn small here, so everything on them measures as cut off. Those pictures are looked at by eye.
+        let isDrawnSmaller = ["10", "13", "15", "20", "21", "29", "30"].contains { step.hasPrefix($0) }
+        if !isDrawnSmaller { try app.performAccessibilityAudit(for: .textClipped) { issue in
             self.problems.append("\(step): cut off: \(issue.element?.label ?? issue.compactDescription)")
             return true
         } }

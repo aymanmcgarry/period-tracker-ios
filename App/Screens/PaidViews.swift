@@ -90,8 +90,10 @@ struct PayView: View {
             Text("Renews every month until you cancel. Logging and privacy stay free.")
                 .font(.text(13.5, .semibold, .footnote)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { links }
-                VStack(spacing: 0) { links }
+                HStack(spacing: 8) { firstLinks; lastLinks }
+                // Longer languages on a small iPhone.
+                Grid(horizontalSpacing: 24, verticalSpacing: 0) { GridRow { firstLinks }; GridRow { lastLinks } }
+                VStack(spacing: 0) { firstLinks; lastLinks }
             }
         }
         .frame(maxWidth: .infinity)
@@ -105,9 +107,12 @@ struct PayView: View {
         }
     }
 
-    @ViewBuilder private var links: some View {
+    @ViewBuilder private var firstLinks: some View {
         link("Not now") { dismiss() }
         link("Restore") { Task { await unlock.restore() } }
+    }
+
+    @ViewBuilder private var lastLinks: some View {
         link("Terms") { openURL(Links.terms) }
         link("Privacy") { showsPrivacy = true }
     }
