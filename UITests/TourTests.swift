@@ -31,7 +31,7 @@ final class TourTests: Robot {
         picture("06-reminder-offer")
         app.buttons["Continue"].tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
-        need(allow)
+        need(allow, 60)
         picture("07-iphone-asks")
         allow.tap()
         need(app.staticTexts["December"])
