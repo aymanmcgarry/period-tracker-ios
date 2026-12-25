@@ -138,12 +138,12 @@ final class TourTests: Robot {
         sleep(1)
         picture("16-look-further-ahead")
         ahead.tap()
-        if #available(iOS 26.3, *) {
-            // The simulator's App Store doesn't answer here, so this shows what people see offline.
-            need(app.buttons["Can’t reach the App Store. Try again"], 30)
+        let pay = app.buttons["Subscribe for $4.99 a month"]
+        if #available(iOS 26.3, *), !pay.waitForExistence(timeout: 30) {
+            // The App Store of newer simulators doesn't always answer. Then this shows what people see offline.
+            need(app.buttons["Can’t reach the App Store. Try again"])
             picture("17-paid-screen-offline")
         } else {
-            let pay = app.buttons["Subscribe for $4.99 a month"]
             need(pay, 20)
             need(app.descendants(matching: .any)["$4.99 a month"].firstMatch)
             sleep(1)

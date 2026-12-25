@@ -14,8 +14,6 @@ final class UnlockTests: XCTestCase {
     }
 
     private func newPhone() async throws -> (AppModel, Unlock) {
-        // Seen on 26.3 to 26.5 and on 27.2: the simulator's App Store never answers.
-        if #available(iOS 26.3, *) { throw XCTSkip("Test purchases only work on iOS 26.2 and older") }
         shop = try SKTestSession(configurationFileNamed: "Cyclamen")
         shop.resetToDefaultState()
         shop.disableDialogs = true
@@ -31,6 +29,8 @@ final class UnlockTests: XCTestCase {
         try Store.save(Saved())
         let model = AppModel(), unlock = Unlock(model)
         await unlock.fetchPrice()
+        // Seen on 26.3 to 26.5 and at times on 27.2: the simulator's App Store never answers.
+        if #available(iOS 26.3, *), unlock.status == .unreachable { throw XCTSkip("This simulator's App Store doesn't answer") }
         return (model, unlock)
     }
 

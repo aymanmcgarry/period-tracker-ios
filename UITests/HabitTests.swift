@@ -62,12 +62,10 @@ final class HabitTests: Robot {
         app.launchArguments = ["-today", "2026-12-25"]
         app.launch()
         need(app.staticTexts["Fertile window"], 30)
-        if #available(iOS 26.3, *) {
-            sleep(3)
-            XCTAssertFalse(app.buttons["Restore"].exists, "no price, so it stays away")
-            return
-        }
+        // Newer simulators don't always get a price, and without one it stays away.
+        if #available(iOS 26.3, *), !app.buttons["Restore"].waitForExistence(timeout: 10) { return }
         need(app.buttons["Restore"])
+        need(app.buttons["Subscribe for $4.99 a month"])
         sleep(1)
         picture("27-plan-by-itself")
         front(app, "Close").tap()
@@ -215,7 +213,8 @@ final class RefusalTests: Robot {
         sleep(1)
         app.buttons["Continue"].tap()
         let no = dontAllow(XCUIApplication(bundleIdentifier: "com.apple.springboard"))
-        need(no)
+        // A simulator that has just started can take a while to ask.
+        need(no, 60)
         no.tap()
         need(app.alerts.firstMatch)
         XCTAssertTrue(app.alerts.firstMatch.label.contains("iPhone Settings"))
@@ -257,7 +256,7 @@ final class RefusalTests: Robot {
         need(health)
         health.switches.firstMatch.exists ? health.switches.firstMatch.tap() : health.tap()
         let no = dontAllow(app)
-        need(no, 20)
+        need(no, 60)
         picture("61-health-asks")
         no.tap()
         need(app.alerts.firstMatch, 20)
