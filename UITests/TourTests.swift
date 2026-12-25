@@ -39,7 +39,7 @@ final class TourTests: Robot {
         picture("08-calendar-first-month")
         app.swipeUp()
         picture("08-calendar-older-card")
-        app.buttons["Add older periods"].firstMatch.tap()
+        front(app, "Add older periods").tap()
         need(row(app, "Tap them in"))
         sleep(1)
         picture("09-add-older")
@@ -73,6 +73,27 @@ final class TourTests: Robot {
         need(day)
         sleep(1)
         XCTAssertNotEqual(day.value as? String, "Period")
+    }
+
+    /// Scrolls the calendar bit by bit. The round buttons used to lie on top of the card and the days.
+    func testNothingLiesOnTopInTheCalendar() {
+        for (demo, card) in [("five", "Save a copy"), ("gap", "Add it"), ("one", "Add older periods")] {
+            let app = open("-demo", demo, "-today", "2026-12-24")
+            need(app.buttons["Calendar"], 30)
+            app.buttons["Calendar"].tap()
+            needMonthOnTop(app, "December")
+            var seen = false
+            for _ in 0..<8 {
+                let below = app.buttons["Today"].frame.minY
+                let buttons = app.buttons.allElementsBoundByIndex.filter { $0.frame.maxY < below && $0.frame.minY > 0 && $0.isHittable }.map { ($0.label, $0.frame.insetBy(dx: 1, dy: 1)) }
+                seen = seen || buttons.contains { $0.0 == card && $0.1.width > 100 }
+                for round in buttons where round.0 == "Add older periods" && round.1.width < 60 {
+                    for other in buttons where other.1 != round.1 { XCTAssertFalse(round.1.intersects(other.1), "\(round.0) lies on \(other.0)") }
+                }
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48)))
+            }
+            XCTAssertTrue(seen, "the card with \(card)")
+        }
     }
 
     func testDueLateAndLogging() {
@@ -286,6 +307,7 @@ final class TourTests: Robot {
         row(app, "New each month").tap()
         row(app, "Iris").tap()
         need(app.staticTexts["Renews every month until you cancel. Logging and privacy stay free."])
+        XCTAssertLessThan(app.staticTexts["One new flower color every month"].frame.minY, app.staticTexts["Every expected date, rougher further out"].frame.minY, "colors first")
         sleep(1)
         picture("17-paid-screen-from-colors")
     }

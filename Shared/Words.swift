@@ -5,14 +5,24 @@ enum Words {
     /// The language the app is showing, which can differ from the iPhone's region.
     static let locale: Locale = {
         let language = Bundle.main.preferredLocalizations.first ?? "en"
+        // The country decides which digits and month names Arabic uses.
+        if isArabic, Locale.current.language.languageCode == .arabic { return .current }
         return Locale(identifier: language.hasPrefix("en") ? "en_US" : language)
     }()
+    /// The app counts in the same months everywhere, also on iPhones set to the Islamic or another calendar.
+    static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return calendar
+    }()
+    static let comma = isArabic ? "، " : ", "
     private static let isEnglish = locale.identifier == "en_US"
 
     /// English keeps the exact pattern. Other languages put the same parts in their own order.
     private static func format(_ day: Day, _ pattern: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
+        formatter.calendar = calendar
         if isEnglish { formatter.dateFormat = pattern } else { formatter.setLocalizedDateFormatFromTemplate(pattern) }
         return formatter.string(from: day.date())
     }
@@ -42,6 +52,7 @@ enum Words {
         guard isEnglish else {
             let formatter = DateIntervalFormatter()
             formatter.locale = locale
+            formatter.calendar = calendar
             formatter.dateTemplate = "MMMd"
             return formatter.string(from: days.lowerBound.date(), to: days.upperBound.date())
         }
@@ -138,7 +149,9 @@ struct TodayWords: Equatable {
             title = say("Period due today"); detail = say("Could be a few days either way")
             label = say("Expected"); foot = say("Tap when it starts, today or later.")
         case .late(let days):
-            title = say(days, one: "1 day late", many: "{0} days late"); detail = say("This is common. Cycles shift.")
+            title = say(days, one: "1 day late", many: "{0} days late")
+            // Calming for the first week. After that it would be false comfort.
+            detail = days <= 7 ? say("This is common. Cycles shift.") : say("It may help to talk with a doctor.")
             label = say("Expected"); value = Words.long(next!); foot = say("If you could be pregnant, a test can tell you.")
         case .longAgo:
             title = say("Time to catch up"); detail = say("Add your latest dates to restart the estimates.")

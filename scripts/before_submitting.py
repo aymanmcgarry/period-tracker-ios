@@ -10,6 +10,8 @@ needed = {"contact address": r'contactAddress = "[^"@]+@[^"@]+\.[^"@]+"', "priva
 root = Path(__file__).resolve().parent.parent
 if 'MARKETING_VERSION": "1.0"' in (root / "scripts/make_project.py").read_text() and (root / "Shared/Localizable.xcstrings").exists():
     sys.exit("Version 1.0 is English only. Run python3 scripts/words.py off.")
+if 'MARKETING_VERSION": "1.0"' in (root / "scripts/make_project.py").read_text() and any("Alexandria" in p.read_text() for p in (root / "Config").glob("*.plist")):
+    sys.exit("Version 1.0 has no Arabic. Run python3 scripts/words.py off.")
 waiting = len(json.loads((root / "later/petal-colors.json").read_text()))
 if waiting < 2:
     sys.exit(f"Only {waiting} flower colors are waiting for the next monthly updates. Draw more first.")

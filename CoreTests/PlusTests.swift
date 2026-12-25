@@ -91,6 +91,14 @@ final class PlusTests: XCTestCase {
         }
     }
 
+    // MARK: Arabic
+
+    func testArabicCountsInSixWays() {
+        let forms = [0: "zero", 1: "one", 2: "two", 3: "few", 10: "few", 11: "many", 28: "many", 99: "many", 100: "other", 102: "other", 103: "few", 111: "many"]
+        for (count, form) in forms { XCTAssertEqual(arabicCount(count), form, "\(count)") }
+        XCTAssertEqual(digits(1024), "1024", "English keeps plain numbers")
+    }
+
     // MARK: Colors
 
     func testTheFirstVersionHasTwoColorsAndTheNewestIsLast() {

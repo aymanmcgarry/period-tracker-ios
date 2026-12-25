@@ -15,6 +15,7 @@ struct DoctorView: View {
             GeometryReader { space in
                 page.scaleEffect(space.size.width / DoctorPage.size.width, anchor: .topLeading)
             }
+            .environment(\.layoutDirection, .leftToRight)
             .aspectRatio(DoctorPage.size.width / DoctorPage.size.height, contentMode: .fit)
             .clipShape(.rect(cornerRadius: 6)).shadow(color: Theme.wine.opacity(0.3), radius: 14, y: 10)
             .padding(.top, 22)
@@ -45,24 +46,24 @@ struct DoctorPage: View {
     /// "Days noted: heavy flow 2, cramps 5", for the periods on the page.
     private func notesLine(from first: Day) -> String? {
         let counts = estimate.journal.counts(from: first)
-        let all = counts.flow.map { say("{0} flow {1}", $0.0.name, $0.1) } + counts.symptoms.map { "\($0.0.name) \($0.1)" }
-        return addsNotes && !all.isEmpty ? say("Days noted: {0}.", all.joined(separator: ", ")) : nil
+        let all = counts.flow.map { say("{0} flow {1}", $0.0.name, $0.1) } + counts.symptoms.map { "\($0.0.name) \(digits($0.1))" }
+        return addsNotes && !all.isEmpty ? say("Days noted: {0}.", all.joined(separator: Words.comma)) : nil
     }
 
     var body: some View {
         // Fewer rows when there are notes, so it stays one page.
         let periods = Array(estimate.journal.periods.suffix(addsNotes && estimate.journal.notes != nil ? 17 : 20))
         VStack(alignment: .leading, spacing: 0) {
-            Text("Menstrual history").font(.custom("EpilogueRoman-Bold", fixedSize: 28))
+            Text("Menstrual history").font(.fixedTitle(28))
             if let first = periods.first { Text(say("{0} to {1}", Words.dated(first.start), Words.dated(estimate.today))).font(face(14)).foregroundStyle(grey).padding(.top, 6) }
             row(["Start", "End", "Days", "Cycle"], bold: true).padding(.top, 22)
             ForEach(periods.reversed()) { period in
                 let cycle = estimate.cycles.first { $0.start == period.start }
-                row([Words.dated(period.start), period.end.map(Words.dated) ?? "Not over", period.length.map(String.init) ?? "",
-                     cycle.map { "\($0.length)\(estimate.suspectedGaps.contains($0) ? " *" : "")" } ?? "Now"])
+                row([Words.dated(period.start), period.end.map(Words.dated) ?? "Not over", period.length.map(digits) ?? "",
+                     cycle.map { "\(digits($0.length))\(estimate.suspectedGaps.contains($0) ? " *" : "")" } ?? "Now"])
             }
             if let shortest = estimate.shortest, let longest = estimate.longest {
-                Text(say("Recent cycles: {0} days, average {1}. Period: about {2}.", shortest == longest ? "\(shortest)" : say("{0} to {1}", shortest, longest), estimate.cycleLength, Words.days(estimate.periodDays)))
+                Text(say("Recent cycles: {0} days, average {1}. Period: about {2}.", shortest == longest ? digits(shortest) : say("{0} to {1}", shortest, longest), estimate.cycleLength, Words.days(estimate.periodDays)))
                     .font(face(14, bold: true)).padding(.top, 20)
             }
             if let first = periods.first, let noted = notesLine(from: first.start) {
@@ -75,10 +76,11 @@ struct DoctorPage: View {
         }
         .foregroundStyle(Color(hex: 0x1C1C1F)).padding(48)
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading).background(.white)
+        .environment(\.layoutDirection, isArabic ? .rightToLeft : .leftToRight)
     }
 
     private let grey = Color(hex: 0x55525A)
-    private func face(_ size: CGFloat, bold: Bool = false) -> Font { .custom(bold ? "HankenGrotesk-Bold" : "HankenGrotesk-Medium", fixedSize: size) }
+    private func face(_ size: CGFloat, bold: Bool = false) -> Font { .fixedText(size, bold ? .bold : .medium) }
 
     private func row(_ cells: [String], bold: Bool = false) -> some View {
         VStack(spacing: 0) {

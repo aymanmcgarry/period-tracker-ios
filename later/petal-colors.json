@@ -20,7 +20,8 @@
    "it": "Camelia",
    "ko": "동백",
    "zh-Hant": "山茶花",
-   "es": "Camelia"
+   "es": "Camelia",
+   "ar": "الكاميليا"
   }
  },
  {
@@ -44,7 +45,8 @@
    "it": "Narciso",
    "ko": "수선화",
    "zh-Hant": "水仙",
-   "es": "Narciso"
+   "es": "Narciso",
+   "ar": "النرجس"
   }
  },
  {
@@ -68,7 +70,8 @@
    "it": "Tulipano",
    "ko": "튤립",
    "zh-Hant": "鬱金香",
-   "es": "Tulipán"
+   "es": "Tulipán",
+   "ar": "التوليب"
   }
  },
  {
@@ -92,7 +95,8 @@
    "it": "Papavero",
    "ko": "양귀비",
    "zh-Hant": "罌粟花",
-   "es": "Amapola"
+   "es": "Amapola",
+   "ar": "الخشخاش"
   }
  },
  {
@@ -116,7 +120,8 @@
    "it": "Ortensia",
    "ko": "수국",
    "zh-Hant": "繡球花",
-   "es": "Hortensia"
+   "es": "Hortensia",
+   "ar": "الكوبية"
   }
  }
 ]

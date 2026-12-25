@@ -80,6 +80,18 @@ final class AppTests: XCTestCase {
     }
 
     /// Someone with an EU App Store never sees a fertile date, and gets their own choice back if they move.
+    func testALongDelayGetsNoFalseComfort() {
+        var journal = Journal()
+        journal.usualLength = 28
+        try? journal.save(Period(start: Day(2026, 12, 12), end: Day(2026, 12, 16)), today: Day(2026, 12, 24))
+        let expected = Estimate(journal, today: Day(2026, 12, 24)).nextPeriod!
+        for late in 1...60 {
+            let words = TodayWords(Estimate(journal, today: expected + late))
+            XCTAssertTrue(words.title.contains("late"), words.title)
+            XCTAssertEqual(words.detail, late <= 7 ? "This is common. Cycles shift." : "It may help to talk with a doctor.", "\(late) days late")
+        }
+    }
+
     func testTheEUVersionHasNoFertileWindow() {
         let model = filled()
         model.noteStore("DEU")

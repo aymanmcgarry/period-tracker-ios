@@ -7,6 +7,7 @@ struct StartSheet: View {
     @State private var picked: Day?
     @State private var other = false
     @State private var problem: String?
+    var saved: (Period) -> Void = { _ in }
 
     var body: some View {
         let today = model.today, day = picked ?? today
@@ -21,7 +22,7 @@ struct StartSheet: View {
         } bottom: {
             Button("Save start date") {
                 problem = model.save(Period(start: day))
-                if problem == nil { dismiss() }
+                if problem == nil { saved(Period(start: day)); dismiss() }
             }
             .buttonStyle(BigButton())
             Button("Cancel") { dismiss() }.buttonStyle(QuietButton())
@@ -33,7 +34,7 @@ struct StartSheet: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Text(say(top)).font(.text(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(say(bottom)).font(.title(21, .headline)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
+                Text(say(bottom)).font(.title(21, .headline)).tight(-0.4).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 74).padding(.horizontal, 6)
             .background(on ? Theme.red : Theme.pink, in: .rect(cornerRadius: 20)).foregroundStyle(on ? .white : Theme.ink)
@@ -185,7 +186,7 @@ struct SheetPage<Content: View, Bottom: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(say(title)).font(.title(30)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                    Text(say(title)).font(.title(30)).tight(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                     if let detail { Text(say(detail)).font(.text(18)).foregroundStyle(Theme.soft) }
                 }
                 .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)

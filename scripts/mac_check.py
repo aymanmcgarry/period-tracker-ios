@@ -19,6 +19,9 @@ ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTe
 REFUSE = [UI + "RefusalTests"]
 RANDOM = [UI + "RandomTests"]
 LANGUAGES = [UI + "LanguageTests/test" + n for n in ("Spanish", "Portuguese", "Japanese", "German", "French", "SpanishInSpain", "Italian", "Korean", "Chinese")]
+# Every screen in Arabic, then the main ones in the Emirates' digits, in the largest letters and in the dark.
+ARABIC = [UI + "ArabicTests/test" + n for n in ("EveryStep", "TheOtherScreens", "OutsideTheArabStores", "TheEmirates", "TheLargestLetters")]
+ARABIC_DARK = [UI + "ArabicTests/testTheEmirates"]
 DARK = [UI + "DarkTests"]
 
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
@@ -35,6 +38,8 @@ PLANS = {
     # On the smallest screen, where long words are cut off first.
     "languages": [("iPhone SE (3rd generation)", "26.2", [LANGUAGES[:4]])],
     "languagesnext": [("iPhone SE (3rd generation)", "26.2", [LANGUAGES[4:]])],
+    "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
+    "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -85,7 +90,7 @@ plan = sys.argv[1]
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
-if plan.startswith("languages"):
+if plan.startswith("languages") or plan.endswith("arabic"):
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
@@ -104,7 +109,7 @@ for model, version, runs in PLANS[plan]:
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
         sim("uninstall", device, BUNDLE)
-        sim("ui", device, "appearance", "dark" if tests is DARK else "light")
+        sim("ui", device, "appearance", "dark" if tests in (DARK, ARABIC_DARK) else "light")
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "420",
                       "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
             failed.append(name)

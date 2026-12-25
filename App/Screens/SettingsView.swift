@@ -152,7 +152,7 @@ struct SettingsView: View {
                         line
                         link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
                         line
-                        label("Add a widget", "Hold your Home Screen, then tap Edit and Add Widget.").frame(minHeight: 58)
+                        label("Add a widget", "Hold your Home Screen, tap Edit, then Add Widget, and search Cyclamen.").frame(minHeight: 58)
                     } else {
                         link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
                         line
@@ -221,7 +221,7 @@ struct SettingsView: View {
 
     private func link(_ title: String, _ detail: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack { label(title, detail); Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.soft) }
+            HStack { label(title, detail); Image(systemName: "chevron.forward").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.soft) }
                 .frame(minHeight: 52).contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -260,7 +260,7 @@ struct HowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
+        Page(symbol: "chevron.backward", label: "Back", leading: true, close: { dismiss() }) {
             Headline("How estimates work")
             VStack(alignment: .leading, spacing: 18) {
                 part("Next period", "Your last start date plus your average cycle, from up to six recent cycles.")
@@ -280,7 +280,7 @@ struct HowView: View {
 
     private func part(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(say(title)).font(.title(19, .headline)).tracking(-0.3).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text(say(title)).font(.title(19, .headline)).tight(-0.3).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             Text(say(text)).font(.text(16)).foregroundStyle(Theme.soft)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -290,7 +290,7 @@ struct HowView: View {
 struct PrivacyView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { dismiss() }) {
+        Page(symbol: "chevron.backward", label: "Back", leading: true, close: { dismiss() }) {
             Headline("Privacy")
             VStack(alignment: .leading, spacing: 16) {
                 text("We collect nothing. There is no account, no server, no ads and no tracking. What you log never leaves this iPhone unless you send it somewhere.")

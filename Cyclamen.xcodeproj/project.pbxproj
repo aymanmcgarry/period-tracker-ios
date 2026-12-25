@@ -439,7 +439,7 @@
 			buildConfigurationList = "F4AA72DFA4BF3299CDD7CE70";
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = "en";
-			knownRegions = ("en", "Base", "es-MX", "pt-BR", "ja", "de", "fr", "es", "it", "ko", "zh-Hant");
+			knownRegions = ("en", "Base", "es-MX", "pt-BR", "ja", "de", "fr", "es", "it", "ko", "zh-Hant", "ar");
 			mainGroup = "50A0C24BC240259233E3471D";
 			productRefGroup = "86024CAD1E83101D97359D73";
 			projectDirPath = "";

@@ -11,6 +11,8 @@ struct TodayView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.requestReview) private var requestReview
     @State private var justEnded = false
+    /// A start saved a moment ago, which one tap takes back.
+    @State private var justStarted: Period?
     let justOpened: Bool
 
     enum Sheet: Identifiable, Hashable {
@@ -33,7 +35,7 @@ struct TodayView: View {
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(words.title).font(.title(33)).tracking(-1).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                        Text(words.title).font(.title(33)).tight(-1).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
                         Text(words.detail).font(.text(18)).foregroundStyle(Theme.onMagenta)
                         if !words.label.isEmpty {
                             Rectangle().fill(Color(hex: 0xF06BAC)).frame(height: 1.5).padding(.top, 14).padding(.bottom, 10)
@@ -55,8 +57,12 @@ struct TodayView: View {
                         .buttonStyle(QuietButton(ink: .white)).padding(.horizontal, 28).padding(.top, 4)
                         .accessibilityValue(isNoted ? "Saved" : "")
                     }
-                    Text(words.foot).font(.text(14, .medium, .footnote)).foregroundStyle(Theme.onMagenta).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity).padding(.horizontal, 28).padding(.top, 4).padding(.bottom, 12)
+                    if let started = justStarted, started == model.journal.last {
+                        undo(started)
+                    } else {
+                        Text(words.foot).font(.text(14, .medium, .footnote)).foregroundStyle(Theme.onMagenta).multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity).padding(.horizontal, 28).padding(.top, 4).padding(.bottom, 12)
+                    }
                 }
                 .frame(minHeight: space.size.height)
             }
@@ -66,7 +72,7 @@ struct TodayView: View {
         .sheet(item: $sheet, onDismiss: askForRating) { sheet in
             Group {
                 switch sheet {
-                case .start: StartSheet()
+                case .start: StartSheet { justStarted = $0 }
                 case .ended(let period): EndedSheet(period: period).onAppear { justEnded = true }
                 case .fix(let period): EditSheet(period: period)
                 case .first: AddPeriodSheet()
@@ -77,7 +83,27 @@ struct TodayView: View {
         }
         .fullScreenCover(isPresented: $showsSettings) { SettingsView() }
         .fullScreenCover(isPresented: $showsPlan) { PayView(cameByItself: true) { showsPlan = false } }
+        .onDisappear { justStarted = nil }
+        .onChange(of: phase) { if phase == .background { justStarted = nil } }
+        .task(id: justStarted) { if (try? await Task.sleep(for: .seconds(120))) != nil { justStarted = nil } }
         .task(id: phase == .active && !lock.isLocked) { if phase == .active, !lock.isLocked { await showPlanOnce() } }
+    }
+
+    private func undo(_ started: Period) -> some View {
+        Button { justStarted = nil; model.delete(started) } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { undoWords }
+                VStack(spacing: 2) { undoWords }
+            }
+            .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain).padding(.horizontal, 28).accessibilityElement(children: .ignore)
+        .accessibilityLabel(say("Undo")).accessibilityHint(say("Tapped by mistake?")).accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private var undoWords: some View {
+        Text("Tapped by mistake?").font(.text(14, .medium, .footnote))
+        Text("Undo").font(.text(15, .bold, .footnote)).underline()
     }
 
     /// Only after the "Saved" page, so never in setup, on opening, or near the price.
@@ -94,8 +120,8 @@ struct TodayView: View {
             flower(estimate)
             VStack(spacing: 0) {
                 if let day = estimate.cycleDay, estimate.moment != .longAgo {
-                    Text("\(day)").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.095)).tracking(-1)
-                    Text("day").font(.custom("EpilogueRoman-Bold", fixedSize: side * 0.036)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(digits(day)).font(.fixedTitle(side * 0.095)).tight(-1)
+                    Text("day").font(.fixedTitle(side * 0.036)).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
             .foregroundStyle(.white).frame(width: side * 0.23, height: side * 0.23).background(Theme.magenta, in: .circle)

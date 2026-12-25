@@ -21,11 +21,11 @@ struct DatesView: View {
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                     Spacer()
-                    CircleButton(symbol: "chevron.left", label: "Month before") { shown = shown.advanced(by: -1) }
+                    CircleButton(symbol: "chevron.backward", label: "Month before") { shown = shown.advanced(by: -1) }
                         .disabled(shown <= Month(model.today)).opacity(shown <= Month(model.today) ? 0.35 : 1)
-                    CircleButton(symbol: "chevron.right", label: "Month after") { if shown < last { shown = shown.advanced(by: 1) } else if !model.paid { pays = true } }
+                    CircleButton(symbol: "chevron.forward", label: "Month after") { if shown < last { shown = shown.advanced(by: 1) } else if !model.paid { pays = true } }
                         .disabled(shown >= last && model.paid).opacity(shown >= last && model.paid ? 0.35 : 1)
                 }
                 WeekdayRow()
@@ -40,7 +40,7 @@ struct DatesView: View {
     private func cell(_ day: Day, _ mark: Estimate.Mark) -> some View {
         let on = dates?.contains(day) ?? false, isPeriod = mark == .logged || mark == .expected
         return Button { picked.tap(day) } label: {
-            Text("\(day.parts.day)").font(.text(17, .bold)).foregroundStyle(on ? .white : isPeriod ? Theme.onExpected : day < model.today ? Theme.soft.opacity(0.6) : Theme.ink)
+            Text(digits(day.parts.day)).font(.text(17, .bold)).foregroundStyle(on ? .white : isPeriod ? Theme.onExpected : day < model.today ? Theme.soft.opacity(0.6) : Theme.ink)
                 .frame(width: 37, height: 37)
                 .background { if on { Circle().fill(Theme.wine) } }
                 .background { if isPeriod { Drop().fill(Theme.expected).overlay(Drop().stroke(Theme.onExpected.opacity(0.55), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))) } }
@@ -55,7 +55,7 @@ struct DatesView: View {
         let clear = words.offersOthers ? estimate.clearDates(near: dates, through: last.last) : []
         return VStack(alignment: .leading, spacing: 8) {
             Text(Words.range(dates)).font(.text(16, .bold)).foregroundStyle(Theme.accent)
-            Text(words.title).font(.title(26)).tracking(-0.7).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text(words.title).font(.title(26)).tight(-0.7).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             Text(words.detail).font(.text(16.5)).foregroundStyle(Theme.soft)
             if !clear.isEmpty {
                 Text("Nearest dates that look clear").font(.text(16, .bold)).foregroundStyle(Theme.ink).padding(.top, 6)

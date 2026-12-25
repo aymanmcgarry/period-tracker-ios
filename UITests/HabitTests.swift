@@ -123,6 +123,31 @@ final class HabitTests: Robot {
         need(app.buttons["My period ended"])
     }
 
+    /// One tap takes back a start logged by mistake, and the offer doesn't stay around.
+    func testAWrongStartIsUndoneInOneTap() {
+        let app = open("-demo", "five", "-today", "2027-01-09")
+        need(app.buttons["My period started"], 30)
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        app.buttons["Save start date"].tap()
+        need(app.staticTexts["Day 1 of your period"])
+        sleep(1)
+        picture("14-undo")
+        front(app, "Undo").tap()
+        need(app.staticTexts["Period due today"])
+        XCTAssertFalse(app.buttons["Undo"].exists)
+
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        app.buttons["Save start date"].tap()
+        need(app.buttons["Undo"])
+        app.buttons["Calendar"].tap()
+        need(app.buttons["Saturday, January 9, today"])
+        app.buttons["Today"].tap()
+        need(app.staticTexts["Day 1 of your period"])
+        XCTAssertFalse(app.buttons["Undo"].exists, "still there after leaving Today")
+    }
+
     func testDeleteEverythingAsksOnceAndStartsOver() {
         let app = open("-demo", "five", "-today", "2026-12-24")
         need(app.buttons["Settings"], 30)

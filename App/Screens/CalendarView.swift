@@ -29,10 +29,16 @@ struct CalendarView: View {
                 LazyVStack(alignment: .leading, spacing: 26) {
                     ForEach(Month.list(from: first, through: last), id: \.self) { month in
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
-                                .font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                                .lineLimit(1).minimumScaleFactor(0.5).padding(.trailing, month == now ? model.paid ? 108 : 54 : 0)
-                                .frame(minHeight: 44, alignment: .leading)
+                            HStack(spacing: 10) {
+                                Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
+                                    .font(.title(31)).tight(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                                    .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                // Beside the name of the month, so they scroll along and never lie on top of a day or another button.
+                                if month == now {
+                                    if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
+                                    CircleButton(symbol: "plus", label: "Add older periods", fill: Theme.card) { cover = .older }
+                                }
+                            }
                             WeekdayRow()
                             MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
                             if month == now {
@@ -62,13 +68,6 @@ struct CalendarView: View {
             }
         }
         .clockCover(Theme.screen)
-        .overlay(alignment: .topTrailing) {
-            HStack(spacing: 10) {
-                if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
-                CircleButton(symbol: "plus", label: "Add older periods", fill: Theme.card) { cover = .older }
-            }
-            .padding(.trailing, 24).padding(.top, 8)
-        }
         .safeAreaInset(edge: .bottom, spacing: 0) { legend }
         .background(Theme.screen.ignoresSafeArea())
         .sheet(item: $sheet) { sheet in
@@ -96,7 +95,7 @@ struct CalendarView: View {
         return Button {
             if let period = model.journal.period(on: day, today: model.today) { sheet = .edit(period, day) } else { sheet = .add(day) }
         } label: {
-            Text("\(day.parts.day)").font(.text(17, .bold))
+            Text(digits(day.parts.day)).font(.text(17, .bold))
                 .foregroundStyle(mark == .logged ? .white : mark == .expected ? Theme.onExpected : mark == .fertile ? Theme.wine : day > model.today ? Theme.soft : Theme.ink)
                 .frame(width: 37, height: 37)
                 .background {
@@ -113,7 +112,7 @@ struct CalendarView: View {
         }
         .buttonStyle(DayButton()).disabled(day > model.today)
         .accessibilityLabel(isToday ? say("{0}, today", Words.atStart(Words.full(day))) : Words.atStart(Words.full(day)))
-        .accessibilityValue([mark == .logged ? say("Period") : mark == .expected ? say("Period expected") : mark == .fertile ? say("Fertile, estimated") : nil, isNoted ? say("Has a note") : nil].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityValue([mark == .logged ? say("Period") : mark == .expected ? say("Period expected") : mark == .fertile ? say("Fertile, estimated") : nil, isNoted ? say("Has a note") : nil].compactMap { $0 }.joined(separator: Words.comma))
         .accessibilityHint(day > model.today ? "" : mark == .logged ? "Change or delete" : "Add a period")
     }
 
@@ -154,7 +153,7 @@ struct CalendarView: View {
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.soft)
+                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.soft)
             }
             .padding(14).background(Theme.card, in: .rect(cornerRadius: 24))
         }
@@ -178,7 +177,7 @@ struct CalendarView: View {
 
     private func suggestion(_ title: String, _ text: String, yes: String, _ accept: @escaping () -> Void, no: String, _ decline: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(say(title)).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+            Text(say(title)).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
             Text(say(text)).font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
             Button(say(yes), action: accept).buttonStyle(BigButton()).padding(.top, 6)
             Button(say(no), action: decline).buttonStyle(QuietButton())
@@ -242,7 +241,7 @@ struct OlderView: View {
                 Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 50, height: 50).background(Theme.magenta, in: .rect(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(say(title)).font(.title(19, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(say(title)).font(.title(19, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                     Text(say(detail)).font(.text(15.5)).foregroundStyle(Theme.soft)
                 }
                 .multilineTextAlignment(.leading)

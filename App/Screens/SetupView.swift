@@ -34,7 +34,7 @@ struct SetupView: View {
                 Theme.magenta.ignoresSafeArea()
                 Flower.plain.frame(width: side, height: side).position(x: space.size.width / 2, y: space.size.height * 0.28)
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Know where you are in your cycle").font(.title(39, .largeTitle)).tracking(-1.3).foregroundStyle(.white)
+                    Text("Know where you are in your cycle").font(.title(39, .largeTitle)).tight(-1.3).foregroundStyle(.white)
                         .accessibilityAddTraits(.isHeader)
                     Text("Log two dates a month. Everything stays on this iPhone.").font(.text(18)).foregroundStyle(Theme.onMagenta)
                     Button("Add my last period") { answers.step = .dates }.buttonStyle(BigButton(.white, Theme.magenta)).padding(.top, 34)
@@ -73,13 +73,13 @@ struct SetupView: View {
     }
 
     private var usualLength: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .dates }) {
+        Page(symbol: "chevron.backward", label: "Back", leading: true, close: { answers.step = .dates }) {
             Headline("How long is your cycle, usually?", "From the first day of one period to the first day of the next.")
             HStack {
                 CircleButton(symbol: "minus", label: "Shorter", size: 64) { answers.length = max(20, answers.length - 1) }
                 Spacer()
                 VStack(spacing: 0) {
-                    Text("\(answers.length)").font(.title(104, .largeTitle)).tracking(-5).foregroundStyle(Theme.accent).contentTransition(.numericText())
+                    Text(digits(answers.length)).font(.title(104, .largeTitle)).tight(-5).foregroundStyle(Theme.accent).contentTransition(.numericText())
                     Text("days").font(.text(18, .semibold)).foregroundStyle(Theme.ink)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -101,7 +101,7 @@ struct SetupView: View {
     private func afterLength() { if model.mayShowFertileWindow { answers.step = .fertile } else { finish() } }
 
     private var fertile: some View {
-        Page(symbol: "chevron.left", label: "Back", leading: true, close: { answers.step = .length }) {
+        Page(symbol: "chevron.backward", label: "Back", leading: true, close: { answers.step = .length }) {
             Headline("Show your fertile window?")
             VStack(spacing: 12) {
                 choice("Yes, show it", "Six estimated days between two periods", true)
@@ -119,7 +119,7 @@ struct SetupView: View {
         return Button { answers.showsFertile = value } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(say(title)).font(.title(21, .headline)).tracking(-0.4)
+                    Text(say(title)).font(.title(21, .headline)).tight(-0.4)
                     Text(say(detail)).font(.text(16))
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -175,10 +175,10 @@ struct PeriodPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                 Spacer()
-                CircleButton(symbol: "chevron.left", label: "Month before") { shown = shown.advanced(by: -1) }
-                CircleButton(symbol: "chevron.right", label: "Month after") { shown = shown.advanced(by: 1) }
+                CircleButton(symbol: "chevron.backward", label: "Month before") { shown = shown.advanced(by: -1) }
+                CircleButton(symbol: "chevron.forward", label: "Month after") { shown = shown.advanced(by: 1) }
                     .disabled(shown >= Month(latest)).opacity(shown >= Month(latest) ? 0.35 : 1)
             }
             WeekdayRow()
@@ -199,7 +199,7 @@ struct PeriodPicker: View {
         let on = picked.start.map { $0 <= day && day <= (picked.end ?? $0) } ?? false
         let isLogged = logged.contains { $0.start <= day && day <= ($0.end ?? latest) }
         return Button { picked.tap(day) } label: {
-            Text("\(day.parts.day)").font(.text(17, .bold)).foregroundStyle(on ? .white : isLogged ? Theme.onExpected : day <= latest ? Theme.ink : Theme.soft.opacity(0.6))
+            Text(digits(day.parts.day)).font(.text(17, .bold)).foregroundStyle(on ? .white : isLogged ? Theme.onExpected : day <= latest ? Theme.ink : Theme.soft.opacity(0.6))
                 .frame(width: 39, height: 39).background(on ? Theme.red : isLogged ? Theme.expected : .clear, in: .circle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
         }

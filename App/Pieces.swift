@@ -67,7 +67,7 @@ struct Page<Content: View, Bottom: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     if leading { button }
-                    if let title { Text(say(title)).font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).padding(.top, 4).accessibilityAddTraits(.isHeader) }
+                    if let title { Text(say(title)).font(.title(31)).tight(-0.9).foregroundStyle(Theme.ink).padding(.top, 4).accessibilityAddTraits(.isHeader) }
                     Spacer()
                     if !leading { button }
                 }
@@ -104,7 +104,7 @@ struct Headline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(say(title)).font(.title(33)).tracking(-1).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text(say(title)).font(.title(33)).tight(-1).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             if let detail { Text(say(detail)).font(.text(18)).foregroundStyle(Theme.soft) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -117,7 +117,7 @@ struct Note: View {
     let text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            if let title { Text(say(title)).font(.title(19, .headline)).tracking(-0.3) }
+            if let title { Text(say(title)).font(.title(19, .headline)).tight(-0.3) }
             Text(say(text)).font(.text(16.5, title == nil ? .semibold : .medium))
         }
         .foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
@@ -155,7 +155,7 @@ struct DateField: View {
             Text(say(label)).font(.text(17, .semibold)).foregroundStyle(Theme.soft)
             Spacer()
             DatePicker(say(label), selection: Binding { day.date() } set: { day = Day($0) }, in: range.lowerBound.date(hour: 0)...range.upperBound.date(hour: 23), displayedComponents: .date)
-                .labelsHidden().tint(Theme.accent)
+                .labelsHidden().tint(Theme.accent).environment(\.calendar, Words.calendar)
         }
         .padding(.horizontal, 20).padding(.vertical, 10)
         .background(Theme.pink, in: .rect(cornerRadius: 20))
@@ -187,11 +187,7 @@ struct Drop: Shape {
 
 struct WeekdayRow: View {
     /// S M T W T F S, or 日 月 火 水 木 金 土
-    private static let letters: [String] = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Words.locale
-        return calendar.veryShortStandaloneWeekdaySymbols
-    }()
+    private static let letters = Words.calendar.veryShortStandaloneWeekdaySymbols
 
     var body: some View {
         let first = Calendar.current.firstWeekday - 1, letters = Self.letters

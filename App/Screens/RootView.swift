@@ -94,7 +94,7 @@ struct MainView: View {
                     VStack(spacing: 4) {
                         Image(systemName: symbol).font(.system(size: 21, weight: .semibold)).frame(height: 24)
                             .overlay(alignment: .topTrailing) {
-                                if item == .patterns, model.hasNewReport { Circle().fill(Theme.gold).frame(width: 9, height: 9).offset(x: 6, y: -2) }
+                                if item == .patterns, model.hasNewReport { Circle().fill(Theme.gold).frame(width: 9, height: 9).offset(x: isArabic ? -6 : 6, y: -2) }
                             }
                         Text(say(name)).font(.text(12, .bold, .caption))
                     }

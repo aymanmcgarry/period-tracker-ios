@@ -39,12 +39,26 @@ extension UIColor {
 
 extension Font {
     /// Epilogue, for headlines and numbers.
-    static func title(_ size: CGFloat, _ style: TextStyle = .title) -> Font { .custom("EpilogueRoman-Bold", size: size, relativeTo: style) }
+    static func title(_ size: CGFloat, _ style: TextStyle = .title) -> Font { .custom(titleName, size: size * titleScale, relativeTo: style) }
+    /// The same at a size that never changes, for widgets, pictures and the doctor page.
+    static func fixedTitle(_ size: CGFloat) -> Font { .custom(titleName, fixedSize: size * titleScale) }
+    /// Alexandria is wider than Epilogue.
+    private static let titleName = isArabic ? "Alexandria-Bold" : "EpilogueRoman-Bold", titleScale: CGFloat = isArabic ? 0.88 : 1
 
     enum Cut { case medium, semibold, bold }
     /// Hanken Grotesk, for everything else.
     static func text(_ size: CGFloat, _ weight: Cut = .medium, _ style: TextStyle = .body) -> Font {
-        let name = switch weight { case .medium: "HankenGrotesk-Medium"; case .semibold: "HankenGrotesk-SemiBold"; case .bold: "HankenGrotesk-Bold" }
-        return .custom(name, size: size, relativeTo: style)
+        .custom(name(weight), size: size, relativeTo: style)
     }
+    static func fixedText(_ size: CGFloat, _ weight: Cut) -> Font { .custom(name(weight), fixedSize: size) }
+
+    private static func name(_ weight: Cut) -> String {
+        let family = isArabic ? "ReadexPro" : "HankenGrotesk"
+        return switch weight { case .medium: "\(family)-Medium"; case .semibold: "\(family)-SemiBold"; case .bold: "\(family)-Bold" }
+    }
+}
+
+extension Text {
+    /// Closer letters for headlines. Arabic letters are joined, and spacing would tear them apart.
+    func tight(_ amount: CGFloat) -> Text { isArabic ? self : tracking(amount) }
 }

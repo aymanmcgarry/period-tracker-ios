@@ -3,13 +3,10 @@ import XCTest
 
 /// Walks through the app in each language, with a picture of every screen. The "languages" plan puts the translations in first.
 /// Buttons are found through the same list of sentences the app is built from.
-final class LanguageTests: Robot {
-    private var words: [String: [String: String]] = [:]
-    private var language = ""
+final class LanguageTests: LanguageRobot {
     /// The App Store each language is walked through with. In the EU ones the fertile window must not appear.
-    private var store: String { ["es-MX": "MEX", "pt-BR": "BRA", "ja": "JPN", "de": "DEU", "fr": "FRA", "es": "ESP", "it": "ITA", "ko": "KOR", "zh-Hant": "TWN"][language]! }
+    override var store: String { ["es-MX": "MEX", "pt-BR": "BRA", "ja": "JPN", "de": "DEU", "fr": "FRA", "es": "ESP", "it": "ITA", "ko": "KOR", "zh-Hant": "TWN"][language]! }
     private var isInEU: Bool { ["de", "fr", "es", "it"].contains(language) }
-    private var cut: [String] = []
 
     func testSpanish() throws { try walk("es-MX") }
     func testPortuguese() throws { try walk("pt-BR") }
@@ -21,42 +18,8 @@ final class LanguageTests: Robot {
     func testKorean() throws { try walk("ko") }
     func testChinese() throws { try walk("zh-Hant") }
 
-    private func say(_ english: String, _ values: String...) -> String {
-        var text = words[english]?[language] ?? "not translated: \(english)"
-        for (index, value) in values.enumerated() { text = text.replacingOccurrences(of: "{\(index)}", with: value) }
-        return text
-    }
-
-    private func start(_ arguments: String...) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = arguments + (arguments.contains("-store") ? [] : ["-store", store]) + ["-AppleLanguages", "(\(language))", "-AppleLocale", ["ja": "ja_JP", "de": "de_DE", "fr": "fr_FR", "es": "es_ES", "it": "it_IT", "ko": "ko_KR", "zh-Hant": "zh_TW"][language] ?? language.replacingOccurrences(of: "-", with: "_")]
-        app.launch()
-        return app
-    }
-
-    /// The name VoiceOver reads for a day, such as "Sábado, 12 de diciembre".
-    private func day(_ number: Int) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: language)
-        formatter.setLocalizedDateFormatFromTemplate("EEEEMMMMd")
-        let text = formatter.string(from: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: number, hour: 12))!)
-        return text.prefix(1).uppercased() + text.dropFirst()
-    }
-
-    private func show(_ app: XCUIApplication, _ step: String) throws {
-        sleep(1)
-        picture("\(step)-\(language)")
-        try app.performAccessibilityAudit(for: .textClipped) { issue in
-            self.cut.append("\(step): \(issue.element?.label ?? issue.compactDescription)")
-            return true
-        }
-    }
-
     private func walk(_ code: String) throws {
-        language = code
-        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "words", withExtension: "json"))
-        let all = try JSONDecoder().decode([String: [String: [String: String]]].self, from: Data(contentsOf: file))
-        words = try XCTUnwrap(all["app"])
+        try speak(code)
 
         var app = start("-fresh", "-today", "2026-12-24")
         need(app.buttons[say("Add my last period")], 30)
@@ -186,10 +149,6 @@ final class LanguageTests: Robot {
         sleep(3)
         try show(app, "21-widgets")
 
-        let list = XCTAttachment(string: cut.joined(separator: "\n"))
-        list.name = "cut-off-\(language)"
-        list.lifetime = .keepAlways
-        add(list)
-        XCTAssertTrue(cut.isEmpty, "\n" + cut.joined(separator: "\n"))
+        finish()
     }
 }

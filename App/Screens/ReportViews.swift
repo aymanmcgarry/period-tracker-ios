@@ -10,11 +10,11 @@ struct ReportCard: View {
             HStack(spacing: 16) {
                 ZStack {
                     flower
-                    Text("\(report.length)").font(.custom("EpilogueRoman-Bold", fixedSize: 21)).tracking(-0.6).foregroundStyle(Theme.ink)
+                    Text(digits(report.length)).font(.fixedTitle(21)).tight(-0.6).foregroundStyle(Theme.ink)
                 }
                 .frame(width: 116, height: 116).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(say(title)).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text(say(title)).font(.title(21, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                     Text(Words.range(report.start...report.end)).font(.text(15, .semibold, .subheadline)).foregroundStyle(Theme.soft)
                     Text(Words.days(report.length)).font(.text(18, .bold)).foregroundStyle(Theme.accent).padding(.top, 2)
                 }
@@ -70,12 +70,12 @@ struct ColorsView: View {
             }
             .padding(.top, 14).padding(.horizontal, -8)
         } bottom: { EmptyView() }
-        .fullScreenCover(isPresented: $pays) { PayView { pays = false } }
+        .fullScreenCover(isPresented: $pays) { PayView(isAboutColors: true) { pays = false } }
     }
 
     private func list(_ title: String, _ colors: [PetalColor]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(say(title)).font(.title(21, .headline)).tracking(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
+            Text(say(title)).font(.title(21, .headline)).tight(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(colors) { color in
                     if color != colors.first { Rectangle().fill(Theme.line).frame(height: 1.5) }

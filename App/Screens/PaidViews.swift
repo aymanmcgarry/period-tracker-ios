@@ -10,6 +10,8 @@ struct PayView: View {
     @State private var showsPrivacy = false
     @State private var settled = false
     var cameByItself = false
+    /// Opened from the flower colors, so they come first here.
+    var isAboutColors = false
     /// What to open once the plan is on.
     let unlocked: () -> Void
 
@@ -19,7 +21,7 @@ struct PayView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Cyclamen Plus").font(.text(16, .bold)).foregroundStyle(Theme.gold)
-                        Text("Plan the year ahead").font(.title(29)).tracking(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Text("Plan the year ahead").font(.title(29)).tight(-0.9).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     }
                     Spacer()
                     CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
@@ -27,10 +29,11 @@ struct PayView: View {
                 .padding(.top, 8).padding(.bottom, 14)
                 months
                 VStack(alignment: .leading, spacing: 12) {
+                    if isAboutColors { gain("camera.macro", "One new flower color every month") }
                     gain("calendar", "Every expected date, rougher further out")
                     gain("square.grid.2x2.fill", "Widgets, and patterns in your cycles")
                     gain("chart.bar.fill", "A report after each cycle")
-                    gain("camera.macro", "One new flower color every month")
+                    if !isAboutColors { gain("camera.macro", "One new flower color every month") }
                 }
                 .padding(.top, 18)
                 if size.isAccessibilitySize { offer.padding(.top, 24) }
@@ -56,7 +59,7 @@ struct PayView: View {
             ForEach(0..<12, id: \.self) { index in
                 let month = start.advanced(by: index)
                 VStack(spacing: -2) {
-                    Flower.plain
+                    Flower.whole(isAboutColors ? .newest : .cyclamen)
                     // The next period's date is free, so it is the only one that shows here.
                     Text(next.map { Month($0) == month } ?? false ? Words.short(next!) : Words.atStart(Words.shortMonth(month))).font(.text(14, .bold, .footnote))
                 }
@@ -77,7 +80,7 @@ struct PayView: View {
         VStack(spacing: 0) {
             if case .ready(let price) = unlock.status {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(price).font(.title(34)).tracking(-1)
+                    Text(price).font(.title(34)).tight(-1)
                     Text("a month").font(.text(18, .bold))
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel(say("{0} a month", price))
@@ -121,11 +124,11 @@ struct YearView: View {
     var body: some View {
         let months = (1...12).map { Month(model.today).advanced(by: $0) }
         let ahead = model.estimate.ahead(through: months[11].last)
-        let title = months[0].year == months[11].year ? String(months[0].year) : say("{0} to {1}", months[0].year, months[11].year)
+        let title = months[0].year == months[11].year ? digits(months[0].year) : say("{0} to {1}", months[0].year, months[11].year)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    Text(title).font(.title(33)).tracking(-1).accessibilityAddTraits(.isHeader)
+                    Text(title).font(.title(33)).tight(-1).accessibilityAddTraits(.isHeader)
                     Spacer()
                     CircleButton(symbol: "xmark", label: "Close", fill: Color(hex: 0x6B0A40), ink: .white) { dismiss() }
                 }
@@ -136,7 +139,7 @@ struct YearView: View {
                     ForEach(Array(months.enumerated()), id: \.element) { index, month in
                         let starts = ahead.map(\.period.lowerBound).filter { Month($0) == month }
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { String($0.parts.day) }.joined(separator: " & "))).font(.text(15, .bold))
+                            Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
                             dots(month, ahead.map(\.period), strength: 1 - Double(index) * 0.05)
                         }
                         .accessibilityElement(children: .ignore)
@@ -173,7 +176,7 @@ struct PatternsView: View {
         let estimate = model.estimate
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Your patterns").font(.title(31)).tracking(-0.9).foregroundStyle(Theme.ink).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
+                Text("Your patterns").font(.title(31)).tight(-0.9).foregroundStyle(Theme.ink).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
                 if !model.paid { locked } else if estimate.used.isEmpty { empty } else { content(estimate) }
             }
             .padding(.horizontal, 28).padding(.top, 8).padding(.bottom, 24)
@@ -199,7 +202,7 @@ struct PatternsView: View {
             Text("Part of Cyclamen Plus. Your dates stay free to see and change in Calendar.").font(.text(15)).foregroundStyle(Theme.soft)
             if !model.journal.periods.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Seeing a doctor?").font(.title(20, .headline)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Text("Seeing a doctor?").font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
                     Text("Your dates on one clean page, free to share or print.").font(.text(16)).foregroundStyle(Theme.soft)
                     Button("Page for my doctor") { cover = .doctor }.buttonStyle(BigButton()).padding(.top, 6)
                 }
@@ -224,8 +227,8 @@ struct PatternsView: View {
         }
         let shortest = estimate.shortest!, longest = estimate.longest!, recent = Array(estimate.used.suffix(5))
         HStack(spacing: 10) {
-            stat(shortest == longest ? "\(shortest)" : "\(shortest)–\(longest)", "days, cycle")
-            stat("\(estimate.periodDays)", estimate.periodDays == 1 ? "day, period" : "days, period")
+            stat(shortest == longest ? digits(shortest) : "\(digits(shortest))–\(digits(longest))", "days, cycle")
+            stat(digits(estimate.periodDays), estimate.periodDays == 1 ? "day, period" : "days, period")
         }
         VStack(alignment: .leading, spacing: 14) {
             Text(recent.count == 1 ? say("Your last cycle, in days") : say("Your last {0} cycles, in days", recent.count)).font(.text(17, .bold))
@@ -240,10 +243,10 @@ struct PatternsView: View {
                         .frame(width: width).clipShape(.capsule)
                     }
                     .frame(height: 26)
-                    Text("\(cycle.length)").font(.text(17, .bold)).frame(minWidth: 26, alignment: .trailing)
+                    Text(digits(cycle.length)).font(.text(17, .bold)).frame(minWidth: 26, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Words.atStart(Words.month(Month(cycle.start)))), \(Words.days(cycle.length))")
+                .accessibilityLabel(Words.atStart(Words.month(Month(cycle.start))) + Words.comma + Words.days(cycle.length))
             }
             Text("Red is your period.").font(.text(14, .medium, .footnote)).foregroundStyle(Theme.soft)
         }
@@ -260,7 +263,7 @@ struct PatternsView: View {
 
     private func stat(_ number: String, _ name: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(number).font(.title(30)).tracking(-0.9).foregroundStyle(Theme.accent)
+            Text(number).font(.title(30)).tight(-0.9).foregroundStyle(Theme.accent)
             Text(say(name)).font(.text(14.5, .semibold, .subheadline)).foregroundStyle(Theme.soft)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.card, in: .rect(cornerRadius: 22))
