@@ -249,12 +249,18 @@ final class RefusalTests: Robot {
     }
 
     func testRefusingAppleHealth() {
+        // On a new iOS 27 simulator Apple's page took over a minute to come, and looking for it too early stopped the test. So Health is started first.
+        if #available(iOS 27, *) {
+            XCUIApplication(bundleIdentifier: "com.apple.Health").launch()
+            sleep(30)
+        }
         var app = open("-demo", "five", "-today", "2026-12-24")
         need(app.buttons["Settings"], 30)
         app.buttons["Settings"].tap()
         let health = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health'")).firstMatch
         need(health)
         health.switches.firstMatch.exists ? health.switches.firstMatch.tap() : health.tap()
+        if #available(iOS 27, *) { sleep(60) }
         let no = dontAllow(app)
         need(no, 60)
         picture("61-health-asks")
