@@ -1,6 +1,6 @@
-# App Store pages in nine more languages, drafts
+# App Store pages in ten more languages, drafts
 
-None of these is in version 1.0. The owner decided on Dec 24, 2026: the first update after four weeks of English results adds Spanish (Mexico), Portuguese (Brazil), Japanese and German, if the English page gets downloads. The update after that adds French, Spanish (Spain), Italian, Korean and Traditional Chinese. `python3 scripts/words.py first` puts in the first four, `on` puts in all nine.
+None of these is in version 1.0. The owner decided on Dec 24, 2026: the first update after four weeks of English results adds Spanish (Mexico), Portuguese (Brazil), Japanese and German, if the English page gets downloads. The update after that adds French, Spanish (Spain), Italian, Korean, Traditional Chinese and Arabic (added by the owner on Dec 24, 2026). `python3 scripts/words.py first` puts in the first four, `on` puts in all ten.
 
 **Before they go live**
 - A fluent reader of each language checks this page, the purchase screen and every health sentence in `translations/words.json`. A separate check translated all nine back to English on Dec 24, 2026 and its findings are fixed, but no fluent person has read them yet.
@@ -26,6 +26,7 @@ Captions are bold, with the key word larger.
 | Italiano | Il viaggio cadrà nei giorni del ciclo? | Il tuo ciclo, in petali | Solo due date al mese | Le tue date restano su iPhone | Guarda 12 mesi avanti | Un resoconto dopo ogni ciclo |
 | 한국어 | 여행이 생리와 겹칠까요? | 꽃잎으로 보는 내 주기 | 한 달에 날짜 두 개만 | 기록은 내 iPhone에만 | 12개월 앞까지 한눈에 | 주기마다 리포트 |
 | 繁體中文 | 旅行會遇上經期嗎？ | 用花瓣看懂週期 | 每月只記兩個日期 | 日期只留在你的 iPhone | 預覽未來 12 個月 | 每個週期一份報告 |
+| العربية | هل يوافق الحيض موعد رحلتك؟ | دورتك مرسومة كبتلات زهرة | تاريخان فقط كل شهر | تواريخك تبقى على iPhone | نظرة على 12 شهرًا قادمة | تقرير بعد كل دورة |
 
 ## Español (México)
 
@@ -404,3 +405,47 @@ Cyclamen 的日期是依據你的記錄推算而來，不能用來避孕，也�
 
 隱私權政策：https://jobcatcherapp.com/privacy/cyclamen
 條款：https://jobcatcherapp.com/terms
+
+## العربية (`ar-SA`: 16 Arab stores and the United States)
+
+Checked by a separate back-translation of the app's text on Dec 24, 2026 (Central); no fluent person has read it yet. The owner decided on Dec 24, 2026 to sell in Arab countries without fertile days. Apple also shows this page to people in the United States who use Arabic, where the app does show the fertile window, so the page stays silent about it everywhere. The pictures come from an app opened with `-store SAU`. When the Arab stores open, their fallback page is the UK English one, so its fertile-window line first needs "not shown in every country".
+
+**Name:** الدورة الشهرية: Cyclamen
+**Subtitle:** حاسبة وتقويم ومتابعة الدورة
+**Keywords:** حساب,تتبع,برنامج,تطبيق,دورة,شهرية,حيض,موعد,تذكير,أعراض,يوميات,طبيب,ويدجت,للعزباء,بدون نت,خصوصية,زهرة
+**Plan name:** Cyclamen Plus
+**Plan description:** توقعات 12 شهرًا وأدوات وتقارير ولون كل شهر
+
+**Description**
+
+دورتك مرسومة على شكل زهرة. كل بتلة يوم، وبتلة اليوم بيضاء، فتكفي نظرة واحدة لمعرفة موقعك من الدورة.
+
+تاريخان في الشهر يكفيان: يوم بداية الحيض ويوم نهايته. يعرض Cyclamen رقم اليوم في الدورة والموعد المتوقع للحيض القادم.
+
+رحلة أو زفاف قريبًا؟ يكفي اختيار الأيام، ويوضّح Cyclamen هل الحيض متوقع فيها أو قريب منها، وما المواعيد القريبة المناسبة.
+
+مجانًا ودون حد زمني:
+- تسجيل غير محدود، مع كل المرات السابقة
+- رقم اليوم في الدورة وموعد الحيض القادم
+- مراجعة أي أيام حتى نهاية الشهر الذي يُتوقع فيه الحيض القادم
+- تذكير هادئ لا يذكر سببه
+- كيف كان اليوم؟ تسجيل الغزارة والأعراض لمن ترغب
+- صفحة واضحة بتواريخك لطبيبك، للمشاركة أو الطباعة
+- قفل ببصمة الوجه، ونسخ محفوظة، وحذف كل شيء
+- يعمل مع تطبيق «صحتي» من Apple: عند تشغيل الربط، يقرأ Cyclamen تواريخ الحيض منه ويحفظها فيه
+
+Cyclamen Plus، اشتراك شهري:
+- المواعيد المتوقعة للأشهر الـ 12 القادمة
+- أدوات للشاشة الرئيسية وشاشة القفل
+- أنماط دوراتك
+- تقرير بعد كل دورة يقارنها بدوراتك السابقة، يُعدّ على iPhone
+- لون جديد للزهرة مع كل تحديث شهري
+
+يتجدد الاشتراك كل شهر حتى إلغائه من التطبيق أو من حساب Apple. بعد انتهائه تبقى كل التواريخ وكل المزايا المجانية.
+
+تواريخك تبقى على iPhone. لا حساب ولا إعلانات ولا تتبع.
+
+المواعيد في Cyclamen تقديرات مبنية على ما يُسجَّل، وليست نصيحة طبية. تلزم استشارة طبيب قبل أي قرار صحي.
+
+سياسة الخصوصية: https://jobcatcherapp.com/privacy/cyclamen
+الشروط: https://jobcatcherapp.com/terms

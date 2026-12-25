@@ -17,7 +17,7 @@ A private period tracker for iPhone. You log when a period starts and ends. It s
 - Make the release build in Xcode Cloud. The signing key never goes into this repo or any other service.
 - In App Store Connect: one monthly plan, product `app.cyclamen.ios.plus.monthly`, and turn on the billing grace period. Each month: `python3 scripts/add_color.py`, raise the version, test, submit.
 - Check the search words in `design/store-listing.md` against each country's App Store.
-- Version 1.0 is English only. `translations/words.json` holds nine more languages. `python3 scripts/words.py first` puts in the first four, `on` all nine. A fluent reader checks them first.
+- Version 1.0 is English only. `translations/words.json` holds ten more languages. `python3 scripts/words.py first` puts in the first four, `on` all ten. A fluent reader checks them first.
 - Go through `docs/interruptions.md`.
 - Declare the medical device status, and get the owner's go-ahead.
 

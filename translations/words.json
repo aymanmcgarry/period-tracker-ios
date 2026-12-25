@@ -106,7 +106,7 @@
    "ko": "12개월, 위젯, 패턴, 리포트",
    "zh-Hant": "12 個月、小工具、規律、報告",
    "es": "12 meses, widgets, patrones, informes",
-   "ar": "12 شهرًا وأدوات وأنماط وتقارير"
+   "ar": "توقعات 12 شهرًا وأدوات وأنماط وتقارير"
   },
   "A few more cycles will make this clearer.": {
    "es-MX": "Con unos ciclos más, esto será más claro.",
@@ -262,7 +262,7 @@
    "ko": "이전 생리 추가",
    "zh-Hant": "加入以前的經期",
    "es": "Añadir periodos anteriores",
-   "ar": "إضافة مرات سابقة"
+   "ar": "إضافة مرات حيض سابقة"
   },
   "Add the last day": {
    "es-MX": "Agregar el último día",
@@ -286,7 +286,7 @@
    "ko": "지난 생리를 추가하세요",
    "zh-Hant": "加入你上次的經期",
    "es": "Añade tu último periodo",
-   "ar": "يلزم إضافة آخر حيض"
+   "ar": "تلزم إضافة آخر حيض"
   },
   "Add your latest dates to restart the estimates.": {
    "es-MX": "Agrega tus fechas más recientes para reiniciar las estimaciones.",
@@ -298,7 +298,7 @@
    "ko": "최근 날짜를 추가하면 예상이 다시 시작돼요.",
    "zh-Hant": "加入最近的日期，重新開始推算。",
    "es": "Añade tus fechas más recientes para reiniciar las estimaciones.",
-   "ar": "يلزم إضافة أحدث التواريخ لتعود التقديرات."
+   "ar": "تلزم إضافة أحدث التواريخ لتعود التقديرات."
   },
   "Add your latest period to see the months ahead.": {
    "es-MX": "Agrega tu último periodo para ver los próximos meses.",
@@ -310,7 +310,7 @@
    "ko": "지난 생리를 추가하면 앞으로 몇 달의 예정일을 볼 수 있어요.",
    "zh-Hant": "加入上次的經期，即可查看未來幾個月。",
    "es": "Añade tu último periodo para ver los próximos meses.",
-   "ar": "يلزم إضافة آخر حيض لعرض الأشهر القادمة."
+   "ar": "تلزم إضافة آخر حيض لعرض الأشهر القادمة."
   },
   "After two periods, the app uses your own dates instead.": {
    "es-MX": "Después de dos periodos, la app usa tus propias fechas.",
@@ -1042,7 +1042,7 @@
    "ko": "예상: {0}",
    "zh-Hant": "推算：{0}",
    "es": "Estimación: {0}",
-   "ar": "تقديرًا {0}"
+   "ar": "حوالي {0} (تقدير)"
   },
   "Every expected date, rougher further out": {
    "es-MX": "Cada fecha prevista, menos exacta cuanto más lejos",
@@ -1642,7 +1642,7 @@
    "ko": "많은 생리 앱이 여기에 날짜를 저장해요",
    "zh-Hant": "許多經期 App 會把日期存在這裡",
    "es": "Muchas apps de periodo guardan ahí las fechas",
-   "ar": "تحفظ تطبيقات كثيرة التواريخ هناك"
+   "ar": "تطبيقات كثيرة تحفظ التواريخ هناك"
   },
   "Medium": {
    "es-MX": "Medio",
@@ -2278,7 +2278,7 @@
    "it": "Pianifica le date",
    "ko": "생리 피해 일정 잡기",
    "zh-Hant": "安排日期",
-   "ar": "التخطيط حوله"
+   "ar": "التخطيط للمناسبات"
   },
   "Plan the year ahead": {
    "es-MX": "Planea tu año",
@@ -2290,7 +2290,7 @@
    "ko": "1년을 미리 계획하세요",
    "zh-Hant": "規劃未來一年",
    "es": "Planifica tu año",
-   "ar": "خطط للعام القادم"
+   "ar": "التخطيط للعام القادم"
   },
   "Privacy": {
    "es-MX": "Privacidad",
@@ -2806,7 +2806,7 @@
    "ko": "오늘이든 나중이든 시작하면 누르세요.",
    "zh-Hant": "開始時點一下，今天或之後都可以。",
    "es": "Toca cuando empiece, hoy o después.",
-   "ar": "عند بدايته، يكفي الضغط هنا، اليوم أو بعده."
+   "ar": "عند بدء الحيض، يكفي الضغط هنا، اليوم أو لاحقًا."
   },
   "Tap when it’s over. You can fix dates later.": {
    "es-MX": "Toca cuando termine. Puedes corregir las fechas después.",
@@ -3046,7 +3046,7 @@
    "ko": "{0}에 시작한 생리가 아직 끝나지 않았어요. 먼저 마지막 날을 추가하세요.",
    "zh-Hant": "{0} 開始的經期尚未結束，請先加入最後一天。",
    "es": "El periodo que empezó el {0} sigue abierto. Primero añade su último día.",
-   "ar": "الحيض الذي بدأ في {0} لا يزال مفتوحًا. يلزم إضافة يومه الأخير أولًا."
+   "ar": "الحيض الذي بدأ في {0} لا يزال مفتوحًا. تلزم إضافة يومه الأخير أولًا."
   },
   "The same as your usual.": {
    "es-MX": "Igual que lo habitual.",
@@ -3094,7 +3094,7 @@
    "ko": "그러면 주기가 얼마나 긴지 볼 수 있어요. 지난 생리는 캘린더에서 추가할 수 있어요.",
    "zh-Hant": "之後就能看到週期長度。以前的經期可在「日曆」加入。",
    "es": "Así verás cuánto duran tus ciclos. Puedes añadir periodos anteriores en Calendario.",
-   "ar": "بعد ذلك يظهر طول دوراتك. يمكن إضافة المرات السابقة من التقويم."
+   "ar": "بعد ذلك يظهر طول دوراتك. يمكن إضافة مرات الحيض السابقة من التقويم."
   },
   "Then you’ll see where you are.": {
    "es-MX": "Así verás en qué punto estás.",
@@ -3310,7 +3310,7 @@
    "ko": "지난 생리 두세 번을 추가하면 일반 평균이 아니라 내 기록으로 예상해요.",
    "zh-Hant": "加入兩三次以前的經期，推算就會依據你自己的週期，而不是一般平均。",
    "es": "Con dos o tres periodos anteriores, las estimaciones se basan en ti y no en una media general.",
-   "ar": "بإضافة مرتين أو ثلاث سابقة، تعتمد التقديرات عليك لا على متوسط عام."
+   "ar": "عند إضافة مرتين أو ثلاث من مرات الحيض السابقة، تعتمد التقديرات على تواريخك أنت لا على متوسط عام."
   },
   "Undo": {
    "es-MX": "Deshacer",
@@ -3886,7 +3886,7 @@
    "it": "giorni",
    "ko": "일",
    "zh-Hant": "天",
-   "ar": "يوم"
+   "ar": "يومًا"
   },
   "days, cycle": {
    "es-MX": "días, ciclo",
@@ -4066,7 +4066,7 @@
    "it": "Flusso {0} {1}",
    "ko": "생리 양 {0} {1}",
    "zh-Hant": "經血量「{0}」{1}",
-   "ar": "غزارة {0} {1}"
+   "ar": "غزارة {0}: {1}"
   },
   "{0} periods added.": {
    "es-MX": "Se agregaron {0} periodos.",
@@ -4078,7 +4078,7 @@
    "ko": "생리 기록 {0}개를 추가했어요.",
    "zh-Hant": "已加入 {0} 次經期。",
    "es": "Se han añadido {0} periodos.",
-   "ar": "أُضيف الحيض {0} مرة."
+   "ar": "أُضيفت {0} مرة حيض."
   },
   "{0} to {1}": {
    "es-MX": "{0} a {1}",
@@ -4244,12 +4244,12 @@
    "other": "يتبقى {0} يوم"
   },
   "{0} periods added.": {
-   "zero": "أُضيف الحيض {0} مرة.",
-   "one": "أُضيف الحيض مرة واحدة.",
-   "two": "أُضيف الحيض مرتين.",
-   "few": "أُضيف الحيض {0} مرات.",
-   "many": "أُضيف الحيض {0} مرة.",
-   "other": "أُضيف الحيض {0} مرة."
+   "zero": "أُضيفت {0} مرة حيض.",
+   "one": "أُضيفت مرة حيض واحدة.",
+   "two": "أُضيفت مرتا حيض.",
+   "few": "أُضيفت {0} مرات حيض.",
+   "many": "أُضيفت {0} مرة حيض.",
+   "other": "أُضيفت {0} مرة حيض."
   },
   "{0} days passed between {1} and {2}, so that cycle is left out of your average.": {
    "zero": "مرّ {0} يوم بين {1} و{2}، لذلك لا تدخل تلك الدورة في المتوسط.",
