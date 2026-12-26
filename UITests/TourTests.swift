@@ -80,8 +80,12 @@ final class TourTests: Robot {
         XCTAssertNotEqual(day.value as? String, "Period")
     }
 
+    private func everyButton(in element: XCUIElementSnapshot) -> [XCUIElementSnapshot] {
+        (element.elementType == .button ? [element] : []) + element.children.flatMap(everyButton)
+    }
+
     /// Scrolls the calendar bit by bit. The round buttons used to lie on top of the card and the days.
-    func testNothingLiesOnTopInTheCalendar() {
+    func testNothingLiesOnTopInTheCalendar() throws {
         for (demo, card) in [("five", "Save a copy"), ("gap", "Add it"), ("one", "Add older periods")] {
             let app = open("-demo", demo, "-today", "2026-12-24")
             need(app.buttons["Calendar"], 30)
@@ -90,7 +94,8 @@ final class TourTests: Robot {
             var seen = false
             for _ in 0..<8 {
                 let below = app.buttons["Today"].frame.minY
-                let buttons = app.buttons.allElementsBoundByIndex.filter { $0.frame.maxY < below && $0.frame.minY > 0 && $0.isHittable }.map { ($0.label, $0.frame.insetBy(dx: 1, dy: 1)) }
+                // One look at the whole screen. Asking for every button by itself took over seven minutes on a slow Mac.
+                let buttons = everyButton(in: try app.snapshot()).filter { $0.frame.maxY < below && $0.frame.minY > 0 }.map { ($0.label, $0.frame.insetBy(dx: 1, dy: 1)) }
                 seen = seen || buttons.contains { $0.0 == card && $0.1.width > 100 }
                 for round in buttons where round.0 == "Add older periods" && round.1.width < 60 {
                     for other in buttons where other.1 != round.1 { XCTAssertFalse(round.1.intersects(other.1), "\(round.0) lies on \(other.0)") }
