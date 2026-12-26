@@ -54,22 +54,32 @@ struct ReminderOffer: View {
 
 struct ReminderTimes: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var size
+
+    /// Side by side there is no room for very large letters: the days wrapped into the row below.
+    @ViewBuilder private func row(_ name: String, @ViewBuilder _ control: () -> some View) -> some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(say(name)).font(.text(17, .semibold))
+                control().fixedSize()
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+        } else {
+            HStack { Text(say(name)).font(.text(17, .semibold)); Spacer(); control() }.frame(minHeight: 52)
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Tell me").font(.text(17, .semibold))
-                Spacer()
+            row("Tell me") {
                 Picker("Tell me", selection: Binding { model.settings.reminderDaysBefore } set: { days in model.change { $0.settings.reminderDaysBefore = days } }) {
                     ForEach(1..<8) { Text(say("{0} before", Words.days($0))).tag($0) }
                 }
                 .labelsHidden()
             }
-            .frame(minHeight: 52)
             Rectangle().fill(Theme.line).frame(height: 1.5)
-            HStack {
-                Text("At").font(.text(17, .semibold))
-                Spacer()
+            row("At") {
                 DatePicker("At", selection: Binding {
                     model.today.date(hour: model.settings.reminderHour, minute: model.settings.reminderMinute)
                 } set: { time in
@@ -77,7 +87,6 @@ struct ReminderTimes: View {
                     model.change { $0.settings.reminderHour = parts.hour ?? 9; $0.settings.reminderMinute = parts.minute ?? 0 }
                 }, displayedComponents: .hourAndMinute).labelsHidden()
             }
-            .frame(minHeight: 52)
         }
         .foregroundStyle(Theme.ink).tint(Theme.accent)
     }

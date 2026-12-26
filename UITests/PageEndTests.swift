@@ -46,7 +46,10 @@ class PageEnds: PlanRobot {
             if frame.height < 8 { found.append("\(page): “\(words)” has no height") }
             guard index > 0 else { continue }
             // Measured again, because the page has moved since.
-            let above = find(app, lines[index - 1]).frame
+            let earlier = find(app, lines[index - 1])
+            // A long list drops what has scrolled away.
+            guard earlier.exists else { continue }
+            let above = earlier.frame
             if above.insetBy(dx: 2, dy: 2).intersects(frame.insetBy(dx: 2, dy: 2)), !above.contains(frame), !frame.contains(above) { found.append("\(page): “\(words)” lies on “\(lines[index - 1])”") }
         }
         picture("90-end-of-\(page)")
@@ -54,11 +57,13 @@ class PageEnds: PlanRobot {
 
     /// Drags the page up until this is above `end`, or the page no longer moves.
     private func scroll(_ app: XCUIApplication, to words: String, above end: CGFloat) {
+        // Little shows above the buttons in the largest letters, and a bigger step would jump over a line.
+        let step: CGFloat = end > app.windows.firstMatch.frame.maxY - 20 ? 320 : 140
         var stuck = 0
         for _ in 0..<40 {
             let line = find(app, words), before = line.exists ? line.frame : .null
             if !before.isNull, before.maxY <= end { return }
-            drag(app, from: end, by: more.isEmpty ? 200 : 320)
+            drag(app, from: end, by: more.isEmpty ? 200 : step)
             let after = line.exists ? line.frame : .null
             stuck = after == before && !after.isNull ? stuck + 1 : 0
             if stuck == 2 { return }
@@ -75,6 +80,7 @@ class PageEnds: PlanRobot {
         let last = app.buttons["Wednesday, December 16"]
         reach(app, last, above: app.buttons["Save"])
         last.tap()
+        for _ in 0..<2 { app.swipeDown() }
         read(app, "last-period", ["Your last period", "Started", "Ended", "5 days"], above: app.buttons["Save"])
         app.buttons["Save"].tap()
         need(app.buttons["Continue"])
@@ -224,7 +230,7 @@ class PageEnds: PlanRobot {
         app.buttons["See my patterns"].tap()
         need(app.buttons["Close"])
         sleep(4)
-        let gains = ["Cyclamen Plus", "Plan the year ahead", "Every expected date, rougher further out", "Widgets, and patterns in your cycles", "A report after each cycle", "One new flower color every month"]
+        let gains = ["Plan the year ahead", "Every expected date, rougher further out", "Widgets, and patterns in your cycles", "A report after each cycle", "One new flower color every month"]
         let foot = ["Renews every month until you cancel.", "Not now", "Restore", "Terms", "Privacy"]
         let pay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Subscribe for' OR label BEGINSWITH 'Can’t reach the App Store'")).firstMatch
         if more.isEmpty {

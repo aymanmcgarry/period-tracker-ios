@@ -22,6 +22,7 @@ struct DoctorView: View {
             .accessibilityElement(children: .contain)
             if model.journal.notes != nil {
                 Toggle("Add flow and symptoms", isOn: $addsNotes).font(.text(17, .semibold)).foregroundStyle(Theme.ink).tint(Theme.magenta)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .padding(.horizontal, 18).frame(minHeight: 58).background(Theme.card, in: .rect(cornerRadius: 20)).padding(.top, 22)
             }
         } bottom: {

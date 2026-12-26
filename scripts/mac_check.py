@@ -61,6 +61,7 @@ PLANS = {
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
     "strict": [("iPhone 17", "26.2", [STRICT, ENDS])],
     "strictagain": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "LimitTests/testFreeStopsThereAgainWhenThePlanHasEnded", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
+    "strictlargest": [("iPhone SE (3rd generation)", "26.2", [ENDS_LARGEST]), ("iPhone 17", "26.2", [[UI + "PageEndLargestTests/testPricePage", UI + "PageEndLargestTests/testCalendar", UI + "PageEndLargestTests/testPlanAroundAndTheYear", UI + "SavingTests/testEverySettingIsKept", UI + "LimitTests"]])],
     "strictends": [("iPhone SE (3rd generation)", "26.2", [ENDS + [UI + "LimitTests"], ENDS_LARGEST])],
     # The five faults the UAT round planted on purpose. Here every test has to fail.
     "faults": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "BuyingTests/testRestoringWithNothingBought", UI + "SavingTests/testTheAnswersFromSetupAreKept",

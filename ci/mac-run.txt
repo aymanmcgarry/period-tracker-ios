@@ -1,4 +1,4 @@
-strictagain faults strictends questions languagesagain newarabicagain newlargest
+strictlargest
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -18,3 +18,4 @@ On Dec 26 a picture of the trip answer was added for the App Store, scrolled so 
 After five planted faults went unnoticed: stricter checks of the free limit, buying and restoring, what is kept, dates and the end of every page, and a run where those faults have to be noticed.
 Three of the new tests met two buttons called Not now, one of them on the page behind.
 The cycle reports are now read to their very last line.
+In the largest letters on the smallest iPhone the reminder's two rows ran into each other, and two words broke in half. Both fixed and checked here.

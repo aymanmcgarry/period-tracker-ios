@@ -186,17 +186,21 @@ struct CalendarView: View {
     }
 
     private func lookAhead(_ last: Month) -> some View {
-        Button { cover = .pay } label: {
-            HStack(spacing: 12) {
+        // Very large letters broke "February" and "Look ahead" in two beside each other.
+        let isLarge = size.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 12))
+        return Button { cover = .pay } label: {
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(say("{0} and later", Words.atStart(Words.month(last.advanced(by: 1))))).font(.text(17, .bold)).foregroundStyle(.white)
                     Text("See the next 12 months").font(.text(14.5)).foregroundStyle(Color(hex: 0xFFD0E4))
                 }
                 .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+                if !isLarge { Spacer(minLength: 0) }
                 Text("Look ahead").font(.text(16, .bold)).foregroundStyle(Theme.wine)
                     .padding(.horizontal, 18).frame(minHeight: 44).background(Theme.gold, in: .capsule)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 22).padding(.trailing, 16).padding(.vertical, 18).background(Theme.wine, in: .rect(cornerRadius: 24))
         }
         .buttonStyle(.plain)

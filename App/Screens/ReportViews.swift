@@ -91,7 +91,7 @@ struct ColorsView: View {
         return Button { if model.paid || color == .cyclamen { model.change { $0.settings.petals = color } } else { pays = true } } label: {
             HStack(spacing: 14) {
                 Flower.whole(color).frame(width: 64, height: 64)
-                Text(color.name).font(.text(18, .bold)).foregroundStyle(Theme.ink)
+                Text(color.name).font(.text(18, .bold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 if isOn { Image(systemName: "checkmark.circle.fill").font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.accent) }
             }
