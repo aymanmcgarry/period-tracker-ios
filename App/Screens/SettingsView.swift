@@ -186,7 +186,8 @@ struct SettingsView: View {
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
             if case .success = result { model.change { $0.settings.copyOffered = true } }
         }
-        .confirmationDialog("Delete every date and note in this app?", isPresented: $asksDelete, titleVisibility: .visible) {
+        .alert("Delete every date and note in this app?", isPresented: $asksDelete) {
+            Button("Cancel", role: .cancel) {}
             Button("Delete everything", role: .destructive) { model.deleteEverything(); dismiss() }
         } message: {
             Text(model.settings.healthOn ? "This can’t be undone. Dates already saved in Apple Health stay there until you delete them in Health." : "This can’t be undone.")

@@ -43,6 +43,10 @@ PLANS = {
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
     "newsizesagain": [("iPad (A16)", "27.2", [[UI + "TourTests/testDueLateAndLogging", UI + "TourTests/testSetupReminderAndCalendar"]])],
+    # The two delete questions, which now have a Cancel button.
+    "questions": [(phone, system, [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])
+                  for phone, system in (("iPhone SE (3rd generation)", "26.2"), ("iPhone 16", "18.6"))],
+    "newquestions": [("iPhone 17", "27.2", [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver"]])],
     # The finished translations, which stay out of version 1.0.
     # On the smallest screen, where long words are cut off first.
     "languages": [("iPhone SE (3rd generation)", "26.2", [LANGUAGES[:4]])],

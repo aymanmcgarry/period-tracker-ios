@@ -132,7 +132,9 @@ struct EditSheet: View {
             if period.end == nil, today - period.start >= Estimate.openPeriodDays { end = period.start + model.estimate.periodDays - 1 }
         }
         .onChange(of: start) { problem = nil }.onChange(of: end) { problem = nil }
-        .confirmationDialog("Delete this period?", isPresented: $asksDelete, titleVisibility: .visible) {
+        // An alert, because since iOS 26 the other kind of question shows no Cancel.
+        .alert("Delete this period?", isPresented: $asksDelete) {
+            Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) { model.delete(period); dismiss() }
         }
     }
