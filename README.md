@@ -2,7 +2,7 @@
 
 A private period tracker for iPhone. You log when a period starts and ends. It shows your cycle day, your estimated fertile window and your next period. Cyclamen Plus, $4.99 a month, adds 12 months ahead, widgets, patterns, cycle reports and a new flower color each month.
 
-- `Shared/Core`: the date rules, with no Apple frameworks. `swift test` runs their tests on any computer.
+- `Shared/Core`: what is kept, the date and plan rules, the reminder, the widgets' two weeks and the sentences, with no Apple frameworks. `swift test` runs their tests on any computer, and `scripts/break_lines.py` breaks each line to see whether a test notices.
 - `Shared`: storage, colors, the flower and widget faces, used by the app and the widgets.
 - `App`: the screens. `Widgets`: Home and Lock Screen widgets.
 - `Tests`, `UITests`: run on a Mac. The UI tests walk through every step and take a picture of each.

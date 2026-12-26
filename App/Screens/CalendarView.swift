@@ -22,7 +22,7 @@ struct CalendarView: View {
     var body: some View {
         let estimate = model.estimate, now = Month(model.today)
         let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
-        let last = model.paid ? max(now.advanced(by: 12), estimate.freeThrough) : estimate.freeThrough
+        let last = model.lastMonth
         let marks = estimate.marks(in: first.first...last.last), noted = Set((model.journal.notes ?? []).map(\.day))
         ScrollViewReader { place in
             ScrollView {

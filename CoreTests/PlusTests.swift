@@ -22,6 +22,15 @@ final class PlusTests: XCTestCase {
         XCTAssertNil(read(.expired, expires: -0.1, renews: false))
     }
 
+    /// Three days more for a renewal the phone hasn't heard about, and not a minute for a plan that was cancelled.
+    func testTheMomentAPlanEnds() {
+        let renews = Plan(until: now), cancelled = Plan(until: now, renews: false)
+        XCTAssertTrue(renews.isOn(at: now + 3 * day - 1))
+        XCTAssertFalse(renews.isOn(at: now + 3 * day))
+        XCTAssertTrue(cancelled.isOn(at: now - 1))
+        XCTAssertFalse(cancelled.isOn(at: now))
+    }
+
     func testAFailedCard() {
         let plan = read(.grace, expires: -1, grace: 15)!
         XCTAssertTrue(plan.paymentProblem && plan.isOn(at: now + 14 * day))
@@ -75,6 +84,36 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(all.count, 1)
         XCTAssertEqual(all[0].lengthLine, "Your first full cycle here. The next report compares with it.")
         XCTAssertEqual(all[0].lines, ["Your period lasted 5 days.", "Your next period came 2 days after the expected day."])
+    }
+
+    func testEverySentenceOfAReport() {
+        XCTAssertEqual(reports([28, 28, 29])[0].lengthLine, "1 day longer than your usual 28.")
+        XCTAssertEqual(reports([28, 28, 27])[0].lengthLine, "1 day shorter than your usual 28.")
+        XCTAssertEqual(reports([28, 28, 25])[0].lengthLine, "3 days shorter than your usual 28.")
+        XCTAssertEqual(reports([28, 28, 29])[0].timingLine, "Your next period came 1 day after the expected day.")
+        XCTAssertEqual(reports([28, 28, 27])[0].timingLine, "Your next period came 1 day before the expected day.")
+        XCTAssertEqual(reports([28, 28, 24])[0].timingLine, "Your next period came 4 days before the expected day.")
+        XCTAssertEqual(reports([28, 28], days: [5, 5, 5])[0].periodLine, "Your period lasted 5 days, your usual.")
+        XCTAssertEqual(reports([28, 28], days: [5, 6, 5])[0].periodLine, "Your period lasted 6 days, 1 more than usual.")
+        XCTAssertEqual(reports([28, 28], days: [5, 3, 5])[0].periodLine, "Your period lasted 3 days, 2 fewer than usual.")
+        XCTAssertEqual(reports([28], days: [1, 5])[0].periodLine, "Your period lasted 1 day.")
+        XCTAssertNil(reports([28, 28, 30])[0].placeLine, "two are too few to compare with")
+        XCTAssertEqual(reports([27, 28, 29, 30])[0].placeLine, "The longest of your last 4 cycles.")
+        XCTAssertEqual(reports([27, 28, 29, 29])[0].placeLine, "Within your recent range of 27 to 29 days.")
+        XCTAssertEqual(reports([27, 28, 29, 27])[0].placeLine, "Within your recent range of 27 to 29 days.")
+        XCTAssertEqual(reports([27, 28, 29, 26])[0].placeLine, "The shortest of your last 4 cycles.")
+        XCTAssertNil(reports([28, 28, 28, 28])[0].placeLine)
+    }
+
+    /// From one start to the day before the next, compared with six cycles at most. Bleeding again within two weeks is no cycle.
+    func testWhatAReportCovers() {
+        let all = reports([40, 28, 28, 28, 28, 28, 28, 30])
+        XCTAssertEqual(all[0].start, Day(2026, 1, 3) + 208)
+        XCTAssertEqual(all[0].end, Day(2026, 1, 3) + 237)
+        XCTAssertEqual(all[0].earlier, [28, 28, 28, 28, 28, 28])
+        XCTAssertEqual(all.last?.end, Day(2026, 1, 3) + 39)
+        XCTAssertEqual(reports([28, 15, 28]).map(\.length), [28, 15, 28])
+        XCTAssertEqual(reports([28, 14, 28]).map(\.length), [28, 28])
     }
 
     func testReportsNewestFirstWithoutGaps() {

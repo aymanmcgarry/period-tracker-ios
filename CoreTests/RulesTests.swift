@@ -68,6 +68,24 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(e.average, 35)
     }
 
+    /// 45 days or more, and at least one and three quarters of the middle one.
+    func testWhereAMissedPeriodBegins() {
+        func gaps(_ lengths: [Int], usual: Int? = nil) -> [Int] {
+            var j = cycles(lengths, lastStart: Day(2026, 12, 12))
+            j.usualLength = usual
+            return Estimate(j, today: today).suspectedGaps.map(\.length)
+        }
+        XCTAssertEqual(gaps([25, 25, 45]), [45])
+        XCTAssertEqual(gaps([25, 25, 44]), [])
+        XCTAssertEqual(gaps([28, 28, 49]), [49])
+        XCTAssertEqual(gaps([28, 28, 48]), [])
+        XCTAssertEqual(gaps([24, 28, 45]), [], "the middle one, not the shortest")
+        XCTAssertEqual(gaps([28, 28, 56, 56]), [56, 56], "the lower of two in the middle")
+        XCTAssertEqual(gaps([28, 50], usual: 40), [], "until three cycles, the length they gave")
+        XCTAssertEqual(gaps([28, 50], usual: 28), [50])
+        XCTAssertEqual(gaps([28, 50]), [50])
+    }
+
     func testReallyLongCyclesAreNotCalledMissed() {
         XCTAssertTrue(Estimate(cycles([50, 52, 48], lastStart: Day(2026, 12, 12)), today: today).suspectedGaps.isEmpty)
     }
@@ -127,6 +145,17 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(ahead[1].period.lowerBound, Day(2027, 2, 9))
     }
 
+    /// The last day asked for counts, also when only a fertile window reaches it, and a range of one day is enough.
+    func testWhereTheMonthsAheadStop() {
+        let e = Estimate(cycles([28, 28, 28], lastStart: Day(2026, 12, 12)), today: today)
+        XCTAssertEqual(e.ahead(through: Day(2027, 1, 19)).count, 2, "January 19 opens the window before February 6")
+        XCTAssertEqual(e.ahead(through: Day(2027, 1, 18)).count, 1)
+        XCTAssertEqual(e.marks(in: Day(2027, 1, 19)...Day(2027, 1, 19)), [Day(2027, 1, 19): .fertile])
+        let marks = e.marks(in: Day(2027, 1, 1)...Day(2027, 3, 31))
+        XCTAssertEqual(Set(marks.filter { $0.value == .expected }.keys), Set([Day(2027, 1, 9), Day(2027, 2, 6), Day(2027, 3, 6)].flatMap { start in (0..<5).map { start + $0 } }))
+        XCTAssertEqual(Set(marks.filter { $0.value == .fertile }.keys), Set([Day(2027, 1, 19), Day(2027, 2, 16), Day(2027, 3, 16)].flatMap { start in (0..<6).map { start + $0 } }))
+    }
+
     func testReminder() {
         let e = Estimate(journal([(Day(2026, 12, 12), 5)]), today: today)
         XCTAssertEqual(e.reminderDay(daysBefore: 2), Day(2027, 1, 7))
@@ -152,6 +181,60 @@ final class RulesTests: XCTestCase {
         XCTAssertNil(j.problem(with: Period(start: today, end: today), replacing: Period(start: today), today: today))
     }
 
+    /// The days an open period covers: up to today, two weeks at most, and never before it began.
+    func testTheDaysOfAnOpenPeriod() throws {
+        var j = journal([(Day(2026, 11, 14), 5)])
+        try j.save(Period(start: Day(2026, 12, 12)), today: today)
+        let open = j.periods[1]
+        XCTAssertEqual(j.days(of: open, today: today), Day(2026, 12, 12)...today)
+        XCTAssertEqual(j.days(of: open, today: Day(2026, 12, 25)), Day(2026, 12, 12)...Day(2026, 12, 25))
+        XCTAssertEqual(j.days(of: open, today: Day(2026, 12, 26)), Day(2026, 12, 12)...Day(2026, 12, 25))
+        XCTAssertEqual(j.days(of: open, today: Day(2026, 12, 12)), Day(2026, 12, 12)...Day(2026, 12, 12))
+        XCTAssertEqual(j.days(of: open, today: Day(2026, 12, 11)), Day(2026, 12, 12)...Day(2026, 12, 12))
+        XCTAssertEqual(j.days(of: j.periods[0], today: today), Day(2026, 11, 14)...Day(2026, 11, 18))
+        XCTAssertEqual(j.period(on: today, today: today), open)
+        XCTAssertNil(j.period(on: today + 1, today: today))
+        XCTAssertEqual(j.period(on: Day(2026, 11, 18), today: today), j.periods[0])
+        XCTAssertNil(j.period(on: Day(2026, 11, 19), today: today))
+    }
+
+    func testWhereOnePeriodTouchesAnother() throws {
+        let j = journal([(Day(2026, 12, 12), 5)]), other = j.periods[0]
+        func problem(_ start: Day, _ end: Day?) -> Journal.Problem? { j.problem(with: Period(start: start, end: end), today: today) }
+        XCTAssertEqual(problem(Day(2026, 12, 8), Day(2026, 12, 11)), .overlaps(other), "no day between them")
+        XCTAssertNil(problem(Day(2026, 12, 8), Day(2026, 12, 10)))
+        XCTAssertEqual(problem(Day(2026, 12, 17), Day(2026, 12, 18)), .overlaps(other))
+        XCTAssertNil(problem(Day(2026, 12, 18), Day(2026, 12, 19)))
+        XCTAssertNil(problem(Day(2026, 12, 18), nil))
+        XCTAssertEqual(problem(Day(2026, 12, 12), nil), .overlaps(other))
+        XCTAssertNil(j.problem(with: Period(start: Day(2026, 11, 1), end: Day(2026, 11, 30)), today: today), "30 days")
+        XCTAssertEqual(j.problem(with: Period(start: Day(2026, 11, 1), end: Day(2026, 12, 1)), today: today), .tooLong, "31 days")
+        XCTAssertNil(problem(today, today))
+        var open = Journal()
+        try open.save(Period(start: Day(2026, 12, 12)), today: today)
+        XCTAssertEqual(open.problem(with: Period(start: Day(2026, 12, 20)), today: today), .stillGoing(open.periods[0]), "two open ones")
+        XCTAssertEqual(open.problem(with: Period(start: Day(2026, 12, 8), end: Day(2026, 12, 11)), today: today), .stillGoing(open.periods[0]))
+        XCTAssertNil(open.problem(with: Period(start: Day(2026, 12, 8), end: Day(2026, 12, 10)), today: today))
+    }
+
+    func testPeriodsStayInOrderHoweverTheyArrive() {
+        var j = Journal()
+        for start in [Day(2026, 12, 12), Day(2026, 10, 17), Day(2026, 11, 14)] { try! j.save(Period(start: start, end: start), today: today) }
+        XCTAssertEqual(j.periods.map(\.start), [Day(2026, 10, 17), Day(2026, 11, 14), Day(2026, 12, 12)])
+        // Two single days with one day between them, the newest first.
+        j = Journal()
+        for start in [Day(2026, 11, 16), Day(2026, 11, 14)] { try! j.save(Period(start: start, end: start), today: today) }
+        XCTAssertEqual(j.periods.map(\.start), [Day(2026, 11, 14), Day(2026, 11, 16)])
+    }
+
+    /// A gap someone explained belongs to its period, and goes with it.
+    func testDeletingAPeriodForgetsItsGap() {
+        var j = journal([(Day(2026, 9, 1), 5), (Day(2026, 12, 12), 5)])
+        j.confirmedGaps = [Day(2026, 12, 12), Day(2026, 9, 1)]
+        j.delete(j.periods[1])
+        XCTAssertEqual(j.confirmedGaps, [Day(2026, 9, 1)])
+    }
+
     func testDeleting() throws {
         var j = journal([(Day(2026, 11, 14), 5), (Day(2026, 12, 12), 5)])
         j.delete(j.periods[0])
@@ -165,6 +248,18 @@ final class RulesTests: XCTestCase {
             Period(start: Day(2026, 11, 20), end: Day(2026, 11, 20)),
             Period(start: Day(2026, 12, 22)),
         ])
+    }
+
+    /// One skipped day is still the same period, two are not. Yesterday and today may not be over.
+    func testWhereSingleDaysSplit() {
+        func periods(_ days: [Day]) -> [Period] { Journal.periods(fromDays: days, today: today) }
+        let a = Day(2026, 11, 1)
+        XCTAssertEqual(periods([a, a + 2]), [Period(start: a, end: a + 2)])
+        XCTAssertEqual(periods([a, a + 3]), [Period(start: a, end: a), Period(start: a + 3, end: a + 3)])
+        XCTAssertEqual(periods([today]), [Period(start: today)])
+        XCTAssertEqual(periods([today - 1]), [Period(start: today - 1)])
+        XCTAssertEqual(periods([today - 2]), [Period(start: today - 2, end: today - 2)])
+        XCTAssertEqual(periods([today + 1]), [])
     }
 
     func testMergingSkipsWhatIsAlreadyThere() {
@@ -181,6 +276,7 @@ final class RulesTests: XCTestCase {
         try j.save(Period(start: today), today: today)
         let data = try SavedCopy.write(j)
         XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"2026-11-14\""))
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"version\" : 1"))
         XCTAssertEqual(try SavedCopy.read(data), j)
         XCTAssertThrowsError(try SavedCopy.read(Data("{}".utf8)))
     }

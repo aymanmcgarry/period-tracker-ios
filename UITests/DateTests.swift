@@ -155,11 +155,18 @@ final class DateTests: PlanRobot {
         }
     }
 
-    /// The renewal date in Settings is the real one, 30 days from now in the example.
-    func testTheRenewalDate() {
-        let app = open("-demo", "five", "-paid", "-today", "2026-12-24")
-        need(app.buttons["Settings"], 30)
-        app.buttons["Settings"].tap()
-        need(text(app, "Renews \(words(Date.now + 30 * 86_400, "MMMM d"))"))
+    /// Settings tells a plan that renews from one that was cancelled and one that is over, with the real date, 30 days from now in the example.
+    func testWhatSettingsSaysAboutThePlan() {
+        let date = words(Date.now + 30 * 86_400, "MMMM d")
+        for (plan, says) in [("-paid", "Renews \(date)"), ("-cancelled", "Cancelled. Stays on until \(date)."), ("-plan-ended", nil)] {
+            let app = open("-demo", "five", plan, "-today", "2026-12-24")
+            need(app.buttons["Settings"], 30)
+            app.buttons["Settings"].tap()
+            need(app.staticTexts["Settings"])
+            for word in ["Renews ", "Stays on until"] { XCTAssertEqual(text(app, word).exists, says?.contains(word) ?? false, "\(plan): \(word)") }
+            if let says { need(text(app, says)) }
+            XCTAssertEqual(row(app, "Manage subscription").exists, says != nil, plan)
+            XCTAssertEqual(row(app, "Restore purchase").exists, says == nil, plan)
+        }
     }
 }

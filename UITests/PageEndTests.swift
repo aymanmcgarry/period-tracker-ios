@@ -43,6 +43,10 @@ class PageEnds: PlanRobot {
                 picture("91-cut-off-\(page)-\(index)")
             }
             if frame.minX < screen.minX + 6 || frame.maxX > screen.maxX - 6 { found.append("\(page): “\(words)” runs off the side, at \(frame)") }
+            if let short = missingInk(frame.intersection(CGRect(x: screen.minX, y: screen.minY, width: screen.width, height: end - screen.minY))) {
+                found.append("\(page): “\(words)” can't be read, \(short) at \(frame)")
+                picture("91-not-drawn-\(page)-\(index)")
+            }
             if frame.height < 8 { found.append("\(page): “\(words)” has no height") }
             guard index > 0 else { continue }
             // Measured again, because the page has moved since.
@@ -53,6 +57,30 @@ class PageEnds: PlanRobot {
             if above.insetBy(dx: 2, dy: 2).intersects(frame.insetBy(dx: 2, dy: 2)), !above.contains(frame), !frame.contains(above) { found.append("\(page): “\(words)” lies on “\(lines[index - 1])”") }
         }
         picture("90-end-of-\(page)")
+    }
+
+    /// VoiceOver still finds a line that is cut off, so this looks at the picture: letters stand out from what is behind them, and are not cut to a thin strip.
+    private func missingInk(_ frame: CGRect) -> String? {
+        let screen = XCUIScreen.main.screenshot().image, scale = screen.scale
+        let part = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale).integral
+        guard !frame.isEmpty, let image = screen.cgImage?.cropping(to: part) else { return "nothing is drawn" }
+        let width = image.width, height = image.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "no picture" }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var counts: [Int: Int] = [:]
+        for i in stride(from: 0, to: bytes.count, by: 16) { counts[Int(bytes[i]) << 16 | Int(bytes[i + 1]) << 8 | Int(bytes[i + 2]), default: 0] += 1 }
+        guard let back = counts.max(by: { $0.value < $1.value })?.key else { return "no picture" }
+        let parts = [back >> 16, back >> 8 & 0xFF, back & 0xFF]
+        // Rows with a few strong pixels but not a whole line across, which would be a divider.
+        let rows = (0..<height).filter { y in
+            var strong = 0
+            for x in 0..<width where (0..<3).reduce(0, { $0 + abs(Int(bytes[(y * width + x) * 4 + $1]) - parts[$1]) }) > 130 { strong += 1 }
+            return strong >= 2 && strong < width * 9 / 10
+        }
+        let tall = CGFloat(rows.count) / scale
+        return tall < min(7, frame.height * 0.3) ? "its letters are only \(Int(tall)) points high" : nil
     }
 
     /// Drags the page up until this is above `end`, or the page no longer moves.
@@ -125,6 +153,17 @@ class PageEnds: PlanRobot {
         app.buttons["Saturday, December 12"].tap()
         need(app.buttons["Save changes"])
         read(app, "fix-a-period", ["Dec 12 to 16", "It hasn’t ended yet", "Flow and symptoms, Dec 12"], above: app.buttons["Save changes"])
+    }
+
+    /// What someone sees after "My period ended": all three lines, whole.
+    func savedPeriod() {
+        let app = start("-demo", "open", "-today", "2027-01-11")
+        need(app.buttons["Today"], 30)
+        reach(app, app.buttons["My period ended"], above: app.buttons["Today"], clear: 12)
+        app.buttons["My period ended"].tap()
+        need(app.buttons["Done"])
+        // Six cycles of 27, 29, 29, 28, 28 and 28 days, so 28 days after January 9.
+        read(app, "saved", ["Saved. 3 days.", "Sat, Jan 9", "Mon, Jan 11", "about Feb 6"], above: app.buttons["Done"])
     }
 
     func calendar() {
@@ -249,6 +288,7 @@ final class PageEndTests: PageEnds {
     func testSetup() { setup() }
     func testToday() { today() }
     func testSheets() { sheets() }
+    func testSavedPeriod() { savedPeriod() }
     func testCalendar() { calendar() }
     func testPlanAroundAndTheYear() { planAroundAndTheYear() }
     func testPatternsWithoutThePlan() { patternsWithoutThePlan() }
@@ -265,6 +305,7 @@ final class PageEndLargestTests: PageEnds {
     func testSetup() { setup() }
     func testToday() { today() }
     func testSheets() { sheets() }
+    func testSavedPeriod() { savedPeriod() }
     func testCalendar() { calendar() }
     func testPlanAroundAndTheYear() { planAroundAndTheYear() }
     func testPatternsWithoutThePlan() { patternsWithoutThePlan() }

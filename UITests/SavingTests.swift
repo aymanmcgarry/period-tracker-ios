@@ -212,6 +212,67 @@ final class SavingTests: PlanRobot {
         }
     }
 
+    /// Picks a day in Apple's own small calendar, which opens from a date field.
+    private func pick(_ app: XCUIApplication, field: Int, _ day: String, _ number: String, line: UInt = #line) {
+        let date = app.datePickers.element(boundBy: field)
+        need(date, line: line)
+        // Its middle is the date itself, however wide the field is.
+        (date.buttons.firstMatch.exists ? date.buttons.firstMatch : date).tap()
+        sleep(1)
+        let months = app.collectionViews
+        need(months.firstMatch, line: line)
+        let named = months.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", day)).firstMatch
+        let target = named.exists ? named : months.staticTexts[number].firstMatch
+        if !target.exists { picture("82-date-picker"); XCTFail(app.debugDescription, line: line) }
+        target.tap()
+        sleep(1)
+        let aside = app.buttons["PopoverDismissRegion"].firstMatch
+        if aside.exists { aside.tap() }
+        sleep(1)
+    }
+
+    /// The first day alone, the last day alone, and both at once. Each time the app is closed and opened again.
+    func testMovedFirstAndLastDaysAreKept() {
+        let app = open("-demo", "five", "-today", "2026-12-24")
+        var first = 12, last = 16
+        for (newFirst, newLast) in [(10, 16), (10, 18), (13, 15)] {
+            openCalendar(app)
+            app.buttons["Sunday, December 13"].tap()
+            need(app.staticTexts["Dec \(first) to \(last)"])
+            let names = [10: "Thursday, December 10", 13: "Sunday, December 13", 15: "Tuesday, December 15", 18: "Friday, December 18"]
+            if newFirst != first { pick(app, field: 0, names[newFirst]!, "\(newFirst)") }
+            if newLast != last { pick(app, field: 1, names[newLast]!, "\(newLast)") }
+            need(app.staticTexts["Dec \(newFirst) to \(newLast)"])
+            need(app.staticTexts["\(newLast - newFirst + 1) days"])
+            picture("82-moved-\(newFirst)-\(newLast)")
+            app.buttons["Save changes"].tap()
+            sleep(1)
+            (first, last) = (newFirst, newLast)
+            reopen(app, today: "2026-12-24")
+            openCalendar(app)
+            let logged = app.buttons.matching(NSPredicate(format: "value == 'Period' AND label CONTAINS ' December '")).allElementsBoundByIndex.compactMap { Int($0.label.split(separator: " ").last ?? "") }
+            XCTAssertEqual(Set(logged), Set(first...last))
+            app.buttons["Today"].tap()
+            need(text(app, "Day \(24 - first + 1) of a cycle"))
+        }
+    }
+
+    /// "Other", for a period that started earlier than yesterday.
+    func testAnEarlierStartIsKept() {
+        let app = open("-demo", "five", "-today", "2027-01-14")
+        need(app.buttons["My period started"], 30)
+        app.buttons["My period started"].tap()
+        need(app.buttons["Save start date"])
+        row(app, "Other").tap()
+        pick(app, field: 0, "Saturday, January 9", "9")
+        app.buttons["Save start date"].tap()
+        for _ in 0..<2 {
+            need(app.staticTexts["Day 6 of your period"], 30)
+            need(app.staticTexts["Started Saturday, January 9"])
+            reopen(app, today: "2027-01-14")
+        }
+    }
+
     func testALoggedStartIsKept() {
         for (chip, day, start) in [("Today", "Day 1 of your period", "Saturday, January 9, today"), ("Friday", "Day 2 of your period", "Friday, January 8")] {
             let app = open("-demo", "five", "-today", "2027-01-09")

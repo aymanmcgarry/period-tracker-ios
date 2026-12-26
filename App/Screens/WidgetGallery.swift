@@ -5,7 +5,11 @@ import SwiftUI
 struct WidgetGallery: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        let state = WidgetState(estimate: model.estimate, paid: model.paid, petals: model.petals, oneColor: Demo.tintsWidgets)
+        let state: WidgetState = {
+            var state = WidgetState(model.saved, day: model.today, at: .now)
+            state.oneColor = Demo.tintsWidgets
+            return state
+        }()
         VStack(spacing: 24) {
             MediumFace(state: state).frame(width: 338, height: 158).background(Demo.tintsWidgets ? Theme.wine : Theme.pink).clipShape(.rect(cornerRadius: 24))
             SmallFace(state: state).frame(width: 158, height: 158).background(Demo.tintsWidgets ? Theme.wine : Theme.magenta).clipShape(.rect(cornerRadius: 24))

@@ -24,7 +24,7 @@ struct ReminderOffer: View {
                 Image("Logo").resizable().frame(width: 42, height: 42).clipShape(.rect(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Cyclamen").font(.system(size: 15, weight: .semibold))
-                    Text(Reminder.text(daysBefore: model.settings.reminderDaysBefore)).font(.system(size: 15))
+                    Text(ReminderNote.text(daysBefore: model.settings.reminderDaysBefore)).font(.system(size: 15))
                 }
                 Spacer()
             }
@@ -156,8 +156,8 @@ struct SettingsView: View {
                     line
                     link("New each month", "Flower colors and cycle reports") { cover = .colors }
                     line
-                    if let plan = model.saved.plan, model.paid {
-                        label("Cyclamen Plus", planDetail(plan)).frame(minHeight: 58)
+                    if let plan = model.saved.planLine(at: .now) {
+                        label("Cyclamen Plus", plan).frame(minHeight: 58)
                         line
                         link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
                         line
@@ -203,12 +203,6 @@ struct SettingsView: View {
         }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
         .alert(say(notice ?? ""), isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
-    }
-
-    private func planDetail(_ plan: Plan) -> String {
-        if plan.paymentProblem { return say("Apple couldn’t charge your card. Update it in Manage subscription to keep Plus.") }
-        let day = Words.long(Day(plan.until))
-        return plan.renews ? say("Renews {0}", day) : say("Cancelled. Stays on until {0}.", day)
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

@@ -44,33 +44,16 @@ struct DoctorPage: View {
     let estimate: Estimate
     var addsNotes = true
 
-    /// "Days noted: heavy flow 2, cramps 5", for the periods on the page.
-    private func notesLine(from first: Day) -> String? {
-        let counts = estimate.journal.counts(from: first)
-        let all = counts.flow.map { say("{0} flow {1}", $0.0.name, $0.1) } + counts.symptoms.map { "\($0.0.name) \(digits($0.1))" }
-        return addsNotes && !all.isEmpty ? say("Days noted: {0}.", all.joined(separator: Words.comma)) : nil
-    }
-
     var body: some View {
-        // Fewer rows when there are notes, so it stays one page.
-        let periods = Array(estimate.journal.periods.suffix(addsNotes && estimate.journal.notes != nil ? 17 : 20))
+        let words = DoctorWords(estimate, addsNotes: addsNotes)
         VStack(alignment: .leading, spacing: 0) {
             Text("Menstrual history").font(.fixedTitle(28))
-            if let first = periods.first { Text(say("{0} to {1}", Words.dated(first.start), Words.dated(estimate.today))).font(face(14)).foregroundStyle(grey).padding(.top, 6) }
-            row(["Start", "End", "Days", "Cycle"], bold: true).padding(.top, 22)
-            ForEach(periods.reversed()) { period in
-                let cycle = estimate.cycles.first { $0.start == period.start }
-                row([Words.dated(period.start), period.end.map(Words.dated) ?? "Not over", period.length.map(digits) ?? "",
-                     cycle.map { "\(digits($0.length))\(estimate.suspectedGaps.contains($0) ? " *" : "")" } ?? "Now"])
-            }
-            if let shortest = estimate.shortest, let longest = estimate.longest {
-                Text(say("Recent cycles: {0} days, average {1}. Period: about {2}.", shortest == longest ? digits(shortest) : say("{0} to {1}", shortest, longest), estimate.cycleLength, Words.days(estimate.periodDays)))
-                    .font(face(14, bold: true)).padding(.top, 20)
-            }
-            if let first = periods.first, let noted = notesLine(from: first.start) {
-                Text(noted).font(face(13)).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-            }
-            if !estimate.suspectedGaps.isEmpty { Text("* A period may not have been logged in this gap, so it is left out of the average.").font(face(12)).foregroundStyle(grey).padding(.top, 8) }
+            if let span = words.span { Text(span).font(face(14)).foregroundStyle(grey).padding(.top, 6) }
+            row(["Start", "End", "Days", "Cycle"].map { say($0) }, bold: true).padding(.top, 22)
+            ForEach(words.rows, id: \.self) { row($0) }
+            if let summary = words.summary { Text(summary).font(face(14, bold: true)).padding(.top, 20) }
+            if let noted = words.noted { Text(noted).font(face(13)).fixedSize(horizontal: false, vertical: true).padding(.top, 10) }
+            if words.hasGap { Text("* A period may not have been logged in this gap, so it is left out of the average.").font(face(12)).foregroundStyle(grey).padding(.top, 8) }
             Text("Cycle is the number of days from one start to the next. Everything was entered by the user. No name on this page.")
                 .font(face(12)).foregroundStyle(grey).padding(.top, 8)
             Spacer(minLength: 0)
@@ -87,7 +70,7 @@ struct DoctorPage: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, text in
-                    Text(say(text)).font(face(14.5, bold: bold)).frame(maxWidth: index < 2 ? .infinity : 90, alignment: .leading)
+                    Text(text).font(face(14.5, bold: bold)).frame(maxWidth: index < 2 ? .infinity : 90, alignment: .leading)
                 }
             }
             .frame(height: 25)

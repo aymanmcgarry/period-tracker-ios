@@ -10,21 +10,14 @@ struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date: .now, state: .sample) }
 
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-        completion(context.isPreview ? Entry(date: .now, state: .sample) : entry(for: Day(.now), at: .now))
+        completion(context.isPreview ? Entry(date: .now, state: .sample) : entries()[0])
     }
 
-    /// One entry a day for two weeks. The app refreshes them whenever a date changes.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let today = Day(.now)
-        let entries = (0..<14).map { entry(for: today + $0, at: $0 == 0 ? .now : (today + $0).date(hour: 0)) }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        completion(Timeline(entries: entries(), policy: .atEnd))
     }
 
-    private func entry(for day: Day, at date: Date) -> Entry {
-        guard let saved = try? Store.load() else { return Entry(date: date, state: WidgetState()) }
-        return Entry(date: date, state: WidgetState(estimate: saved.journal.periods.isEmpty ? nil : Estimate(saved.shownJournal, today: day),
-                                                    paid: saved.isPaid(at: date), petals: saved.petals(at: date)))
-    }
+    private func entries() -> [Entry] { WidgetState.twoWeeks(try? Store.load(), from: .now).map { Entry(date: $0.date, state: $0.state) } }
 }
 
 struct DayWidget: Widget {

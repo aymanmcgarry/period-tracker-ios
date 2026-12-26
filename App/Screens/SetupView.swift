@@ -98,7 +98,7 @@ struct SetupView: View {
         }
     }
 
-    private func afterLength() { if model.mayShowFertileWindow { answers.step = .fertile } else { finish() } }
+    private func afterLength() { if model.mayShowFertileWindow { answers.step = .fertile } else { model.finishSetup(answers) } }
 
     private var fertile: some View {
         Page(symbol: "chevron.backward", label: "Back", leading: true, close: { answers.step = .length }) {
@@ -110,7 +110,7 @@ struct SetupView: View {
             .padding(.vertical, 24)
             Note(title: "It is an estimate", text: "It comes from your dates alone. Bodies vary, so don’t use it to prevent pregnancy.")
         } bottom: {
-            Button("Show my cycle", action: finish).buttonStyle(BigButton())
+            Button("Show my cycle") { model.finishSetup(answers) }.buttonStyle(BigButton())
         }
     }
 
@@ -132,28 +132,6 @@ struct SetupView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func finish() {
-        guard let start = picked.start else { return }
-        let period = Period(start: start, end: answers.stillGoing ? nil : picked.end)
-        model.change {
-            $0.journal.usualLength = answers.knowsLength ? answers.length : nil
-            $0.journal.showsFertileWindow = answers.showsFertile
-            $0.settings.finishedSetup = true
-            $0.setup = nil
-        }
-        model.save(period)
-    }
-}
-
-struct PickedDays: Equatable {
-    var start: Day?
-    var end: Day?
-
-    /// First tap is the first day, second tap the last day, a third starts over.
-    mutating func tap(_ day: Day) {
-        if let first = start, end == nil, day >= first { end = day } else { start = day; end = nil }
     }
 }
 
@@ -197,7 +175,7 @@ struct PeriodPicker: View {
     }
 
     private func cell(_ day: Day) -> some View {
-        let on = picked.start.map { $0 <= day && day <= (picked.end ?? $0) } ?? false
+        let on = picked.days?.contains(day) ?? false
         let isLogged = logged.contains { $0.start <= day && day <= ($0.end ?? latest) }
         return Button { picked.tap(day) } label: {
             Text(digits(day.parts.day)).font(.text(17, .bold)).foregroundStyle(on ? .white : isLogged ? Theme.onExpected : day <= latest ? Theme.ink : Theme.soft.opacity(0.6))

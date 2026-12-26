@@ -1,28 +1,12 @@
 import SwiftUI
 
-/// What the widgets draw. They sit where anyone can see them, so they never say what is being counted.
-struct WidgetState {
-    var estimate: Estimate?
-    var paid = false
-    var petals = PetalColor.cyclamen
-    var oneColor = false
-
-    static let sample: WidgetState = {
-        var journal = Journal()
-        try? journal.save(Period(start: Day(2026, 12, 12), end: Day(2026, 12, 16)), today: Day(2026, 12, 24))
-        return WidgetState(estimate: Estimate(journal, today: Day(2026, 12, 24)), paid: true)
-    }()
-
-    var day: Int? { paid && estimate?.moment != .longAgo ? estimate?.cycleDay : nil }
+extension WidgetState {
     var flower: Flower {
         var flower = paid ? estimate.map { Flower($0) } ?? .plain : .plain
         flower.oneColor = oneColor
         flower.colors = petals
         return flower
     }
-    /// Widgets never sell anything. Tapping one without a plan explains it inside the app.
-    var line: String { paid ? estimate.map(Words.quiet) ?? say("Open the app") : say("Open the app") }
-    var link: URL? { paid ? nil : URL(string: "cyclamen://widgets") }
 }
 
 struct SmallFace: View {
@@ -61,8 +45,8 @@ struct MediumFace: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.day.map { say("Day {0}", $0) } ?? "Cyclamen").font(.fixedTitle(height * 0.155)).tight(-0.7).foregroundStyle(Theme.ink)
                     Text(state.line).font(.fixedText(height * 0.1, .semibold)).foregroundStyle(Theme.soft)
-                    if state.day != nil, let next = state.estimate?.nextPeriod {
-                        Text(say("about {0}", Words.long(next))).font(.fixedText(height * 0.1, .semibold)).foregroundStyle(Theme.soft)
+                    if let next = state.next {
+                        Text(next).font(.fixedText(height * 0.1, .semibold)).foregroundStyle(Theme.soft)
                     }
                 }
                 .lineLimit(2).minimumScaleFactor(0.8).privacySensitive(state.day != nil)

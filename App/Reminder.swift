@@ -1,6 +1,7 @@
 import UserNotifications
 
-/// One local notification before the next expected period. Its words never say what it is about.
+/// Hands the one local notification to iPhone. `ReminderNote` decides when it comes and what it says.
+@MainActor
 enum Reminder {
     static func ask() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
@@ -10,24 +11,19 @@ enum Reminder {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
     }
 
-    static func text(daysBefore: Int) -> String {
-        switch daysBefore {
-        case 1: say("One day to go.")
-        case 2: say("Two days to go.")
-        case 3: say("Three days to go.")
-        default: say("{0} days to go.", daysBefore)
-        }
+    static func request(_ note: ReminderNote) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.body = note.text
+        content.sound = .default
+        return UNNotificationRequest(identifier: "next", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: note.when, repeats: false))
     }
 
-    static func set(day: Day?, settings: Settings) {
+    /// Replaces what is waiting. Tests put their own here, because iPhone takes none before the person has said yes.
+    static var hand: (UNNotificationRequest?) -> Void = { request in
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
-        guard let day else { return }
-        let content = UNMutableNotificationContent()
-        content.body = text(daysBefore: settings.reminderDaysBefore)
-        content.sound = .default
-        let p = day.parts
-        let when = DateComponents(calendar: Calendar(identifier: .gregorian), year: p.year, month: p.month, day: p.day, hour: settings.reminderHour, minute: settings.reminderMinute)
-        center.add(UNNotificationRequest(identifier: "next", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        if let request { center.add(request) }
     }
+
+    static func set(_ note: ReminderNote?) { hand(note.map { request($0) }) }
 }

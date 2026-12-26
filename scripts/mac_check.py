@@ -59,13 +59,13 @@ PLANS = {
     "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
     "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
-    "strict": [("iPhone 17", "26.2", [STRICT, ENDS])],
+    "strict": [("iPhone 17", "26.2", [STRICT, ["CyclamenTests/AppTests"] + ENDS])],
     "strictagain": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "LimitTests/testFreeStopsThereAgainWhenThePlanHasEnded", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
     "strictlargest": [("iPhone SE (3rd generation)", "26.2", [ENDS_LARGEST]), ("iPhone 17", "26.2", [[UI + "PageEndLargestTests/testPricePage", UI + "PageEndLargestTests/testCalendar", UI + "PageEndLargestTests/testPlanAroundAndTheYear", UI + "SavingTests/testEverySettingIsKept", UI + "LimitTests"]])],
     "strictends": [("iPhone SE (3rd generation)", "26.2", [ENDS + [UI + "LimitTests"], ENDS_LARGEST])],
-    # The five faults the UAT round planted on purpose. Here every test has to fail.
+    # The faults the UAT rounds planted on purpose. Here every test has to fail. Those in the date and plan rules are caught by CoreTests.
     "faults": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "BuyingTests/testRestoringWithNothingBought", UI + "SavingTests/testTheAnswersFromSetupAreKept",
-                                       UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan"]])],
+                                       UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan", UI + "SavingTests/testMovedFirstAndLastDaysAreKept", UI + "PageEndTests/testSavedPeriod"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -100,7 +100,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":

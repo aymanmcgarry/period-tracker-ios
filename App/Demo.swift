@@ -33,6 +33,8 @@ enum Demo {
         saved.settings.healthOn = arguments.contains("-health")
         saved.settings.locked = arguments.contains("-lock")
         if arguments.contains("-paid") { saved.plan = Plan(until: .now + 30 * 86_400) }
+        // Cancelled, and still on until its last day.
+        if arguments.contains("-cancelled") { saved.plan = Plan(until: .now + 30 * 86_400, renews: false) }
         if hasEndedPlan { saved.plan = Plan(until: .now - 86_400, renews: false) }
         saved.settings.petals = value("-petals").flatMap(PetalColor.init(rawValue:))
         saved.journal.usualLength = 28

@@ -1,59 +1,5 @@
 import Foundation
 
-struct Settings: Codable, Equatable {
-    var finishedSetup = false
-    var locked = false
-    var reminderOn = false
-    var reminderOffered = false
-    var reminderDaysBefore = 2
-    var reminderHour = 9
-    var reminderMinute = 0
-    var healthOn = false
-    var copyOffered = false
-    var olderOffered = false
-    var petals: PetalColor?
-    /// The first day of the newest cycle report they have opened.
-    var reportSeen: Day?
-    /// The day they first saw their cycle on Today.
-    var firstVisit: Day?
-    /// The paid screen has been open, whoever opened it.
-    var planShown: Bool?
-    /// The last day Apple’s rating question was asked for.
-    var ratingAsked: Day?
-}
-
-/// The answers given so far, so closing the app halfway through setup loses nothing.
-struct SetupAnswers: Codable, Equatable {
-    enum Step: String, Codable { case open, dates, length, fertile }
-    var step = Step.open
-    var start: Day?
-    var end: Day?
-    var stillGoing = false
-    var length = Estimate.defaultLength
-    var knowsLength = true
-    var showsFertile = true
-}
-
-/// Everything the app keeps, in one small file.
-/// Anything added after version 1.0 must be optional, or files from older versions stop opening.
-struct Saved: Codable, Equatable {
-    var journal = Journal()
-    var settings = Settings()
-    var plan: Plan?
-    var setup: SetupAnswers?
-    /// Set from the country of their App Store. Nothing until the App Store has answered once.
-    var withoutFertileWindow: Bool?
-
-    /// The journal every estimate starts from.
-    var shownJournal: Journal {
-        var shown = journal
-        if withoutFertileWindow == true { shown.showsFertileWindow = false }
-        return shown
-    }
-    func isPaid(at now: Date) -> Bool { plan?.isOn(at: now) ?? false }
-    func petals(at now: Date) -> PetalColor { .shown(chosen: settings.petals, paid: isPaid(at: now)) }
-}
-
 /// The file lives where the widgets can read it. iPhone encrypts it, and it stays out of iCloud and computer backups.
 enum Store {
     static let group = "group.app.cyclamen.ios"
