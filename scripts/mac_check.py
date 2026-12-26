@@ -49,6 +49,7 @@ PLANS = {
     "languagesagain": [("iPhone SE (3rd generation)", "26.2", [[LANGUAGES[i] for i in (4, 6, 7)]])],
     "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
     "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
+    "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
