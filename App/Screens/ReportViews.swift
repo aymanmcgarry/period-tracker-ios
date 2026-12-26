@@ -1,0 +1,102 @@
+import SwiftUI
+
+/// One finished cycle next to the person's own earlier ones. Made on the phone.
+struct ReportCard: View {
+    let report: CycleReport
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                ZStack {
+                    flower
+                    Text(digits(report.length)).font(.fixedTitle(21)).tight(-0.6).foregroundStyle(Theme.ink)
+                }
+                .frame(width: 116, height: 116).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(say(title)).font(.title(21, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
+                    Text(Words.range(report.start...report.end)).font(.text(15, .semibold, .subheadline)).foregroundStyle(Theme.soft)
+                    Text(Words.days(report.length)).font(.text(18, .bold)).foregroundStyle(Theme.accent).padding(.top, 2)
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach([report.lengthLine] + report.lines, id: \.self) { Text($0).font(.text(16)).foregroundStyle(Theme.ink) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading).padding(18).background(Theme.card, in: .rect(cornerRadius: 26))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var flower: Flower {
+        let bleeding = report.periodDays ?? 0
+        return Flower(petals: (1...report.length).map { $0 <= bleeding ? .period : $0 <= report.length / 2 ? .before : .after }, middle: 0.4)
+    }
+}
+
+struct ReportsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Page(fill: Theme.screen, chip: Theme.card, title: "Cycle reports", close: { dismiss() }) {
+            LazyVStack(spacing: 14) {
+                Text("Each cycle next to the ones before it. Only your own dates are compared, on this iPhone.")
+                    .font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(model.reports) { report in
+                    ReportCard(report: report, title: Words.atStart(Month(report.start).year == Month(model.today).year ? Words.month(Month(report.start)) : Words.monthAndYear(Month(report.start))))
+                }
+            }
+            .padding(.top, 14).padding(.horizontal, -8)
+        } bottom: { EmptyView() }
+    }
+}
+
+/// The newest color first, then the earlier ones. Only what this version really has.
+struct ColorsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var pays = false
+
+    var body: some View {
+        Page(fill: Theme.screen, chip: Theme.card, title: "New each month", close: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Each monthly update adds one flower color. A report comes after each cycle.")
+                    .font(.text(16)).foregroundStyle(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                list("Newest", [PetalColor.newest])
+                list("Earlier", PetalColor.allCases.dropLast().reversed())
+                Text(model.paid ? "Your color shows on Today and in your widgets. Calendar colors stay the same." : "New colors are part of Cyclamen Plus.")
+                    .font(.text(15)).foregroundStyle(Theme.soft).padding(.top, 6)
+            }
+            .padding(.top, 14).padding(.horizontal, -8)
+        } bottom: { EmptyView() }
+        .fullScreenCover(isPresented: $pays) { PayView(isAboutColors: true) { pays = false } }
+    }
+
+    private func list(_ title: String, _ colors: [PetalColor]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(say(title)).font(.title(21, .headline)).tight(-0.4).foregroundStyle(Theme.ink).padding(.top, 10).accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(colors) { color in
+                    if color != colors.first { Rectangle().fill(Theme.line).frame(height: 1.5) }
+                    row(color)
+                }
+            }
+            .padding(.horizontal, 16).background(Theme.card, in: .rect(cornerRadius: 24))
+        }
+    }
+
+    private func row(_ color: PetalColor) -> some View {
+        let isOn = model.petals == color
+        return Button { if model.paid || color == .cyclamen { model.change { $0.settings.petals = color } } else { pays = true } } label: {
+            HStack(spacing: 14) {
+                Flower.whole(color).frame(width: 64, height: 64)
+                Text(color.name).font(.text(18, .bold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Spacer(minLength: 0)
+                if isOn { Image(systemName: "checkmark.circle.fill").font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.accent) }
+            }
+            .padding(.vertical, 7).contentShape(.rect)
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}

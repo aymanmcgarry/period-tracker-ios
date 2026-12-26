@@ -1,12 +1,23 @@
 # Rules for this repo
 
-- Approved by the owner on Dec 24, 2026: look 1 (Petals), logo A (Bloom), $14.99 once with no subscription, and the 24 steps. A price change needs their approval.
+- Approved by the owner on Dec 24, 2026: look 1 (Petals), logo A (Bloom), and the steps (now 25, in `design/workflow-25-steps.jpg`). Price: one plan, $4.99 a month, no yearly plan, no trial, no one-time price (it replaced $14.99 once the same day). A price change needs their approval.
+- Something new comes every month: one flower color in a real App Store update, and a report after each cycle. Nothing is locked by date and there is no "Coming" list (owner, Dec 24, 2026). The next colors wait in `later/`, at least two at any time, and `scripts/add_color.py` moves one in. Only promise what is already in the app.
+- When the plan ends nothing is deleted: dates, saved copies and every free feature stay.
+- The paid screen opens by itself once ever, on a later day than the first look, never when a period is due or late, and never over anything else (`AppModel.mayShowPlan`).
+- Cycle reports count and compare. They never say what a difference means.
+- App Store name: "Period Tracker: Cyclamen", search words first. Under the icon it is "Cyclamen".
 - Native SwiftUI and Apple frameworks only. No server, account, ads, tracking, analytics or outside package.
 - Free Mac build minutes only, shared by several apps. Batch changes, run `swift test` first, and never turn on paid overage.
 - Every fertile window says it is an estimate. Never say or hint that the app prevents pregnancy.
-- Widgets and reminders never say "period", "cycle" or "fertile".
+- Widgets and reminders never say "period", "cycle" or "fertile", and never mention a price, a purchase or an upgrade.
+- Contact, privacy and terms links are in `App/Links.swift`. If what the app keeps, asks for or sends changes, the public privacy page must change the same week. `scripts/before_submitting.py` must pass before submission.
+- Don't copy starter code from the owner's other apps.
 - Dates never go to iCloud. The file stays out of backups, and only logged dates (never estimates) go to Apple Health.
-- Logging, privacy, the lock, Apple Health and saved copies stay free.
+- Logging, "How was today?", the doctor page, privacy, the lock, Apple Health and saved copies stay free, with or without a plan (owner, Dec 24, 2026).
+- "How was today?" is optional. It stays on the iPhone and in saved copies, never in Apple Health, widgets or reminders, and the app never says what a symptom means.
 - The math in `Shared/Core/Estimate.swift` and the words in `HowView` must match.
 - Never put the owner's name or email in the app, its listing or its files.
 - Submitting to the App Store needs the owner's go-ahead.
+- Version 1.0 is English only. Ten languages are in `translations/words.json`. Spanish (Mexico), Portuguese (Brazil), Japanese and German go live in the first update after four weeks, if the English page gets downloads. French, Spanish (Spain), Italian, Korean, Traditional Chinese and Arabic follow in the next (owner, Dec 24, 2026). EU, Australian and Arab App Stores never show the fertile window, in the app or on the page (owner, Dec 24, 2026; `StoreCountry`). Version 1.0 is not sold in the EU or the 16 Arab stores; those open with their own languages. A fluent reader checks health and payment text first.
+- Every new sentence goes through `say(...)` or a plain SwiftUI literal, and into `translations/words.json` in all ten languages, plus the six counted forms for Arabic. `python3 scripts/words.py check` fails otherwise.
+- Anything that decides a date, a plan state, a saved choice or a sentence goes in `Shared/Core` with a test, not in a screen. After changing it, run `python3 scripts/break_lines.py <file>`: every break it lists needs a test, unless nobody could see the difference.

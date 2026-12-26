@@ -1,0 +1,25 @@
+scroll scrollold faults strictlargest questions languagesagain
+Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
+Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
+The locked screen is now checked itself, not Apple's passcode page on top of it.
+On iOS 27 the test App Store now answers at times, so purchases are tried there too.
+On an iPad every page now starts below the window buttons, and the iPhone Duo's bottom bar runs to the edge. Both are checked on their own screens.
+The last two repeats on iOS 27 wait until the simulator's own notification and Health services are ready.
+The Mac run now waits until the iOS 27 simulator itself says its notification service has started.
+Next: the last Apple Health repeat, then every screen in the other languages and in Arabic.
+On iOS 27 Apple's Health page keeps its buttons out of sight at first, so the test scrolls for them.
+A purchase a parent refused never starts the plan, also on iOS 27, where Apple still hands it over.
+Arabic numbers inside sentences are written as words, and the smallest iPhone shows the last line of the date page in full.
+A purchase refused by a parent is now also tried through the screens on iOS 27.
+In longer languages the four small links on the paid page now stand in two rows, not four.
+The date page takes less room on the smallest iPhone, so its last line shows. Checked in English too.
+Both of these found no free Mac the last time.
+On Dec 26 a picture of the trip answer was added for the App Store, scrolled so its last line is clear of the Home bar.
+After five planted faults went unnoticed: stricter checks of the free limit, buying and restoring, what is kept, dates and the end of every page, and a run where those faults have to be noticed.
+Three of the new tests met two buttons called Not now, one of them on the page behind.
+The cycle reports are now read to their very last line.
+In the largest letters on the smallest iPhone the reminder's two rows ran into each other, and two words broke in half. Both fixed and checked here.
+Plan, reminder, widget and page rules moved into Shared/Core. Tests for moved periods, cancelled plans, the waiting reminder and cut-off words.
+Second try: the cut-off check was too much for the compiler.
+The calendar hung once in a hundred scrolls: plain rows instead of a lazy grid inside a lazy list.
+Again: one line did not build.

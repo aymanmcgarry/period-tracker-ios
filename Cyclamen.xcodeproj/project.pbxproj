@@ -1,0 +1,451 @@
+// !$*UTF8*$!
+{
+	archiveVersion = "1";
+	classes = {
+	};
+	objectVersion = "77";
+	objects = {
+		3D3D84B28CEE1D4C8C8A60FF = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "App";
+			sourceTree = "<group>";
+		};
+		A879141329B7758D15ABE976 = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "Shared";
+			sourceTree = "<group>";
+		};
+		52C56EC2C2723419F3CB062D = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "TestStore";
+			sourceTree = "<group>";
+		};
+		586D645E4B8187A6FD14ABD1 = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "Tests";
+			sourceTree = "<group>";
+		};
+		0E6A890B132E10620959AB13 = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "UITests";
+			sourceTree = "<group>";
+		};
+		BADEDF42F830266AC6F8635C = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "Widgets";
+			sourceTree = "<group>";
+		};
+		BE54405EDFF78652008A96D9 = {
+			isa = "PBXFileSystemSynchronizedRootGroup";
+			path = "translations";
+			sourceTree = "<group>";
+		};
+		5D082973D2F0F641AE3BB146 = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.application";
+			includeInIndex = "0";
+			path = "Cyclamen.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		8E6466AD73F0E31EFD77547A = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		E2B115A21243D0FA9937E777 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		E588E3C3C22C7E50CABD980A = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		BDA72A56E008F085807735BF = {
+			isa = "PBXBuildFile";
+			fileRef = "E45252CD30F04702EA1D2DA9";
+			settings = {
+				ATTRIBUTES = ("RemoveHeadersOnCopy");
+			};
+		};
+		269605D45C104F12CBCDC8FB = {
+			isa = "PBXCopyFilesBuildPhase";
+			name = "Embed Foundation Extensions";
+			buildActionMask = "2147483647";
+			dstPath = "";
+			dstSubfolderSpec = "13";
+			files = ("BDA72A56E008F085807735BF");
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		3AE95F82E647C336496D6B3E = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios";
+				"INFOPLIST_FILE" = "Config/App-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Cyclamen.entitlements";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Cyclamen";
+				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
+				"INFOPLIST_KEY_NSFaceIDUsageDescription" = "Opens your dates when you turn on the lock. For example, Face ID checks it’s you before the calendar shows.";
+				"INFOPLIST_KEY_NSHealthShareUsageDescription" = "Reads the period days you already keep in Health. For example, if you logged March 3 to 7 there, Cyclamen adds it so your estimates use your own cycles.";
+				"INFOPLIST_KEY_NSHealthUpdateUsageDescription" = "Saves the period days you log. For example, when you log March 3 to 7 in Cyclamen, those five days also show in Health. Estimates are never saved.";
+			};
+		};
+		C85BA998611313DC4CC8C622 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios";
+				"INFOPLIST_FILE" = "Config/App-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Cyclamen.entitlements";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Cyclamen";
+				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
+				"INFOPLIST_KEY_NSFaceIDUsageDescription" = "Opens your dates when you turn on the lock. For example, Face ID checks it’s you before the calendar shows.";
+				"INFOPLIST_KEY_NSHealthShareUsageDescription" = "Reads the period days you already keep in Health. For example, if you logged March 3 to 7 there, Cyclamen adds it so your estimates use your own cycles.";
+				"INFOPLIST_KEY_NSHealthUpdateUsageDescription" = "Saves the period days you log. For example, when you log March 3 to 7 in Cyclamen, those five days also show in Health. Estimates are never saved.";
+			};
+		};
+		000210E54794961BD038B496 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("3AE95F82E647C336496D6B3E", "C85BA998611313DC4CC8C622");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		06840943FA54A315DEE4BA83 = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = "46F86FAA6BBF9AC94A7E4595";
+			proxyType = "1";
+			remoteGlobalIDString = "F946C1BE9695FDD620B190AB";
+			remoteInfo = "CyclamenWidgets";
+		};
+		9C0F7E285B3A6D5CB637BCDF = {
+			isa = "PBXTargetDependency";
+			target = "F946C1BE9695FDD620B190AB";
+			targetProxy = "06840943FA54A315DEE4BA83";
+		};
+		F75B9A7910F553357F48BCAC = {
+			isa = "PBXNativeTarget";
+			name = "Cyclamen";
+			productName = "Cyclamen";
+			productReference = "5D082973D2F0F641AE3BB146";
+			productType = "com.apple.product-type.application";
+			buildPhases = ("8E6466AD73F0E31EFD77547A", "E2B115A21243D0FA9937E777", "E588E3C3C22C7E50CABD980A", "269605D45C104F12CBCDC8FB");
+			buildRules = ();
+			buildConfigurationList = "000210E54794961BD038B496";
+			dependencies = ("9C0F7E285B3A6D5CB637BCDF");
+			fileSystemSynchronizedGroups = ("3D3D84B28CEE1D4C8C8A60FF", "A879141329B7758D15ABE976");
+		};
+		E45252CD30F04702EA1D2DA9 = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = "0";
+			path = "CyclamenWidgets.appex";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		5C0781B9121CEED48CE531F6 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		EA0F1BDC20EC3545BC4A57CD = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		F2EB251342ED7C16678F225C = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		80098FE2213A30EE1CBAB26C = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.widgets";
+				"INFOPLIST_FILE" = "Config/Widgets-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Widgets.entitlements";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Cyclamen";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+		};
+		321B361CE5DA82B15E3E5A42 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.widgets";
+				"INFOPLIST_FILE" = "Config/Widgets-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Widgets.entitlements";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Cyclamen";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+		};
+		E8FE0A88082EFBD0FD8F2954 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("80098FE2213A30EE1CBAB26C", "321B361CE5DA82B15E3E5A42");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		F946C1BE9695FDD620B190AB = {
+			isa = "PBXNativeTarget";
+			name = "CyclamenWidgets";
+			productName = "CyclamenWidgets";
+			productReference = "E45252CD30F04702EA1D2DA9";
+			productType = "com.apple.product-type.app-extension";
+			buildPhases = ("5C0781B9121CEED48CE531F6", "EA0F1BDC20EC3545BC4A57CD", "F2EB251342ED7C16678F225C");
+			buildRules = ();
+			buildConfigurationList = "E8FE0A88082EFBD0FD8F2954";
+			dependencies = ();
+			fileSystemSynchronizedGroups = ("A879141329B7758D15ABE976", "BADEDF42F830266AC6F8635C");
+		};
+		5C29BA1108C1911BCA9F3D44 = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = "0";
+			path = "CyclamenTests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		A8966D497C8C75B474F89812 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		37E379C2A45172DDF4A63AE0 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		07C3CB4E6D11F84FFD78A4D4 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		4B9D93C6758B8C390F8AF22A = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.tests";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Cyclamen.app/Cyclamen";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+			};
+		};
+		6ADB150A68E1FD21D244B2DD = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.tests";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Cyclamen.app/Cyclamen";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+			};
+		};
+		CF13A3E31795A498E4E4DC3A = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("4B9D93C6758B8C390F8AF22A", "6ADB150A68E1FD21D244B2DD");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		CC2C261A261A7168244F81ED = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = "46F86FAA6BBF9AC94A7E4595";
+			proxyType = "1";
+			remoteGlobalIDString = "F75B9A7910F553357F48BCAC";
+			remoteInfo = "Cyclamen";
+		};
+		73C625FBA4A7C0915C13B3DE = {
+			isa = "PBXTargetDependency";
+			target = "F75B9A7910F553357F48BCAC";
+			targetProxy = "CC2C261A261A7168244F81ED";
+		};
+		2E35A215B7B6D2E3AA942A92 = {
+			isa = "PBXNativeTarget";
+			name = "CyclamenTests";
+			productName = "CyclamenTests";
+			productReference = "5C29BA1108C1911BCA9F3D44";
+			productType = "com.apple.product-type.bundle.unit-test";
+			buildPhases = ("A8966D497C8C75B474F89812", "37E379C2A45172DDF4A63AE0", "07C3CB4E6D11F84FFD78A4D4");
+			buildRules = ();
+			buildConfigurationList = "CF13A3E31795A498E4E4DC3A";
+			dependencies = ("73C625FBA4A7C0915C13B3DE");
+			fileSystemSynchronizedGroups = ("586D645E4B8187A6FD14ABD1", "52C56EC2C2723419F3CB062D");
+		};
+		48D2A33174207A9A10824EAC = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = "0";
+			path = "CyclamenUITests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		108E1643FC0FB65F39F856EE = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		2E43A81F06C48B6577A5C6E0 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		D44346857B8E4947789B65AB = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = ();
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		E4F172B4DDB3CD710474FC8B = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.uitests";
+				"TEST_TARGET_NAME" = "Cyclamen";
+			};
+		};
+		FD3C4813ECFC9D4683213384 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.cyclamen.ios.uitests";
+				"TEST_TARGET_NAME" = "Cyclamen";
+			};
+		};
+		4D45268EBCC80529C5776E81 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("E4F172B4DDB3CD710474FC8B", "FD3C4813ECFC9D4683213384");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		649DC8C78E7C44D32ACE40FF = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = "46F86FAA6BBF9AC94A7E4595";
+			proxyType = "1";
+			remoteGlobalIDString = "F75B9A7910F553357F48BCAC";
+			remoteInfo = "Cyclamen";
+		};
+		C725E60D38B53EF71A40AAE8 = {
+			isa = "PBXTargetDependency";
+			target = "F75B9A7910F553357F48BCAC";
+			targetProxy = "649DC8C78E7C44D32ACE40FF";
+		};
+		7271AFC66FE27D921578041E = {
+			isa = "PBXNativeTarget";
+			name = "CyclamenUITests";
+			productName = "CyclamenUITests";
+			productReference = "48D2A33174207A9A10824EAC";
+			productType = "com.apple.product-type.bundle.ui-testing";
+			buildPhases = ("108E1643FC0FB65F39F856EE", "2E43A81F06C48B6577A5C6E0", "D44346857B8E4947789B65AB");
+			buildRules = ();
+			buildConfigurationList = "4D45268EBCC80529C5776E81";
+			dependencies = ("C725E60D38B53EF71A40AAE8");
+			fileSystemSynchronizedGroups = ("0E6A890B132E10620959AB13", "52C56EC2C2723419F3CB062D", "BE54405EDFF78652008A96D9");
+		};
+		86024CAD1E83101D97359D73 = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = ("5D082973D2F0F641AE3BB146", "E45252CD30F04702EA1D2DA9", "5C29BA1108C1911BCA9F3D44", "48D2A33174207A9A10824EAC");
+			sourceTree = "<group>";
+		};
+		50A0C24BC240259233E3471D = {
+			isa = "PBXGroup";
+			children = ("3D3D84B28CEE1D4C8C8A60FF", "A879141329B7758D15ABE976", "52C56EC2C2723419F3CB062D", "586D645E4B8187A6FD14ABD1", "0E6A890B132E10620959AB13", "BADEDF42F830266AC6F8635C", "BE54405EDFF78652008A96D9", "86024CAD1E83101D97359D73");
+			sourceTree = "<group>";
+		};
+		DDD47DF609F6B6EE5BADE2EE = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"SWIFT_VERSION" = "5.0";
+				"MARKETING_VERSION" = "1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"ENABLE_TESTABILITY" = "YES";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+			};
+		};
+		56D77E5951505ED8F8A19CCF = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"SWIFT_VERSION" = "5.0";
+				"MARKETING_VERSION" = "1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"SWIFT_COMPILATION_MODE" = "wholemodule";
+				"VALIDATE_PRODUCT" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		F4AA72DFA4BF3299CDD7CE70 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("DDD47DF609F6B6EE5BADE2EE", "56D77E5951505ED8F8A19CCF");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = "PBXProject";
+			attributes = {
+				LastUpgradeCheck = "2600";
+				TargetAttributes = {
+					2E35A215B7B6D2E3AA942A92 = {
+						TestTargetID = "F75B9A7910F553357F48BCAC";
+					};
+					7271AFC66FE27D921578041E = {
+						TestTargetID = "F75B9A7910F553357F48BCAC";
+					};
+				};
+			};
+			buildConfigurationList = "F4AA72DFA4BF3299CDD7CE70";
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = "en";
+			knownRegions = ("en", "Base", "es-MX", "pt-BR", "ja", "de", "fr", "es", "it", "ko", "zh-Hant", "ar");
+			mainGroup = "50A0C24BC240259233E3471D";
+			productRefGroup = "86024CAD1E83101D97359D73";
+			projectDirPath = "";
+			projectRoot = "";
+			targets = ("F75B9A7910F553357F48BCAC", "F946C1BE9695FDD620B190AB", "2E35A215B7B6D2E3AA942A92", "7271AFC66FE27D921578041E");
+		};
+	};
+	rootObject = "46F86FAA6BBF9AC94A7E4595";
+}

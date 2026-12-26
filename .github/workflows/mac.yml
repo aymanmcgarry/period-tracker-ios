@@ -1,0 +1,46 @@
+name: Mac
+# Only 5 Mac jobs run at once across all the apps, so this uses one at a time, never cancels one, and runs only when ci/mac-run.txt changes.
+# The file's first line names the plans to run, from scripts/mac_check.py.
+on:
+  push:
+    paths: [ci/mac-run.txt]
+permissions:
+  contents: read
+concurrency:
+  group: mac
+  cancel-in-progress: false
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    timeout-minutes: 10
+    outputs:
+      plans: ${{ steps.pick.outputs.plans }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - id: pick
+        run: echo "plans=[$(head -1 ci/mac-run.txt | sed -E 's/([a-z]+)/"\1"/g; s/ +/,/g')]" >> "$GITHUB_OUTPUT"
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/words.py check
+  app:
+    needs: [rules, words]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        plan: ${{ fromJSON(needs.rules.outputs.plans) }}
+    # Free Macs are easier to get on macos-26. Only the older iOS in the "small" plan needs macos-15.
+    runs-on: ${{ startsWith(matrix.plan, 'new') && 'xcode-27' || startsWith(matrix.plan, 'small') && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s /Applications/Xcode_${{ startsWith(matrix.plan, 'new') && '27.2' || '26.2' }}.app
+      - run: python3 -u scripts/mac_check.py ${{ matrix.plan }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.plan }}", path: out, retention-days: 5 }

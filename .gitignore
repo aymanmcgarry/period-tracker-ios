@@ -9,3 +9,9 @@ DerivedData/
 .env
 dd/
 out/
+__pycache__/
+# Made by scripts/words.py on. Version 1.0 is English only.
+Shared/Localizable.xcstrings
+App/InfoPlist.xcstrings
+Shared/Fonts/Alexandria-*
+Shared/Fonts/ReadexPro-*
