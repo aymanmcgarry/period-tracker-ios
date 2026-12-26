@@ -12,6 +12,7 @@ final class TourTests: Robot {
         XCTAssertFalse(app.buttons["Save"].isEnabled)
         app.buttons["Saturday, December 12"].tap()
         app.buttons["Wednesday, December 16"].tap()
+        sleep(1)
         picture("02-last-period")
         app.buttons["Save"].tap()
         need(app.buttons["Continue"])
@@ -242,6 +243,13 @@ final class TourTests: Robot {
         need(app.staticTexts["Nearest dates that look clear"])
         sleep(1)
         picture("28-plan-around-it")
+        // For the App Store: a little further down, so the line about birth control is clear of the Home bar.
+        let note = app.staticTexts["An estimate, not birth control."].firstMatch
+        for _ in 0..<5 where note.exists && note.frame.maxY > app.frame.maxY - 50 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.67)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        sleep(1)
+        picture("28-plan-around-it-whole")
         // Taking a suggestion has to give a clear answer.
         let other = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(Dec|Jan) \\d+ to .*")).firstMatch
         for _ in 0..<3 where !other.isHittable { app.swipeUp() }

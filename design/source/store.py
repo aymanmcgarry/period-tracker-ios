@@ -14,9 +14,9 @@ def real(name,ink):
     b=io.BytesIO();im.save(b,'JPEG',quality=95)
     src='data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
     return phone(f'<img alt="" src="{src}" style="position:absolute;left:0;top:0;width:390px;height:848px"><div style="position:absolute;left:0;top:0;width:390px;height:54px;background:{top}"></div>',top,ink)
-SHOTS=[(('Will your ','trip',' land on your period?'),'28-plan-around-it',WN,MG,'#fff','#FFD166',''),
+SHOTS=[(('Will your ','trip',' land on your period?'),'28-plan-around-it-whole',WN,MG,'#fff','#FFD166',''),
 (('Your ','cycle',', drawn as petals'),'05-today','#fff',PK,WN,MG,''),
-(('Just ','two dates',' a month'),'13-log-the-start','#fff','#FFB81C',WN,'#9B004F',''),
+(('Just ','two dates',' a month'),'02-last-period','#fff','#FFB81C',WN,'#9B004F',''),
 (('Your dates ','stay',' on your iPhone'),'22-settings',WN,WN,'#fff','#FF8FC0',''),
 (('See ','12 months',' ahead'),'18-year-ahead','#fff',PK,WN,MG,'Cyclamen Plus'),
 (('A ','report',' after each cycle'),'19-patterns',WN,MG,'#fff','#FFD166','Cyclamen Plus')]

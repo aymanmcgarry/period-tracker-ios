@@ -14,3 +14,4 @@ A purchase refused by a parent is now also tried through the screens on iOS 27.
 In longer languages the four small links on the paid page now stand in two rows, not four.
 The date page takes less room on the smallest iPhone, so its last line shows. Checked in English too.
 Both of these found no free Mac the last time.
+On Dec 26 a picture of the trip answer was added for the App Store, scrolled so its last line is clear of the Home bar.
