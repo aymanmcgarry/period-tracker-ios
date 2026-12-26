@@ -24,9 +24,10 @@ class PageEnds: PlanRobot {
         return all.element(boundBy: max(0, all.count - 1))
     }
 
-    /// The first words on a page, never the button with the same name on the page behind it.
+    /// The first words on a page, never the same words on the page behind it, which can't be touched.
     private func title(_ app: XCUIApplication, _ words: String) -> XCUIElement {
         let all = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)), count = all.count
+        for index in (0..<count).reversed() where all.element(boundBy: index).isHittable { return all.element(boundBy: index) }
         return count > 0 ? all.element(boundBy: count - 1) : find(app, words)
     }
 
@@ -198,8 +199,7 @@ class PageEnds: PlanRobot {
             for _ in 0..<8 where !front(app, day).isHittable { drag(app, from: app.windows.firstMatch.frame.maxY - 60) }
             front(app, day).tap()
         }
-        // In the largest letters the page is long, and six swipes were not always enough.
-        for _ in 0..<14 where find(app, "Plan around it").frame.minY < 12 { app.swipeDown() }
+        for _ in 0..<8 { app.swipeDown() }
         sleep(1)
         read(app, "plan-around-it", ["Plan around it", "Tap the first and last day of a trip", "January 2027", "Your period is likely then", "Expected Jan 9 to 13.", "Nearest dates that look clear", "An estimate, not birth control."])
         front(app, "Close").tap()

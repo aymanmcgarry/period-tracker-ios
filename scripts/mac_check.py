@@ -53,6 +53,7 @@ PLANS = {
     # The two delete questions, which now have a Cancel button.
     "questions": [(phone, system, [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])
                   for phone, system in (("iPhone SE (3rd generation)", "26.2"),)],
+    "planaround": [("iPhone SE (3rd generation)", "26.2", [[UI + "PageEndLargestTests/testPlanAroundAndTheYear"]])],
     "smallquestions": [("iPhone 16", "18.6", [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])],
     "newquestions": [("iPhone 17", "27.2", [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver"]])],
     # The finished translations, which stay out of version 1.0.
