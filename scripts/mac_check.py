@@ -138,7 +138,7 @@ if plan == "faults":
     subprocess.run(["git", "apply", "ci/planted-faults.patch"], check=True)
 if plan == "scrollold":
     subprocess.run(["git", "fetch", "--depth", "1", "origin", "c4f9ac6789e243366aca024fccdeadc29f8317f8"], check=True)
-    subprocess.run(["git", "checkout", "c4f9ac6789e243366aca024fccdeadc29f8317f8", "--", "App/Pieces.swift", "App/Screens/CalendarView.swift"], check=True)
+    subprocess.run(["git", "checkout", "c4f9ac6789e243366aca024fccdeadc29f8317f8", "--", "App", "Shared", "Widgets"], check=True)
 threading.Thread(target=watch_for_hangs, daemon=True).start()
 if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)

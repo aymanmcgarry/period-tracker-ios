@@ -1,4 +1,4 @@
-strictlargest scrollold questions languagesagain
+strictlargest scrollold
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -24,3 +24,4 @@ Second try: the cut-off check was too much for the compiler.
 The calendar hung once in a hundred scrolls: plain rows instead of a lazy grid inside a lazy list.
 Again: one line did not build.
 Date rows in the largest letters on the small iPhone, and the runs that got no Mac.
+Again: no Mac was free for the largest letters, and the old calendar needs the whole old app.
