@@ -27,6 +27,7 @@ DARK = [UI + "DarkTests"]
 
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
 PLANS = {
+    "planted": [("iPhone 17", "26.2", [REFUSE, ALL, DARK]), ("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]])],
     "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK + [UI + "ScreenCheckTests/testMainScreens"]])],
     "smallagain": [("iPhone SE (3rd generation)", "26.2", [[UI + "TourTests/testBiggestText"]]),

@@ -86,7 +86,7 @@ struct Page<Content: View, Bottom: View>: View {
                 .padding(.top, 8)
                 content
             }
-            .padding(.horizontal, 28).padding(.bottom, 20)
+            .padding(.horizontal, 28).padding(.bottom, -60)
         }
         .scrollBounceBehavior(.basedOnSize)
         .clockCover(fill)

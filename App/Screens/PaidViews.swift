@@ -143,7 +143,7 @@ struct YearView: View {
                     .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: 3), spacing: 26) {
                     ForEach(Array(months.enumerated()), id: \.element) { index, month in
-                        let starts = ahead.map(\.period.lowerBound).filter { Month($0) == month }
+                        let starts = ahead.map(\.period.upperBound).filter { Month($0) == month }
                         VStack(alignment: .leading, spacing: 8) {
                             Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
                             dots(month, ahead.map(\.period), strength: 1 - Double(index) * 0.05)

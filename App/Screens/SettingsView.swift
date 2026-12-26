@@ -156,7 +156,7 @@ struct SettingsView: View {
                     } else {
                         link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
                         line
-                        link("Restore purchase") { Task { await unlock.restore() } }
+                        link("Restore purchase") { Task { await unlock.fetchPrice() } }
                     }
                 }
                 Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
