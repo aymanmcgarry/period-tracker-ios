@@ -43,8 +43,8 @@ PLANS = {
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],
     "new": [("iPhone 17", "27.2", [ALL, REFUSE, DARK])],
     "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth", UI + "TourTests/testAParentSaysNo"]])],
-    # The test App Store on iOS 27 is not ready for the first purchase, so one is thrown away. After that no purchase test may be skipped.
-    "newbuying": [("iPhone 17", "27.2", [["CyclamenTests/UnlockTests/testPayingStartsThePlanAndSticks"], ["CyclamenTests/UnlockTests"]])],
+    # The test App Store on iOS 27 often gives no answer until the app has been started again. So whatever has not passed is started again, and nothing may stay skipped.
+    "newbuying": [("iPhone 17", "27.2", [["CyclamenTests/UnlockTests"]] * 5)],
     "buyingagain": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
@@ -145,6 +145,7 @@ if plan == "scrollold":
 threading.Thread(target=watch_for_hangs, daemon=True).start()
 if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
+passed, left = set(), []
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
     fits = [r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")]
@@ -173,12 +174,17 @@ for model, version, runs in PLANS[plan]:
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
-        isWarmUp = plan == "newbuying" and number == 0
+        if plan == "newbuying" and number > 0:
+            tests = left
+            if not tests:
+                break
+            print(f"Starting again: {', '.join(tests)}", flush=True)
+            time.sleep(30)
         if plan != "newbuying":
             sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", "dark" if tests in (DARK, ARABIC_DARK) else "light")
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "420",
-                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40) and not isWarmUp:
+                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40) and plan != "newbuying":
             failed.append(name)
             # What the simulator itself did with a permission question or a page of Apple's that never came.
             about = f'subsystem != "com.apple.dt.xctest" AND (eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications")'
@@ -187,8 +193,12 @@ for model, version, runs in PLANS[plan]:
                     subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "12m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
                 except subprocess.TimeoutExpired:
                     print("The simulator's log took too long")
-        if plan == "newbuying" and not isWarmUp and "' skipped" in (OUT / f"{name}.log").read_text(errors="replace"):
-            failed.append(f"{name}, with purchases that were skipped")
+        if plan == "newbuying":
+            passed |= set(re.findall(r"UnlockTests (test\w+)\]' passed", (OUT / f"{name}.log").read_text(errors="replace")))
+            every = re.findall(r"func (test\w+)", Path("Tests/UnlockTests.swift").read_text())
+            left = [f"CyclamenTests/UnlockTests/{t}" for t in every if t not in passed]
+            if left and number == len(runs) - 1:
+                failed.append(f"{name}: {', '.join(left)}")
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
         # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.
