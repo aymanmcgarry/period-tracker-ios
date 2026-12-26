@@ -151,7 +151,13 @@ final class HabitTests: Robot {
         need(app.buttons["Settings"], 30)
         app.buttons["Settings"].tap()
         row(app, "Delete everything").tap()
-        app.sheets.buttons["Delete everything"].firstMatch.tap()
+        need(app.alerts.buttons["Delete everything"])
+        picture("22-delete-everything-question")
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertFalse(app.buttons["Add my last period"].waitForExistence(timeout: 2), "Cancel deletes nothing")
+        row(app, "Delete everything").tap()
+        need(app.alerts.buttons["Delete everything"])
+        app.alerts.buttons["Delete everything"].tap()
         need(app.buttons["Add my last period"])
     }
 
