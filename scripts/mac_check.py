@@ -43,6 +43,8 @@ PLANS = {
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],
     "new": [("iPhone 17", "27.2", [ALL, REFUSE, DARK])],
     "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth", UI + "TourTests/testAParentSaysNo"]])],
+    # The test App Store on iOS 27 is not ready for the first purchase, so one is thrown away. After that no purchase test may be skipped.
+    "newbuying": [("iPhone 17", "27.2", [["CyclamenTests/UnlockTests/testPayingStartsThePlanAndSticks"], ["CyclamenTests/UnlockTests"]])],
     "buyingagain": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
@@ -92,7 +94,7 @@ def xcodebuild(log, *words, minutes=15):
             print(f"{log}: stopped after {minutes} minutes")
             code = 1
     for row in dict.fromkeys((OUT / log).read_text(errors="replace").splitlines()):
-        if "error:" in row or "' passed" in row or "' failed" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
+        if "error:" in row or "' passed" in row or "' failed" in row or "' skipped" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
             print(row)
     return code
 
@@ -171,10 +173,12 @@ for model, version, runs in PLANS[plan]:
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
-        sim("uninstall", device, BUNDLE)
+        isWarmUp = plan == "newbuying" and number == 0
+        if plan != "newbuying":
+            sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", "dark" if tests in (DARK, ARABIC_DARK) else "light")
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "420",
-                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
+                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40) and not isWarmUp:
             failed.append(name)
             # What the simulator itself did with a permission question or a page of Apple's that never came.
             about = f'subsystem != "com.apple.dt.xctest" AND (eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications")'
@@ -183,6 +187,8 @@ for model, version, runs in PLANS[plan]:
                     subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "12m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
                 except subprocess.TimeoutExpired:
                     print("The simulator's log took too long")
+        if plan == "newbuying" and not isWarmUp and "' skipped" in (OUT / f"{name}.log").read_text(errors="replace"):
+            failed.append(f"{name}, with purchases that were skipped")
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
         # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.
