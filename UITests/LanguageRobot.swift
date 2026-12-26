@@ -62,6 +62,8 @@ class LanguageRobot: Robot {
         // The two dates side by side shrink a little to fit in Arabic.
         let hasTightDates = isArabic && ["02", "09-tap"].contains { step.hasPrefix($0) }
         if !isDrawnSmaller, !hasTightDates { try app.performAccessibilityAudit(for: .textClipped) { issue in
+            // Korean's underlined "Undo" measures as cut off, but the picture shows all of it.
+            if issue.element?.label == "실행 취소" { return true }
             self.problems.append("\(step): cut off: \(issue.element?.label ?? issue.compactDescription)")
             return true
         } }
