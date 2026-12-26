@@ -1,4 +1,4 @@
-smallest arabic languages languagesnext
+smallest newarabic
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -13,3 +13,4 @@ Arabic numbers inside sentences are written as words, and the smallest iPhone sh
 A purchase refused by a parent is now also tried through the screens on iOS 27.
 In longer languages the four small links on the paid page now stand in two rows, not four.
 The date page takes less room on the smallest iPhone, so its last line shows. Checked in English too.
+Both of these found no free Mac the last time.
