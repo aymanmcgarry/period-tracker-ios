@@ -18,6 +18,9 @@ final class Unlock {
 
     func start() {
         guard listeners.isEmpty else { return }
+        #if DEBUG
+        if Demo.hearsNoNews { Task { await noteStore(); await fetchPrice() }; return }
+        #endif
         listeners = [
             // Renewals, approvals by a parent, refunds and purchases made on another device.
             Task { [weak self] in for await result in Transaction.updates { await self?.receive(result) } },

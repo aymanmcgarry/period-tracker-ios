@@ -13,6 +13,10 @@ enum Demo {
     static var today: Day? { value("-today").flatMap(Day.init(text:)) }
     /// `-store DEU` pretends the App Store is the German one.
     static var store: String? { value("-store") }
+    /// Had the plan until yesterday.
+    private static var hasEndedPlan: Bool { arguments.contains("-plan-ended") }
+    /// Like a new iPhone that Apple has not told about a purchase yet, so only Restore can find it.
+    static var hearsNoNews: Bool { arguments.contains("-no-news") }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }
     /// Otherwise Apple's passcode page covers the app's own locked screen.
     static var staysLocked: Bool { arguments.contains("-stay-locked") }
@@ -29,6 +33,7 @@ enum Demo {
         saved.settings.healthOn = arguments.contains("-health")
         saved.settings.locked = arguments.contains("-lock")
         if arguments.contains("-paid") { saved.plan = Plan(until: .now + 30 * 86_400) }
+        if hasEndedPlan { saved.plan = Plan(until: .now - 86_400, renews: false) }
         saved.settings.petals = value("-petals").flatMap(PetalColor.init(rawValue:))
         saved.journal.usualLength = 28
         let starts = [Day(2026, 7, 24), Day(2026, 8, 20), Day(2026, 9, 18), Day(2026, 10, 17), Day(2026, 11, 14), Day(2026, 12, 12)]
