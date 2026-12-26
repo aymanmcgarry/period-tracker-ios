@@ -104,7 +104,7 @@ plan = sys.argv[1]
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
-if plan.startswith("languages") or plan.endswith("arabic"):
+if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
