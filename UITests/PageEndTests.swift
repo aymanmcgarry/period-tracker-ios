@@ -169,7 +169,7 @@ class PageEnds: PlanRobot {
         app.buttons["Patterns"].tap()
         reach(app, app.buttons["All 5 cycle reports"], above: app.buttons["Today"], clear: 12)
         app.buttons["All 5 cycle reports"].tap()
-        read(app, "reports", ["Cycle reports", "Each cycle next to the ones before it.", "Oct 17 to Nov 13", "Sep 18 to Oct 16", "Aug 20 to Sep 17", "Your first full cycle here."])
+        read(app, "reports", ["Cycle reports", "Each cycle next to the ones before it.", "Oct 17 to Nov 13", "Sep 18 to Oct 16", "Aug 20 to Sep 17", "Your first full cycle here.", "Your next period came 1 day before the expected day."])
     }
 
     func settings(_ plan: String) {
