@@ -22,3 +22,4 @@ In the largest letters on the smallest iPhone the reminder's two rows ran into e
 Plan, reminder, widget and page rules moved into Shared/Core. Tests for moved periods, cancelled plans, the waiting reminder and cut-off words.
 Second try: the cut-off check was too much for the compiler.
 The calendar hung once in a hundred scrolls: plain rows instead of a lazy grid inside a lazy list.
+Again: one line did not build.

@@ -222,7 +222,7 @@ struct MonthGrid<Cell: View>: View {
 
     var body: some View {
         let blanks = month.blanks(firstWeekday: Calendar.current.firstWeekday)
-        let squares: [Day?] = Array(repeating: nil, count: blanks) + month.days
+        let squares: [Day?] = Array(repeating: nil, count: blanks) + month.days.map(Optional.some)
         // Plain rows, all of a known height. A lazy grid inside the calendar's lazy list once kept measuring forever, and the app hung.
         VStack(spacing: 0) {
             ForEach(Array(stride(from: 0, to: squares.count, by: 7)), id: \.self) { first in
