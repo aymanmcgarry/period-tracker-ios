@@ -41,7 +41,7 @@ class PlanRobot: Robot {
         XCTAssertFalse(app.staticTexts["2027"].exists, "the year ahead is open", line: line)
     }
 
-    func leavePaidPage(_ app: XCUIApplication) { app.buttons["Not now"].tap(); sleep(1) }
+    func leavePaidPage(_ app: XCUIApplication) { front(app, "Not now").tap(); sleep(1) }
 }
 
 final class LimitTests: PlanRobot {

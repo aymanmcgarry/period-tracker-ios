@@ -28,7 +28,7 @@ final class SavingTests: PlanRobot {
     private func openCalendarPastTheOffer(_ app: XCUIApplication) {
         need(app.buttons["Calendar"], 30)
         app.buttons["Calendar"].tap()
-        if app.buttons["Not now"].waitForExistence(timeout: 3) { app.buttons["Not now"].tap() }
+        if app.buttons["Continue"].waitForExistence(timeout: 3) { front(app, "Not now").tap() }
         needMonthOnTop(app, "December")
     }
 
