@@ -69,17 +69,25 @@ class PageEnds: PlanRobot {
         guard let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
                                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "no picture" }
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        var counts: [Int: Int] = [:]
-        for i in stride(from: 0, to: bytes.count, by: 16) { counts[Int(bytes[i]) << 16 | Int(bytes[i + 1]) << 8 | Int(bytes[i + 2]), default: 0] += 1 }
-        guard let back = counts.max(by: { $0.value < $1.value })?.key else { return "no picture" }
-        let parts = [back >> 16, back >> 8 & 0xFF, back & 0xFF]
-        // Rows with a few strong pixels but not a whole line across, which would be a divider.
-        let rows = (0..<height).filter { y in
-            var strong = 0
-            for x in 0..<width where (0..<3).reduce(0, { $0 + abs(Int(bytes[(y * width + x) * 4 + $1]) - parts[$1]) }) > 130 { strong += 1 }
-            return strong >= 2 && strong < width * 9 / 10
+        func color(_ x: Int, _ y: Int) -> [Int] {
+            let first = (y * width + x) * 4
+            return [Int(bytes[first]), Int(bytes[first + 1]), Int(bytes[first + 2])]
         }
-        let tall = CGFloat(rows.count) / scale
+        var counts: [[Int]: Int] = [:]
+        for y in stride(from: 0, to: height, by: 2) { for x in stride(from: 0, to: width, by: 3) { counts[color(x, y), default: 0] += 1 } }
+        guard let back = counts.max(by: { $0.value < $1.value })?.key else { return "no picture" }
+        // Rows with a few strong pixels but not a whole line across, which would be a divider.
+        var rows = 0
+        for y in 0..<height {
+            var strong = 0
+            for x in 0..<width {
+                let here = color(x, y)
+                let red: Int = abs(here[0] - back[0]), green: Int = abs(here[1] - back[1]), blue: Int = abs(here[2] - back[2])
+                if red + green + blue > 130 { strong += 1 }
+            }
+            if strong >= 2, strong * 10 < width * 9 { rows += 1 }
+        }
+        let tall = CGFloat(rows) / scale
         return tall < min(7, frame.height * 0.3) ? "its letters are only \(Int(tall)) points high" : nil
     }
 

@@ -119,5 +119,6 @@ final class DateCheckTests: XCTestCase {
         let e = estimate([28, 28, 28], lastStart: Day(2026, 12, 22), open: true)
         XCTAssertEqual(e.check(Day(2026, 12, 24)...Day(2026, 12, 25)), .expected(Day(2026, 12, 22)...Day(2026, 12, 26)))
         XCTAssertEqual(e.check(Day(2026, 12, 27)...Day(2026, 12, 28)), .close(Day(2026, 12, 22)...Day(2026, 12, 26)))
+        XCTAssertEqual(e.check(Day(2026, 12, 29)...Day(2026, 12, 29)), .clear, "two days of room after the usual end")
     }
 }

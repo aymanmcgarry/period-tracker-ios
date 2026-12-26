@@ -397,6 +397,7 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(year.foot, "These are estimates from your own cycles. Real dates move, often by several days.")
         let later = YearAhead(five().estimate(today: Day(2027, 1, 2)))
         XCTAssertEqual(later.title, "2027 to 2028")
+        XCTAssertEqual(YearAhead(five().estimate(today: Day(2026, 11, 30))).title, "2026 to 2027", "only its first month is in the old year")
         XCTAssertEqual(later.items.first?.month, Month(2027, 2))
         XCTAssertEqual(later.items.last?.month, Month(2028, 1))
         // The very last days of the twelfth month count too.

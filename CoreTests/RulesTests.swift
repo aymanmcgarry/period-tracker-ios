@@ -207,6 +207,7 @@ final class RulesTests: XCTestCase {
         XCTAssertNil(problem(Day(2026, 12, 18), Day(2026, 12, 19)))
         XCTAssertNil(problem(Day(2026, 12, 18), nil))
         XCTAssertEqual(problem(Day(2026, 12, 12), nil), .overlaps(other))
+        XCTAssertEqual(problem(Day(2026, 12, 11), nil), .overlaps(other))
         XCTAssertNil(j.problem(with: Period(start: Day(2026, 11, 1), end: Day(2026, 11, 30)), today: today), "30 days")
         XCTAssertEqual(j.problem(with: Period(start: Day(2026, 11, 1), end: Day(2026, 12, 1)), today: today), .tooLong, "31 days")
         XCTAssertNil(problem(today, today))
@@ -267,6 +268,17 @@ final class RulesTests: XCTestCase {
         let added = j.merge([Period(start: Day(2026, 12, 13), end: Day(2026, 12, 15)), Period(start: Day(2026, 11, 14), end: Day(2026, 11, 18))], today: today)
         XCTAssertEqual(added, 1)
         XCTAssertEqual(j.periods.count, 2)
+        // Two that touch: the earlier one goes in, whichever comes first in the file.
+        let early = Period(start: Day(2026, 9, 1), end: Day(2026, 9, 1)), late = Period(start: Day(2026, 9, 2), end: Day(2026, 9, 2))
+        for both in [[early, late], [late, early]] {
+            var new = Journal()
+            XCTAssertEqual(new.merge(both, today: today), 1)
+            XCTAssertEqual(new.periods, [early])
+        }
+        // And single days that lie next to each other in the list stay in order.
+        var close = Journal()
+        XCTAssertEqual(close.merge([Period(start: Day(2026, 9, 3), end: Day(2026, 9, 3)), early], today: today), 2)
+        XCTAssertEqual(close.periods.map(\.start), [Day(2026, 9, 1), Day(2026, 9, 3)])
     }
 
     func testSavedCopyComesBackTheSame() throws {
@@ -322,6 +334,7 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(a.nextPeriod, b.nextPeriod)
         XCTAssertEqual(a.marks(in: (today - 60)...(today + 60)), b.marks(in: (today - 60)...(today + 60)))
         XCTAssertEqual(noted.counts(from: today - 4).flow.map(\.1), [5])
+        XCTAssertEqual(noted.counts(from: today).flow.map(\.1), [1])
         XCTAssertTrue(plain.counts(from: today - 4).symptoms.isEmpty)
     }
 

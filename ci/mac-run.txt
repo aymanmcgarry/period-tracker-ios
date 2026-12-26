@@ -20,3 +20,4 @@ Three of the new tests met two buttons called Not now, one of them on the page b
 The cycle reports are now read to their very last line.
 In the largest letters on the smallest iPhone the reminder's two rows ran into each other, and two words broke in half. Both fixed and checked here.
 Plan, reminder, widget and page rules moved into Shared/Core. Tests for moved periods, cancelled plans, the waiting reminder and cut-off words.
+Second try: the cut-off check was too much for the compiler.
