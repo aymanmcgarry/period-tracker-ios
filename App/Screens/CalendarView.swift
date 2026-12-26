@@ -15,8 +15,10 @@ struct CalendarView: View {
     @State private var copy: CopyFile?
     /// Another page is in front, so there is no use in scrolling yet.
     let isCovered: Bool
-    /// The text size this month was last placed for. A new size moves every month, so it is placed again.
-    @State private var placed: DynamicTypeSize?
+    /// A new text size moves every month, and so does going from a short list to a long one.
+    private struct Place: Equatable { let size: DynamicTypeSize, isLong: Bool }
+    /// What this month was last put on top for.
+    @State private var placed: Place?
     @State private var top: CGFloat?
 
     var body: some View {
@@ -24,10 +26,11 @@ struct CalendarView: View {
         let first = min(now, model.journal.periods.first.map { Month($0.start) } ?? now)
         let last = model.lastMonth
         let marks = estimate.marks(in: first.first...last.last), noted = Set((model.journal.notes ?? []).map(\.day))
+        let months = Month.list(from: first, through: last), wanted = Place(size: size, isLong: months.count > 12)
         ScrollViewReader { place in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 26) {
-                    ForEach(Month.list(from: first, through: last), id: \.self) { month in
+                list(isLong: wanted.isLong) {
+                    ForEach(months, id: \.self) { month in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 10) {
                                 Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
@@ -55,8 +58,8 @@ struct CalendarView: View {
                 .padding(.top, 8).padding(.bottom, 20)
             }
             // Opens on this month however many years come before it. A jump only guesses how tall the months above are, so it repeats until the month stays put.
-            .task(id: isCovered ? nil : size) {
-                guard !isCovered, placed != size else { return }
+            .task(id: isCovered ? nil : wanted) {
+                guard !isCovered, placed != wanted else { return }
                 var last: CGFloat?
                 for _ in 0..<40 {
                     place.scrollTo(now, anchor: .top)
@@ -64,7 +67,7 @@ struct CalendarView: View {
                     if let top, let last, abs(top - last) < 1, abs(top) < 200 { break }
                     last = top
                 }
-                placed = size
+                placed = wanted
             }
         }
         .clockCover(Theme.screen)
@@ -88,6 +91,11 @@ struct CalendarView: View {
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
             if case .success = result { model.change { $0.settings.copyOffered = true } }
         }
+    }
+
+    /// Only a long list builds its months while scrolling. A short one is simply there, so nothing has to be guessed or measured again.
+    @ViewBuilder private func list(isLong: Bool, @ViewBuilder _ content: () -> some View) -> some View {
+        if isLong { LazyVStack(alignment: .leading, spacing: 26, content: content) } else { VStack(alignment: .leading, spacing: 26, content: content) }
     }
 
     private func cell(_ day: Day, _ mark: Estimate.Mark, isNoted: Bool) -> some View {

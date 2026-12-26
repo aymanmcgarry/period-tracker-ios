@@ -222,9 +222,20 @@ struct MonthGrid<Cell: View>: View {
 
     var body: some View {
         let blanks = month.blanks(firstWeekday: Calendar.current.firstWeekday)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 0) {
-            ForEach(0..<blanks, id: \.self) { _ in Color.clear.frame(height: rowHeight).accessibilityHidden(true) }
-            ForEach(Array(month.days), id: \.self) { day in cell(day).frame(height: rowHeight) }
+        let squares: [Day?] = Array(repeating: nil, count: blanks) + month.days
+        // Plain rows, all of a known height. A lazy grid inside the calendar's lazy list once kept measuring forever, and the app hung.
+        VStack(spacing: 0) {
+            ForEach(Array(stride(from: 0, to: squares.count, by: 7)), id: \.self) { first in
+                HStack(spacing: 0) {
+                    ForEach(first..<(first + 7), id: \.self) { index in
+                        if index < squares.count, let day = squares[index] {
+                            cell(day).frame(maxWidth: .infinity).frame(height: rowHeight)
+                        } else {
+                            Color.clear.frame(height: rowHeight).accessibilityHidden(true)
+                        }
+                    }
+                }
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

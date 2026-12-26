@@ -1,4 +1,4 @@
-strict faults strictlargest questions languagesagain
+scroll scrollold faults strictlargest questions languagesagain
 Monthly colors by real update, Subscribe button, EU version without the fertile window, nine languages (first four checked here). Plan around it: checks a trip and offers clear dates. Doctor advice now follows one official source. Calendar opens on this month every time, clearer text, "day" and "days" translated.
 Fresh-eyes findings: calmer words only for the first week late, calendar buttons scroll along, one-tap Undo, colors first on the price page.
 The locked screen is now checked itself, not Apple's passcode page on top of it.
@@ -21,3 +21,4 @@ The cycle reports are now read to their very last line.
 In the largest letters on the smallest iPhone the reminder's two rows ran into each other, and two words broke in half. Both fixed and checked here.
 Plan, reminder, widget and page rules moved into Shared/Core. Tests for moved periods, cancelled plans, the waiting reminder and cut-off words.
 Second try: the cut-off check was too much for the compiler.
+The calendar hung once in a hundred scrolls: plain rows instead of a lazy grid inside a lazy list.

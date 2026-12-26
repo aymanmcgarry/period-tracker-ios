@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -66,6 +67,9 @@ PLANS = {
     # The faults the UAT rounds planted on purpose. Here every test has to fail. Those in the date and plan rules are caught by CoreTests.
     "faults": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "BuyingTests/testRestoringWithNothingBought", UI + "SavingTests/testTheAnswersFromSetupAreKept",
                                        UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan", UI + "SavingTests/testMovedFirstAndLastDaysAreKept", UI + "PageEndTests/testSavedPeriod"]])],
+    # The calendar hung once. "scrollold" does the same with the calendar from before the fix, and writes down where it hangs.
+    "scroll": [("iPhone 17", "26.2", [[UI + "ScrollTests", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
+    "scrollold": [("iPhone 17", "26.2", [[UI + "ScrollTests"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -90,6 +94,20 @@ def xcodebuild(log, *words, minutes=15):
         if "error:" in row or "' passed" in row or "' failed" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
             print(row)
     return code
+
+
+def watch_for_hangs():
+    """Writes down what the app is doing when it has kept its processor busy for half a minute."""
+    busy, seen = 0, 0
+    while seen < 3:
+        time.sleep(10)
+        rows = subprocess.run(["ps", "-Ao", "pid,%cpu,comm"], capture_output=True, text=True).stdout.splitlines()
+        app = next((r.split(None, 2) for r in rows if r.endswith("Cyclamen.app/Cyclamen")), None)
+        busy = busy + 1 if app and float(app[1]) > 85 else 0
+        if busy >= 3:
+            seen, busy = seen + 1, 0
+            print(f"The app has been busy for 30 seconds. See hang-{seen}.txt", flush=True)
+            subprocess.run(["sample", app[0], "3", "-file", str(OUT / f"hang-{seen}.txt")], capture_output=True)
 
 
 def customer_build():
@@ -118,6 +136,10 @@ print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
 if plan == "faults":
     subprocess.run(["git", "apply", "ci/planted-faults.patch"], check=True)
+if plan == "scrollold":
+    subprocess.run(["git", "fetch", "--depth", "1", "origin", "c4f9ac6789e243366aca024fccdeadc29f8317f8"], check=True)
+    subprocess.run(["git", "checkout", "c4f9ac6789e243366aca024fccdeadc29f8317f8", "--", "App/Pieces.swift", "App/Screens/CalendarView.swift"], check=True)
+threading.Thread(target=watch_for_hangs, daemon=True).start()
 if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
