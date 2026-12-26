@@ -12,6 +12,7 @@ final class TourTests: Robot {
         XCTAssertFalse(app.buttons["Save"].isEnabled)
         app.buttons["Saturday, December 12"].tap()
         app.buttons["Wednesday, December 16"].tap()
+        sleep(1)
         picture("02-last-period")
         app.buttons["Save"].tap()
         need(app.buttons["Continue"])
@@ -79,8 +80,12 @@ final class TourTests: Robot {
         XCTAssertNotEqual(day.value as? String, "Period")
     }
 
+    private func everyButton(in element: XCUIElementSnapshot) -> [XCUIElementSnapshot] {
+        (element.elementType == .button ? [element] : []) + element.children.flatMap(everyButton)
+    }
+
     /// Scrolls the calendar bit by bit. The round buttons used to lie on top of the card and the days.
-    func testNothingLiesOnTopInTheCalendar() {
+    func testNothingLiesOnTopInTheCalendar() throws {
         for (demo, card) in [("five", "Save a copy"), ("gap", "Add it"), ("one", "Add older periods")] {
             let app = open("-demo", demo, "-today", "2026-12-24")
             need(app.buttons["Calendar"], 30)
@@ -89,7 +94,8 @@ final class TourTests: Robot {
             var seen = false
             for _ in 0..<8 {
                 let below = app.buttons["Today"].frame.minY
-                let buttons = app.buttons.allElementsBoundByIndex.filter { $0.frame.maxY < below && $0.frame.minY > 0 && $0.isHittable }.map { ($0.label, $0.frame.insetBy(dx: 1, dy: 1)) }
+                // One look at the whole screen. Asking for every button by itself took over seven minutes on a slow Mac.
+                let buttons = everyButton(in: try app.snapshot()).filter { $0.frame.maxY < below && $0.frame.minY > 0 }.map { ($0.label, $0.frame.insetBy(dx: 1, dy: 1)) }
                 seen = seen || buttons.contains { $0.0 == card && $0.1.width > 100 }
                 for round in buttons where round.0 == "Add older periods" && round.1.width < 60 {
                     for other in buttons where other.1 != round.1 { XCTAssertFalse(round.1.intersects(other.1), "\(round.0) lies on \(other.0)") }
@@ -242,6 +248,13 @@ final class TourTests: Robot {
         need(app.staticTexts["Nearest dates that look clear"])
         sleep(1)
         picture("28-plan-around-it")
+        // For the App Store: a little further down, so the line about birth control is clear of the Home bar.
+        let note = app.staticTexts["An estimate, not birth control."].firstMatch
+        for _ in 0..<5 where note.exists && note.frame.maxY > app.frame.maxY - 50 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.67)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        sleep(1)
+        picture("28-plan-around-it-whole")
         // Taking a suggestion has to give a clear answer.
         let other = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(Dec|Jan) \\d+ to .*")).firstMatch
         for _ in 0..<3 where !other.isHittable { app.swipeUp() }

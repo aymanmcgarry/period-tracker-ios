@@ -156,7 +156,7 @@ struct SettingsView: View {
                     } else {
                         link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
                         line
-                        link("Restore purchase") { Task { await unlock.fetchPrice() } }
+                        link("Restore purchase") { Task { await unlock.restore() } }
                     }
                 }
                 Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
@@ -199,7 +199,7 @@ struct SettingsView: View {
     private func planDetail(_ plan: Plan) -> String {
         if plan.paymentProblem { return say("Apple couldn’t charge your card. Update it in Manage subscription to keep Plus.") }
         let day = Words.long(Day(plan.until))
-        return plan.renews ? say("Renews {0}", day) : say("Cancelled. Stays on until {0}.", day)
+        return say("Renews {0}", day)
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

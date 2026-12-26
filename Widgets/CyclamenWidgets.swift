@@ -23,7 +23,7 @@ struct Provider: TimelineProvider {
     private func entry(for day: Day, at date: Date) -> Entry {
         guard let saved = try? Store.load() else { return Entry(date: date, state: WidgetState()) }
         return Entry(date: date, state: WidgetState(estimate: saved.journal.periods.isEmpty ? nil : Estimate(saved.shownJournal, today: day),
-                                                    paid: saved.isPaid(at: date), petals: saved.petals(at: date)))
+                                                    paid: saved.plan != nil, petals: saved.petals(at: date)))
     }
 }
 

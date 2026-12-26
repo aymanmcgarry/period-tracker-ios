@@ -11,7 +11,7 @@ struct DatesView: View {
     init(today: Day) { _shown = State(initialValue: Month(today)) }
 
     /// Free covers the same months as the calendar.
-    private var last: Month { max(Month(model.today).advanced(by: 12), model.estimate.freeThrough) }
+    private var last: Month { model.paid ? max(Month(model.today).advanced(by: 12), model.estimate.freeThrough) : model.estimate.freeThrough }
     private var dates: ClosedRange<Day>? { picked.start.map { $0...(picked.end ?? $0) } }
 
     var body: some View {

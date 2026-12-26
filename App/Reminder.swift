@@ -26,7 +26,7 @@ enum Reminder {
         let content = UNMutableNotificationContent()
         content.body = text(daysBefore: settings.reminderDaysBefore)
         content.sound = .default
-        let p = day.parts
+        let p = (day + 1).parts
         let when = DateComponents(calendar: Calendar(identifier: .gregorian), year: p.year, month: p.month, day: p.day, hour: settings.reminderHour, minute: settings.reminderMinute)
         center.add(UNNotificationRequest(identifier: "next", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }

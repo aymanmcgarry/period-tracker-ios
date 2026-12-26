@@ -24,10 +24,14 @@ LANGUAGES = [UI + "LanguageTests/test" + n for n in ("Spanish", "Portuguese", "J
 ARABIC = [UI + "ArabicTests/test" + n for n in ("EveryStep", "TheOtherScreens", "OutsideTheArabStores", "TheEmirates", "TheLargestLetters")]
 ARABIC_DARK = [UI + "ArabicTests/testTheEmirates"]
 DARK = [UI + "DarkTests"]
+# What free covers, buying and restoring by hand, what is kept, dates that agree, and the end of every page.
+STRICT = [UI + t for t in ("LimitTests", "BuyingTests", "SavingTests", "DateTests")]
+ENDS = [UI + "PageEndTests"]
+ENDS_LARGEST = [UI + "PageEndLargestTests"]
 
 # plan: (iPhone model, iOS, runs). Permissions are asked again before each run, because the app is removed in between.
 PLANS = {
-    "planted": [("iPhone 17", "26.2", [REFUSE, ALL, DARK]), ("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]])],
+    "planted": [("iPhone 17", "26.2", [ALL, STRICT, ENDS])],
     "main": [("iPhone 17", "26.2", [REFUSE, ALL, DARK])],
     "small": [("iPhone SE (3rd generation)", "26.2", [TOUR + [UI + "ScreenCheckTests/testMainScreens"]]), ("iPhone 16", "18.6", [WALK + [UI + "ScreenCheckTests/testMainScreens"]])],
     "smallagain": [("iPhone SE (3rd generation)", "26.2", [[UI + "TourTests/testBiggestText"]]),
@@ -43,6 +47,7 @@ PLANS = {
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
     "newsizesagain": [("iPad (A16)", "27.2", [[UI + "TourTests/testDueLateAndLogging", UI + "TourTests/testSetupReminderAndCalendar"]])],
+    "newlargest": [("iPhone 18 Pro Max", "27.2", [[UI + "TourTests/testNothingLiesOnTopInTheCalendar"]])],
     # The two delete questions, which now have a Cancel button.
     "questions": [(phone, system, [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])
                   for phone, system in (("iPhone SE (3rd generation)", "26.2"), ("iPhone 16", "18.6"))],
@@ -55,6 +60,12 @@ PLANS = {
     "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
     "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
+    "strict": [("iPhone 17", "26.2", [STRICT, ENDS])],
+    "strictagain": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "LimitTests/testFreeStopsThereAgainWhenThePlanHasEnded", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
+    "strictends": [("iPhone SE (3rd generation)", "26.2", [ENDS + [UI + "LimitTests"], ENDS_LARGEST])],
+    # The five faults the UAT round planted on purpose. Here every test has to fail.
+    "faults": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "BuyingTests/testRestoringWithNothingBought", UI + "SavingTests/testTheAnswersFromSetupAreKept",
+                                       UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -89,7 +100,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
@@ -105,7 +116,9 @@ plan = sys.argv[1]
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
-if plan.startswith("languages") or plan.endswith("arabic"):
+if plan == "faults":
+    subprocess.run(["git", "apply", "ci/planted-faults.patch"], check=True)
+if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
@@ -156,4 +169,8 @@ for model, version, runs in PLANS[plan]:
     sim("shutdown", device)
 if plan == "main":
     failed += customer_build()
+if plan == "faults":
+    log = "".join(f.read_text(errors="replace") for f in OUT.glob("iPhone-17*.log"))
+    missed = [t for _, _, runs in PLANS[plan] for tests in runs for t in tests if not re.search(rf"{t.split('/')[1]} {t.split('/')[2]}\]' failed", log)]
+    sys.exit(f"Planted faults not noticed by: {', '.join(missed)}" if missed else print("Every planted fault was noticed.") or 0)
 sys.exit(f"Failed on: {', '.join(failed)}" if failed else 0)

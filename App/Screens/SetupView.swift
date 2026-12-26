@@ -138,7 +138,7 @@ struct SetupView: View {
         guard let start = picked.start else { return }
         let period = Period(start: start, end: answers.stillGoing ? nil : picked.end)
         model.change {
-            $0.journal.usualLength = answers.knowsLength ? Estimate.defaultLength : nil
+            $0.journal.usualLength = answers.knowsLength ? answers.length : nil
             $0.journal.showsFertileWindow = answers.showsFertile
             $0.settings.finishedSetup = true
             $0.setup = nil

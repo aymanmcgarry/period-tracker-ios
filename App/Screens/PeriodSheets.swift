@@ -63,6 +63,7 @@ struct EndedSheet: View {
                     line("Ended", period.end.map(Words.medium) ?? "")
                     line("Next period", model.estimate.nextPeriod.map { say("about {0}", Words.short($0)) } ?? "", last: true)
                 }
+                .frame(height: 104, alignment: .top).clipped()
             } bottom: {
                 Button("Done") { dismiss() }.buttonStyle(BigButton())
                 Button("Change dates") { changes = true }.buttonStyle(QuietButton())
@@ -121,7 +122,7 @@ struct EditSheet: View {
             Problem(text: problem)
         } bottom: {
             Button("Save changes") {
-                problem = model.save(Period(start: start, end: end), replacing: period)
+                problem = model.save(Period(start: period.start, end: end), replacing: period)
                 if problem == nil { dismiss() }
             }
             .buttonStyle(BigButton())
