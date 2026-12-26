@@ -1,8 +1,6 @@
-diff --git a/App/Pieces.swift b/App/Pieces.swift
-index 3757e1e..9fd4f75 100644
 --- a/App/Pieces.swift
 +++ b/App/Pieces.swift
-@@ -86,7 +86,7 @@ struct Page<Content: View, Bottom: View>: View {
+@@ -86,7 +86,7 @@
                  .padding(.top, 8)
                  content
              }
@@ -11,37 +9,31 @@ index 3757e1e..9fd4f75 100644
          }
          .scrollBounceBehavior(.basedOnSize)
          .clockCover(fill)
-diff --git a/App/Screens/DatesView.swift b/App/Screens/DatesView.swift
-index 900a3ce..10f7c5a 100644
 --- a/App/Screens/DatesView.swift
 +++ b/App/Screens/DatesView.swift
-@@ -11,7 +11,7 @@ struct DatesView: View {
+@@ -10,7 +10,7 @@
+ 
      init(today: Day) { _shown = State(initialValue: Month(today)) }
  
-     /// Free covers the same months as the calendar.
--    private var last: Month { model.paid ? max(Month(model.today).advanced(by: 12), model.estimate.freeThrough) : model.estimate.freeThrough }
-+    private var last: Month { max(Month(model.today).advanced(by: 12), model.estimate.freeThrough) }
-     private var dates: ClosedRange<Day>? { picked.start.map { $0...(picked.end ?? $0) } }
+-    private var last: Month { model.lastMonth }
++    private var last: Month { Month(model.today).advanced(by: 12) }
  
      var body: some View {
-diff --git a/App/Screens/PaidViews.swift b/App/Screens/PaidViews.swift
-index 1444703..7e22d89 100644
+         let estimate = model.estimate, marks = estimate.marks(in: shown.first...shown.last)
 --- a/App/Screens/PaidViews.swift
 +++ b/App/Screens/PaidViews.swift
-@@ -143,7 +143,7 @@ struct YearView: View {
+@@ -141,7 +141,7 @@
                      .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
                  LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: 3), spacing: 26) {
-                     ForEach(Array(months.enumerated()), id: \.element) { index, month in
--                        let starts = ahead.map(\.period.lowerBound).filter { Month($0) == month }
-+                        let starts = ahead.map(\.period.upperBound).filter { Month($0) == month }
+                     ForEach(Array(year.items.enumerated()), id: \.element.month) { index, item in
+-                        let month = item.month, starts = item.starts
++                        let month = item.month, starts = year.periods.map(\.upperBound).filter { Month($0) == item.month }
                          VStack(alignment: .leading, spacing: 8) {
                              Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
-                             dots(month, ahead.map(\.period), strength: 1 - Double(index) * 0.05)
-diff --git a/App/Screens/SettingsView.swift b/App/Screens/SettingsView.swift
-index df0422f..567405d 100644
+                             dots(month, year.periods, strength: 1 - Double(index) * 0.05)
 --- a/App/Screens/SettingsView.swift
 +++ b/App/Screens/SettingsView.swift
-@@ -156,7 +156,7 @@ struct SettingsView: View {
+@@ -165,7 +165,7 @@
                      } else {
                          link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
                          line
@@ -50,16 +42,33 @@ index df0422f..567405d 100644
                      }
                  }
                  Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
-diff --git a/App/Screens/SetupView.swift b/App/Screens/SetupView.swift
-index ac74cff..bec2754 100644
 --- a/App/Screens/SetupView.swift
 +++ b/App/Screens/SetupView.swift
-@@ -138,7 +138,7 @@ struct SetupView: View {
-         guard let start = picked.start else { return }
-         let period = Period(start: start, end: answers.stillGoing ? nil : picked.end)
-         model.change {
--            $0.journal.usualLength = answers.knowsLength ? answers.length : nil
-+            $0.journal.usualLength = answers.knowsLength ? Estimate.defaultLength : nil
-             $0.journal.showsFertileWindow = answers.showsFertile
-             $0.settings.finishedSetup = true
-             $0.setup = nil
+@@ -110,7 +110,7 @@
+             .padding(.vertical, 24)
+             Note(title: "It is an estimate", text: "It comes from your dates alone. Bodies vary, so don’t use it to prevent pregnancy.")
+         } bottom: {
+-            Button("Show my cycle") { model.finishSetup(answers) }.buttonStyle(BigButton())
++            Button("Show my cycle") { answers.length = Estimate.defaultLength; model.finishSetup(answers) }.buttonStyle(BigButton())
+         }
+     }
+ 
+--- a/App/Screens/PeriodSheets.swift
++++ b/App/Screens/PeriodSheets.swift
+@@ -63,6 +63,7 @@
+                     line("Ended", period.end.map(Words.medium) ?? "")
+                     line("Next period", model.estimate.nextPeriod.map { say("about {0}", Words.short($0)) } ?? "", last: true)
+                 }
++                .frame(height: 104, alignment: .top).clipped()
+             } bottom: {
+                 Button("Done") { dismiss() }.buttonStyle(BigButton())
+                 Button("Change dates") { changes = true }.buttonStyle(QuietButton())
+@@ -121,7 +122,7 @@
+             Problem(text: problem)
+         } bottom: {
+             Button("Save changes") {
+-                problem = model.save(Period(start: start, end: end), replacing: period)
++                problem = model.save(Period(start: period.start, end: end), replacing: period)
+                 if problem == nil { dismiss() }
+             }
+             .buttonStyle(BigButton())

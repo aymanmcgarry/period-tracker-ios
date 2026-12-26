@@ -82,7 +82,16 @@ enum Words {
     }
 }
 
-/// What the Today screen says.
+extension Saved {
+    /// What Settings says about the plan, or nothing when there is none or it has ended.
+    func planLine(at now: Date) -> String? {
+        guard let plan, plan.isOn(at: now) else { return nil }
+        if plan.paymentProblem { return say("Apple couldn’t charge your card. Update it in Manage subscription to keep Plus.") }
+        let day = Words.long(Day(plan.until))
+        return plan.renews ? say("Renews {0}", day) : say("Cancelled. Stays on until {0}.", day)
+    }
+}
+
 extension DayNote.Flow {
     var name: String {
         switch self {
@@ -106,6 +115,7 @@ extension DayNote.Symptom {
     }
 }
 
+/// What the Today screen says.
 struct TodayWords: Equatable {
     enum Action { case start, end, fix }
 

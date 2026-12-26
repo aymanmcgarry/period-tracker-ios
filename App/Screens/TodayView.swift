@@ -134,7 +134,7 @@ struct TodayView: View {
 
     private func flower(_ estimate: Estimate) -> Flower {
         var flower = Flower(estimate)
-        flower.colors = model.petals
+        flower.colors = model.settings.petals ?? .cyclamen
         return flower
     }
 

@@ -24,6 +24,13 @@ class PageEnds: PlanRobot {
         return all.element(boundBy: max(0, all.count - 1))
     }
 
+    /// The first words on a page, never the same words on the page behind it, which can't be touched.
+    private func title(_ app: XCUIApplication, _ words: String) -> XCUIElement {
+        let all = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)), count = all.count
+        for index in (0..<count).reversed() where all.element(boundBy: index).isHittable { return all.element(boundBy: index) }
+        return count > 0 ? all.element(boundBy: count - 1) : find(app, words)
+    }
+
     /// `lines` go from the first to the very last thing on the page. `bar` is the highest button that stays at the bottom, and its background starts 8 points higher.
     /// Without one, the last line has to stay clear of the bottom edge, where the corners are round.
     func read(_ app: XCUIApplication, _ page: String, _ lines: [String], above bar: XCUIElement? = nil, edge: CGFloat = 12) {
@@ -33,9 +40,9 @@ class PageEnds: PlanRobot {
         sleep(1)
         let end = bar.map { $0.frame.minY - 8 } ?? screen.maxY - edge
         for (index, words) in lines.enumerated() {
-            if index == 0, find(app, words).frame.minY < (isPad ? 65 : 4) { found.append("\(page): “\(words)” starts under the clock, at \(find(app, words).frame)") }
+            if index == 0, title(app, words).frame.minY < (isPad ? 65 : 4) { found.append("\(page): “\(words)” starts under the clock, at \(title(app, words).frame)") }
             scroll(app, to: words, above: end)
-            let line = find(app, words)
+            let line = index == 0 ? title(app, words) : find(app, words)
             guard line.exists else { found.append("\(page): “\(words)” is not there"); continue }
             let frame = line.frame
             if frame.maxY > end + 1 {
@@ -43,22 +50,63 @@ class PageEnds: PlanRobot {
                 picture("91-cut-off-\(page)-\(index)")
             }
             if frame.minX < screen.minX + 6 || frame.maxX > screen.maxX - 6 { found.append("\(page): “\(words)” runs off the side, at \(frame)") }
+            if let short = missingInk(frame.intersection(CGRect(x: screen.minX, y: screen.minY, width: screen.width, height: end - screen.minY))) {
+                found.append("\(page): “\(words)” can't be read, \(short) at \(frame)")
+                picture("91-not-drawn-\(page)-\(index)")
+            }
             if frame.height < 8 { found.append("\(page): “\(words)” has no height") }
             guard index > 0 else { continue }
             // Measured again, because the page has moved since.
-            let above = find(app, lines[index - 1]).frame
+            let earlier = find(app, lines[index - 1])
+            // A long list drops what has scrolled away.
+            guard earlier.exists else { continue }
+            let above = earlier.frame
             if above.insetBy(dx: 2, dy: 2).intersects(frame.insetBy(dx: 2, dy: 2)), !above.contains(frame), !frame.contains(above) { found.append("\(page): “\(words)” lies on “\(lines[index - 1])”") }
         }
         picture("90-end-of-\(page)")
     }
 
+    /// VoiceOver still finds a line that is cut off, so this looks at the picture: letters stand out from what is behind them, and are not cut to a thin strip.
+    private func missingInk(_ frame: CGRect) -> String? {
+        let screen = XCUIScreen.main.screenshot().image, scale = screen.scale
+        let part = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale).integral
+        guard !frame.isEmpty, let image = screen.cgImage?.cropping(to: part) else { return "nothing is drawn" }
+        let width = image.width, height = image.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "no picture" }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        func color(_ x: Int, _ y: Int) -> [Int] {
+            let first = (y * width + x) * 4
+            return [Int(bytes[first]), Int(bytes[first + 1]), Int(bytes[first + 2])]
+        }
+        var counts: [[Int]: Int] = [:]
+        for y in stride(from: 0, to: height, by: 2) { for x in stride(from: 0, to: width, by: 3) { counts[color(x, y), default: 0] += 1 } }
+        guard let back = counts.max(by: { $0.value < $1.value })?.key else { return "no picture" }
+        // Rows with a few strong pixels but not a whole line across, which would be a divider.
+        var rows = 0
+        for y in 0..<height {
+            var strong = 0
+            for x in 0..<width {
+                let here = color(x, y)
+                let red: Int = abs(here[0] - back[0]), green: Int = abs(here[1] - back[1]), blue: Int = abs(here[2] - back[2])
+                if red + green + blue > 130 { strong += 1 }
+            }
+            if strong >= 2, strong * 10 < width * 9 { rows += 1 }
+        }
+        let tall = CGFloat(rows) / scale
+        return tall < min(7, frame.height * 0.3) ? "its letters are only \(Int(tall)) points high" : nil
+    }
+
     /// Drags the page up until this is above `end`, or the page no longer moves.
     private func scroll(_ app: XCUIApplication, to words: String, above end: CGFloat) {
+        // Little shows above the buttons in the largest letters, and a bigger step would jump over a line.
+        let step: CGFloat = end > app.windows.firstMatch.frame.maxY - 20 ? 320 : 140
         var stuck = 0
         for _ in 0..<40 {
             let line = find(app, words), before = line.exists ? line.frame : .null
             if !before.isNull, before.maxY <= end { return }
-            drag(app, from: end, by: more.isEmpty ? 200 : 320)
+            drag(app, from: end, by: more.isEmpty ? 200 : step)
             let after = line.exists ? line.frame : .null
             stuck = after == before && !after.isNull ? stuck + 1 : 0
             if stuck == 2 { return }
@@ -75,6 +123,7 @@ class PageEnds: PlanRobot {
         let last = app.buttons["Wednesday, December 16"]
         reach(app, last, above: app.buttons["Save"])
         last.tap()
+        for _ in 0..<2 { app.swipeDown() }
         read(app, "last-period", ["Your last period", "Started", "Ended", "5 days"], above: app.buttons["Save"])
         app.buttons["Save"].tap()
         need(app.buttons["Continue"])
@@ -121,6 +170,17 @@ class PageEnds: PlanRobot {
         read(app, "fix-a-period", ["Dec 12 to 16", "It hasn’t ended yet", "Flow and symptoms, Dec 12"], above: app.buttons["Save changes"])
     }
 
+    /// What someone sees after "My period ended": all three lines, whole.
+    func savedPeriod() {
+        let app = start("-demo", "open", "-today", "2027-01-11")
+        need(app.buttons["Today"], 30)
+        reach(app, app.buttons["My period ended"], above: app.buttons["Today"], clear: 12)
+        app.buttons["My period ended"].tap()
+        need(app.buttons["Done"])
+        // Six cycles of 27, 29, 29, 28, 28 and 28 days, so 28 days after January 9.
+        read(app, "saved", ["Saved. 3 days.", "Sat, Jan 9", "Mon, Jan 11", "about Feb 6"], above: app.buttons["Done"])
+    }
+
     func calendar() {
         let app = start("-demo", "five", "-today", "2026-12-24")
         openCalendar(app)
@@ -139,7 +199,8 @@ class PageEnds: PlanRobot {
             for _ in 0..<8 where !front(app, day).isHittable { drag(app, from: app.windows.firstMatch.frame.maxY - 60) }
             front(app, day).tap()
         }
-        for _ in 0..<6 { app.swipeDown() }
+        for _ in 0..<8 { app.swipeDown() }
+        sleep(1)
         read(app, "plan-around-it", ["Plan around it", "Tap the first and last day of a trip", "January 2027", "Your period is likely then", "Expected Jan 9 to 13.", "Nearest dates that look clear", "An estimate, not birth control."])
         front(app, "Close").tap()
         app.buttons["Today"].tap()
@@ -224,7 +285,7 @@ class PageEnds: PlanRobot {
         app.buttons["See my patterns"].tap()
         need(app.buttons["Close"])
         sleep(4)
-        let gains = ["Cyclamen Plus", "Plan the year ahead", "Every expected date, rougher further out", "Widgets, and patterns in your cycles", "A report after each cycle", "One new flower color every month"]
+        let gains = ["Plan the year ahead", "Every expected date, rougher further out", "Widgets, and patterns in your cycles", "A report after each cycle", "One new flower color every month"]
         let foot = ["Renews every month until you cancel.", "Not now", "Restore", "Terms", "Privacy"]
         let pay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Subscribe for' OR label BEGINSWITH 'Can’t reach the App Store'")).firstMatch
         if more.isEmpty {
@@ -243,6 +304,7 @@ final class PageEndTests: PageEnds {
     func testSetup() { setup() }
     func testToday() { today() }
     func testSheets() { sheets() }
+    func testSavedPeriod() { savedPeriod() }
     func testCalendar() { calendar() }
     func testPlanAroundAndTheYear() { planAroundAndTheYear() }
     func testPatternsWithoutThePlan() { patternsWithoutThePlan() }
@@ -259,6 +321,7 @@ final class PageEndLargestTests: PageEnds {
     func testSetup() { setup() }
     func testToday() { today() }
     func testSheets() { sheets() }
+    func testSavedPeriod() { savedPeriod() }
     func testCalendar() { calendar() }
     func testPlanAroundAndTheYear() { planAroundAndTheYear() }
     func testPatternsWithoutThePlan() { patternsWithoutThePlan() }

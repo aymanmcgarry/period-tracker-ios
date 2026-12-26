@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -43,6 +44,8 @@ PLANS = {
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],
     "new": [("iPhone 17", "27.2", [ALL, REFUSE, DARK])],
     "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth", UI + "TourTests/testAParentSaysNo"]])],
+    # The test App Store on iOS 27 often gives no answer until the app has been started again. So whatever has not passed is started again, and nothing may stay skipped.
+    "newbuying": [("iPhone 17", "27.2", [["CyclamenTests/UnlockTests"]] * 5)],
     "buyingagain": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
@@ -50,7 +53,9 @@ PLANS = {
     "newlargest": [("iPhone 18 Pro Max", "27.2", [[UI + "TourTests/testNothingLiesOnTopInTheCalendar"]])],
     # The two delete questions, which now have a Cancel button.
     "questions": [(phone, system, [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])
-                  for phone, system in (("iPhone SE (3rd generation)", "26.2"), ("iPhone 16", "18.6"))],
+                  for phone, system in (("iPhone SE (3rd generation)", "26.2"),)],
+    "planaround": [("iPhone SE (3rd generation)", "26.2", [[UI + "PageEndLargestTests/testPlanAroundAndTheYear"]])],
+    "smallquestions": [("iPhone 16", "18.6", [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver", UI + "HabitTests/testDoubleTappingSavesOnce"]])],
     "newquestions": [("iPhone 17", "27.2", [[UI + "TourTests/testCalendarAndFixingAPeriod", UI + "HabitTests/testDeleteEverythingAsksOnceAndStartsOver"]])],
     # The finished translations, which stay out of version 1.0.
     # On the smallest screen, where long words are cut off first.
@@ -60,12 +65,16 @@ PLANS = {
     "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
     "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
-    "strict": [("iPhone 17", "26.2", [STRICT, ENDS])],
+    "strict": [("iPhone 17", "26.2", [STRICT, ["CyclamenTests/AppTests"] + ENDS])],
     "strictagain": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "LimitTests/testFreeStopsThereAgainWhenThePlanHasEnded", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
+    "strictlargest": [("iPhone SE (3rd generation)", "26.2", [ENDS_LARGEST]), ("iPhone 17", "26.2", [[UI + "PageEndLargestTests/testPricePage", UI + "PageEndLargestTests/testCalendar", UI + "PageEndLargestTests/testPlanAroundAndTheYear", UI + "SavingTests/testEverySettingIsKept", UI + "LimitTests"]])],
     "strictends": [("iPhone SE (3rd generation)", "26.2", [ENDS + [UI + "LimitTests"], ENDS_LARGEST])],
-    # The five faults the UAT round planted on purpose. Here every test has to fail.
+    # The faults the UAT rounds planted on purpose. Here every test has to fail. Those in the date and plan rules are caught by CoreTests.
     "faults": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "BuyingTests/testRestoringWithNothingBought", UI + "SavingTests/testTheAnswersFromSetupAreKept",
-                                       UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan"]])],
+                                       UI + "DateTests/testTheYearSaysTheSameAsPlanAroundIt", UI + "PageEndTests/testSettingsWithoutThePlan", UI + "SavingTests/testMovedFirstAndLastDaysAreKept", UI + "PageEndTests/testSavedPeriod"]])],
+    # The calendar hung once. "scrollold" does the same with the calendar from before the fix, and writes down where it hangs.
+    "scroll": [("iPhone 17", "26.2", [[UI + "ScrollTests", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
+    "scrollold": [("iPhone 17", "26.2", [[UI + "ScrollTests"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -87,9 +96,23 @@ def xcodebuild(log, *words, minutes=15):
             print(f"{log}: stopped after {minutes} minutes")
             code = 1
     for row in dict.fromkeys((OUT / log).read_text(errors="replace").splitlines()):
-        if "error:" in row or "' passed" in row or "' failed" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
+        if "error:" in row or "' passed" in row or "' failed" in row or "' skipped" in row or "warning: var" in row or "seconds" in row and "Calendar with" in row:
             print(row)
     return code
+
+
+def watch_for_hangs():
+    """Writes down what the app is doing when it has kept its processor busy for half a minute."""
+    busy, seen = 0, 0
+    while seen < 3:
+        time.sleep(10)
+        rows = subprocess.run(["ps", "-Ao", "pid,%cpu,comm"], capture_output=True, text=True).stdout.splitlines()
+        app = next((r.split(None, 2) for r in rows if r.endswith("Cyclamen.app/Cyclamen")), None)
+        busy = busy + 1 if app and float(app[1]) > 85 else 0
+        if busy >= 3:
+            seen, busy = seen + 1, 0
+            print(f"The app has been busy for 30 seconds. See hang-{seen}.txt", flush=True)
+            subprocess.run(["sample", app[0], "3", "-file", str(OUT / f"hang-{seen}.txt")], capture_output=True)
 
 
 def customer_build():
@@ -100,7 +123,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
@@ -118,8 +141,13 @@ print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
 if plan == "faults":
     subprocess.run(["git", "apply", "ci/planted-faults.patch"], check=True)
+if plan == "scrollold":
+    subprocess.run(["git", "fetch", "--depth", "1", "origin", "c4f9ac6789e243366aca024fccdeadc29f8317f8"], check=True)
+    subprocess.run(["git", "checkout", "c4f9ac6789e243366aca024fccdeadc29f8317f8", "--", "App", "Shared", "Widgets"], check=True)
+threading.Thread(target=watch_for_hangs, daemon=True).start()
 if plan.startswith("languages") or "arabic" in plan:
     subprocess.run([sys.executable, "scripts/words.py", "on"], check=True)
+passed, left = set(), []
 for model, version, runs in PLANS[plan]:
     # 26.2 may be installed as 26.2.1 and so on. Xcode 27 lists one version several times, some of them for a single iPhone, so each is tried.
     fits = [r["identifier"] for r in known if r.get("isAvailable") and r["platform"] == "iOS" and (r["version"] + ".").startswith(version + ".")]
@@ -148,10 +176,17 @@ for model, version, runs in PLANS[plan]:
     for number, tests in enumerate(runs):
         name = f"{model} {version} {number}".replace(" ", "-").replace("(", "").replace(")", "")
         result = OUT / f"{name}.xcresult"
-        sim("uninstall", device, BUNDLE)
+        if plan == "newbuying" and number > 0:
+            tests = left
+            if not tests:
+                break
+            print(f"Starting again: {', '.join(tests)}", flush=True)
+            time.sleep(30)
+        if plan != "newbuying":
+            sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", "dark" if tests in (DARK, ARABIC_DARK) else "light")
         if xcodebuild(f"{name}.log", "test-without-building", "-destination", f"id={device}", "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "420",
-                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40):
+                      "-resultBundlePath", str(result), *[f"-only-testing:{t}" for t in tests], minutes=40) and plan != "newbuying":
             failed.append(name)
             # What the simulator itself did with a permission question or a page of Apple's that never came.
             about = f'subsystem != "com.apple.dt.xctest" AND (eventMessage CONTAINS "{BUNDLE}" AND (process == "SpringBoard" OR process == "tccd") OR process CONTAINS "usernotifications" OR subsystem CONTAINS "HealthKit" OR subsystem == "com.apple.UserNotifications")'
@@ -160,6 +195,12 @@ for model, version, runs in PLANS[plan]:
                     subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show", "--last", "12m", "--style", "compact", "--predicate", about], stdout=file, stderr=subprocess.STDOUT, timeout=240)
                 except subprocess.TimeoutExpired:
                     print("The simulator's log took too long")
+        if plan == "newbuying":
+            passed |= set(re.findall(r"UnlockTests (test\w+)\]' passed", (OUT / f"{name}.log").read_text(errors="replace")))
+            every = re.findall(r"func (test\w+)", Path("Tests/UnlockTests.swift").read_text())
+            left = [f"CyclamenTests/UnlockTests/{t}" for t in every if t not in passed]
+            if left and number == len(runs) - 1:
+                failed.append(f"{name}: {', '.join(left)}")
         subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(result), "--output-path", str(OUT / name)], capture_output=True)
         subprocess.run(["rm", "-rf", str(result)])
         # GitHub refuses files over 100 MB, and one long recording would lose the whole run's results.

@@ -26,8 +26,9 @@ final class AppModel {
     var mayShowFertileWindow: Bool { saved.withoutFertileWindow != true }
     var petals: PetalColor { saved.petals(at: .now) }
     var reports: [CycleReport] { CycleReport.all(estimate) }
-    var hasNewReport: Bool { paid && reports.first.map { $0.start > settings.reportSeen ?? $0.start - 1 } ?? false }
-    var estimate: Estimate { Estimate(saved.shownJournal, today: today) }
+    var hasNewReport: Bool { saved.hasNewReport(today: today, now: .now) }
+    var estimate: Estimate { saved.estimate(today: today) }
+    var lastMonth: Month { saved.lastMonth(today: today, now: .now) }
 
     func load() {
         do { saved = try Store.load(); cannotRead = false } catch { cannotRead = true }
@@ -58,26 +59,10 @@ final class AppModel {
         if new.settings.healthOn, datesChanged || healthTurnedOn { health.write(new.journal.periods) }
     }
 
-    // MARK: The one time the paid screen opens by itself
-
-    /// On a later day than the first look, and never when they may be worried or have something to log.
-    var mayShowPlan: Bool {
-        guard !paid, settings.planShown != true, let first = settings.firstVisit, first < today else { return false }
-        return switch estimate.moment { case .beforeWindow, .fertile, .waiting: true; default: false }
-    }
-
-    /// Apple's own rating question, right after someone logs the end of a period. From the third one they have finished, at most every 180 days.
-    var mayAskForRating: Bool {
-        journal.periods.filter { $0.end != nil }.count >= 3 && settings.ratingAsked.map { today - $0 >= 180 } ?? true
-    }
-
-    /// Offline, the last answer stays. Before the first one, the iPhone’s own region decides.
-    func noteStore(_ country: String?) {
-        guard let code = country ?? (saved.withoutFertileWindow == nil ? Locale.current.region?.identifier : nil) else { return }
-        change { $0.withoutFertileWindow = StoreCountry.hidesFertileWindow(code) }
-    }
-
-    func noteVisit() { if settings.firstVisit == nil, !journal.periods.isEmpty { change { $0.settings.firstVisit = today } } }
+    var mayShowPlan: Bool { saved.mayShowPlan(today: today, now: .now) }
+    var mayAskForRating: Bool { saved.mayAskForRating(today: today) }
+    func noteStore(_ country: String?) { change { $0.noteStore(country, region: Locale.current.region?.identifier) } }
+    func noteVisit() { change { $0.noteVisit(today: today) } }
 
     // MARK: Periods
 
@@ -102,10 +87,9 @@ final class AppModel {
         return count
     }
 
-    func deleteEverything() {
-        let plan = saved.plan, without = saved.withoutFertileWindow
-        change { $0 = Saved(plan: plan, withoutFertileWindow: without) }
-    }
+    func deleteEverything() { change { $0 = $0.erased } }
+
+    func finishSetup(_ answers: SetupAnswers) { change { $0.finishSetup(answers, today: today) } }
 
     // MARK: Saved copy
 
@@ -115,16 +99,11 @@ final class AppModel {
         guard let data = try? Data(contentsOf: url), let copy = try? SavedCopy.read(data) else {
             return say("That file isn’t a copy saved by this app.")
         }
-        let count = merge(copy.periods)
-        var notes = 0
-        change {
-            $0.journal.usualLength = $0.journal.usualLength ?? copy.usualLength
-            $0.journal.confirmedGaps.formUnion(copy.confirmedGaps)
-            notes = $0.journal.merge(copy.notes ?? [], today: today)
-        }
-        guard notes > 0 else { return Self.added(count) }
-        let words = say(notes, one: "Notes for 1 day added.", many: "Notes for {0} days added.")
-        return count == 0 ? words : Self.added(count) + " " + words
+        var added = (periods: 0, notes: 0)
+        change { added = $0.add(copy, today: today) }
+        guard added.notes > 0 else { return Self.added(added.periods) }
+        let words = say(added.notes, one: "Notes for 1 day added.", many: "Notes for {0} days added.")
+        return added.periods == 0 ? words : Self.added(added.periods) + " " + words
     }
 
     static func added(_ count: Int) -> String {
@@ -133,10 +112,7 @@ final class AppModel {
 
     // MARK: Reminder
 
-    func updateReminder() {
-        let day = settings.reminderOn ? estimate.reminderDay(daysBefore: settings.reminderDaysBefore) : nil
-        Reminder.set(day: day, settings: settings)
-    }
+    func updateReminder() { Reminder.set(saved.reminder(today: today)) }
 
     func turnOnReminder() async -> Bool {
         guard await Reminder.ask() else { return false }

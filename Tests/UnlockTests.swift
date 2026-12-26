@@ -205,6 +205,23 @@ final class UnlockTests: XCTestCase {
         XCTAssertTrue(model.paid, "they can come back")
     }
 
+    /// The plan runs out by itself, with months of 30 seconds, because ending it by hand behaves differently on iOS 27.
+    func testComingBackAfterThePlanRanOutBuysANewMonth() async throws {
+        let (model, unlock) = try await newPhone()
+        shop.timeRate = .oneRenewalEveryThirtySeconds
+        unlock.start()
+        await unlock.pay()
+        XCTAssertTrue(model.paid)
+        try shop.disableAutoRenewForTransaction(identifier: XCTUnwrap(shop.allTransactions().last).identifier)
+        try await keepAsking(unlock, 120) { !model.paid }
+        XCTAssertFalse(model.paid, "the month never ended")
+        let before = shop.allTransactions().count
+        await unlock.pay()
+        XCTAssertNil(unlock.notice)
+        XCTAssertTrue(model.paid, "they can't come back")
+        XCTAssertEqual(shop.allTransactions().count, before + 1, "exactly one new month is sold")
+    }
+
     func testCancellingKeepsThePaidMonth() async throws {
         let (model, unlock) = try await subscriber()
         XCTAssertEqual(model.saved.plan?.renews, true)

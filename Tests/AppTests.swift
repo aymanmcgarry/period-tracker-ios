@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import XCTest
 @testable import Cyclamen
 
@@ -150,7 +151,44 @@ final class AppTests: XCTestCase {
             for symptom in DayNote.Symptom.allCases { XCTAssertFalse(words.contains(symptom.name.lowercased()), words) }
             XCTAssertFalse(words.contains("period") || words.contains("fertile") || words.contains("cycle"), words)
         }
-        for days in 1..<8 { XCTAssertFalse(Reminder.text(daysBefore: days).lowercased().contains("period")) }
+        for days in 1..<8 { XCTAssertFalse(ReminderNote.text(daysBefore: days).lowercased().contains("period")) }
+    }
+
+    /// What iPhone is handed, after each change that moves it. The rules behind the date are in CoreTests.
+    func testTheWaitingReminderFollowsEveryChange() throws {
+        let usual = Reminder.hand
+        defer { Reminder.hand = usual }
+        var waiting: UNNotificationRequest?, times = 0
+        Reminder.hand = { waiting = $0; times += 1 }
+        let model = filled()
+        XCTAssertNil(waiting, "off")
+        model.change { $0.settings.reminderOn = true }
+        func check(_ day: Day, _ hour: Int, _ minute: Int, _ text: String, line: UInt = #line) throws {
+            let request = try XCTUnwrap(waiting, line: line), trigger = try XCTUnwrap(request.trigger as? UNCalendarNotificationTrigger, line: line)
+            XCTAssertEqual(request.identifier, "next", line: line)
+            XCTAssertEqual(request.content.body, text, line: line)
+            XCTAssertFalse(trigger.repeats, line: line)
+            // The moment iPhone itself works out from it.
+            XCTAssertEqual(trigger.nextTriggerDate(), day.date(hour: hour, minute: minute), line: line)
+        }
+        // The last period started 12 days ago and the one before 28 days earlier.
+        let next = model.today + 16
+        try check(next - 2, 9, 0, "Two days to go.")
+        for (before, text) in [(1, "One day to go."), (5, "5 days to go.")] {
+            model.change { $0.settings.reminderDaysBefore = before }
+            try check(next - before, 9, 0, text)
+        }
+        model.change { $0.settings.reminderHour = 21; $0.settings.reminderMinute = 35 }
+        try check(next - 5, 21, 35, "5 days to go.")
+        let last = try XCTUnwrap(model.journal.last)
+        XCTAssertNil(model.save(Period(start: last.start - 2, end: last.end), replacing: last))
+        // Now 26 days apart, counted from two days earlier.
+        try check(next - 9, 21, 35, "5 days to go.")
+        let before = times
+        model.updateReminder()
+        XCTAssertEqual(times, before + 1, "set again at every opening")
+        model.change { $0.settings.reminderOn = false }
+        XCTAssertNil(waiting)
     }
 
     func testWidgetsNeverSellAnything() {

@@ -21,7 +21,8 @@ class PlanRobot: Robot {
     func openPlanAround(_ app: XCUIApplication) {
         openCalendar(app)
         let door = row(app, "Plan around it")
-        reach(app, door, above: app.buttons["Today"], clear: 56)
+        // The color key above the tabs has three rows in the largest letters.
+        reach(app, door, above: app.buttons["Today"], clear: 140)
         door.tap()
         need(app.buttons["Month after"])
     }

@@ -24,7 +24,7 @@ struct ReminderOffer: View {
                 Image("Logo").resizable().frame(width: 42, height: 42).clipShape(.rect(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Cyclamen").font(.system(size: 15, weight: .semibold))
-                    Text(Reminder.text(daysBefore: model.settings.reminderDaysBefore)).font(.system(size: 15))
+                    Text(ReminderNote.text(daysBefore: model.settings.reminderDaysBefore)).font(.system(size: 15))
                 }
                 Spacer()
             }
@@ -54,22 +54,32 @@ struct ReminderOffer: View {
 
 struct ReminderTimes: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var size
+
+    /// Side by side there is no room for very large letters: the days wrapped into the row below.
+    @ViewBuilder private func row(_ name: String, @ViewBuilder _ control: () -> some View) -> some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(say(name)).font(.text(17, .semibold))
+                control().fixedSize()
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+        } else {
+            HStack { Text(say(name)).font(.text(17, .semibold)); Spacer(); control() }.frame(minHeight: 52)
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Tell me").font(.text(17, .semibold))
-                Spacer()
+            row("Tell me") {
                 Picker("Tell me", selection: Binding { model.settings.reminderDaysBefore } set: { days in model.change { $0.settings.reminderDaysBefore = days } }) {
                     ForEach(1..<8) { Text(say("{0} before", Words.days($0))).tag($0) }
                 }
                 .labelsHidden()
             }
-            .frame(minHeight: 52)
             Rectangle().fill(Theme.line).frame(height: 1.5)
-            HStack {
-                Text("At").font(.text(17, .semibold))
-                Spacer()
+            row("At") {
                 DatePicker("At", selection: Binding {
                     model.today.date(hour: model.settings.reminderHour, minute: model.settings.reminderMinute)
                 } set: { time in
@@ -77,7 +87,6 @@ struct ReminderTimes: View {
                     model.change { $0.settings.reminderHour = parts.hour ?? 9; $0.settings.reminderMinute = parts.minute ?? 0 }
                 }, displayedComponents: .hourAndMinute).labelsHidden()
             }
-            .frame(minHeight: 52)
         }
         .foregroundStyle(Theme.ink).tint(Theme.accent)
     }
@@ -147,8 +156,8 @@ struct SettingsView: View {
                     line
                     link("New each month", "Flower colors and cycle reports") { cover = .colors }
                     line
-                    if let plan = model.saved.plan, model.paid {
-                        label("Cyclamen Plus", planDetail(plan)).frame(minHeight: 58)
+                    if let plan = model.saved.planLine(at: .now) {
+                        label("Cyclamen Plus", plan).frame(minHeight: 58)
                         line
                         link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
                         line
@@ -194,12 +203,6 @@ struct SettingsView: View {
         }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
         .alert(say(notice ?? ""), isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
-    }
-
-    private func planDetail(_ plan: Plan) -> String {
-        if plan.paymentProblem { return say("Apple couldn’t charge your card. Update it in Manage subscription to keep Plus.") }
-        let day = Words.long(Day(plan.until))
-        return say("Renews {0}", day)
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

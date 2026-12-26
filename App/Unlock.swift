@@ -28,7 +28,7 @@ final class Unlock {
             Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
             Task { [weak self] in for await _ in Storefront.updates { await self?.noteStore() } },
         ]
-        Task { await noteStore(); await check(); await fetchPrice() }
+        Task { await noteStore(); await fetchPrice() }
     }
 
     private func noteStore() async {
@@ -50,7 +50,14 @@ final class Unlock {
         guard case .ready = status, let item else { return }
         await whileWorking {
             do {
-                let outcome = try await item.purchase()
+                let last = try? await Transaction.latest(for: Self.productID)?.payloadValue
+                var outcome = try await item.purchase()
+                // iOS 27 can answer with the month that already ended, and sells nothing. Putting that one away and asking again does sell.
+                // Only for a payment that was there before, so a wrong clock can never lead to paying twice.
+                if case .success(let result) = outcome, let old = try? result.payloadValue, old.id == last?.id, let ended = old.expirationDate, ended <= .now {
+                    await old.finish()
+                    outcome = try await item.purchase()
+                }
                 if case .success(let result) = outcome {
                     await self.receive(result)
                     if !self.model.paid { self.notice = say("Apple has not confirmed this payment yet. Try Restore in a minute.") }

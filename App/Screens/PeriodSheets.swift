@@ -50,6 +50,7 @@ struct StartSheet: View {
 struct EndedSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
     let period: Period
     @State private var changes = false
 
@@ -63,7 +64,6 @@ struct EndedSheet: View {
                     line("Ended", period.end.map(Words.medium) ?? "")
                     line("Next period", model.estimate.nextPeriod.map { say("about {0}", Words.short($0)) } ?? "", last: true)
                 }
-                .frame(height: 104, alignment: .top).clipped()
             } bottom: {
                 Button("Done") { dismiss() }.buttonStyle(BigButton())
                 Button("Change dates") { changes = true }.buttonStyle(QuietButton())
@@ -73,8 +73,8 @@ struct EndedSheet: View {
 
     private func line(_ label: String, _ value: String, last: Bool = false) -> some View {
         VStack(spacing: 0) {
-            HStack { Text(say(label)).font(.text(17, .semibold)); Spacer(); Text(value).font(.text(17, .bold)) }
-                .foregroundStyle(Theme.ink).padding(.vertical, 14)
+            SideBySide { Text(say(label)).font(.text(17, .semibold)); if !size.isAccessibilitySize { Spacer() }; Text(value).font(.text(17, .bold)) }
+                .frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Theme.ink).padding(.vertical, 14)
             if !last { Rectangle().fill(Theme.line).frame(height: 1.5) }
         }
         .accessibilityElement(children: .combine)
@@ -122,7 +122,7 @@ struct EditSheet: View {
             Problem(text: problem)
         } bottom: {
             Button("Save changes") {
-                problem = model.save(Period(start: period.start, end: end), replacing: period)
+                problem = model.save(Period(start: start, end: end), replacing: period)
                 if problem == nil { dismiss() }
             }
             .buttonStyle(BigButton())
@@ -159,7 +159,7 @@ struct AddPeriodSheet: View {
     }
 
     var body: some View {
-        if showsNote, let tapped { NoteSheet(day: tapped, note: model.journal.note(on: tapped)) } else { picker }
+        if showsNote, let tapped { NoteSheet(day: tapped, note: nil) } else { picker }
     }
 
     private var picker: some View {

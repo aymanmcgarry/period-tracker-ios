@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One petal per day of the cycle. Today's petal is white and longer.
 struct Flower: View {
-    enum Part { case period, before, fertile, after }
+    typealias Part = Petals.Part
 
     let petals: [Part]
     /// 1 is the first petal. Empty when no day should stand out.
@@ -26,20 +26,9 @@ struct Flower: View {
         self.petals = petals; self.today = today; self.middle = middle; self.spread = spread
     }
 
-    init(_ estimate: Estimate, marksToday: Bool = true) {
-        let count = max(15, estimate.cycleLength)
-        var bleeding = estimate.periodDays
-        if let last = estimate.journal.last { bleeding = last.length ?? max(bleeding, min(estimate.cycleDay ?? 1, Estimate.openPeriodDays)) }
-        var fertile: ClosedRange<Int>?
-        if estimate.journal.showsFertileWindow, let start = estimate.journal.last?.start, let window = estimate.fertileWindow {
-            fertile = (window.lowerBound - start + 1)...(window.upperBound - start + 1)
-        }
-        petals = (1...count).map { day in
-            if day <= bleeding { return .period }
-            if let fertile { return fertile.contains(day) ? .fertile : day < fertile.lowerBound ? .before : .after }
-            return day <= count / 2 ? .before : .after
-        }
-        today = marksToday ? estimate.cycleDay.map { min($0, count) } : nil
+    init(_ estimate: Estimate) {
+        let petals = Petals(estimate)
+        self.init(petals: petals.parts, today: petals.today)
     }
 
     private static func shade(_ part: Part) -> Double {

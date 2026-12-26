@@ -10,9 +10,7 @@ struct DatesView: View {
 
     init(today: Day) { _shown = State(initialValue: Month(today)) }
 
-    /// Free covers the same months as the calendar.
-    private var last: Month { model.paid ? max(Month(model.today).advanced(by: 12), model.estimate.freeThrough) : model.estimate.freeThrough }
-    private var dates: ClosedRange<Day>? { picked.start.map { $0...(picked.end ?? $0) } }
+    private var last: Month { model.lastMonth }
 
     var body: some View {
         let estimate = model.estimate, marks = estimate.marks(in: shown.first...shown.last)
@@ -32,13 +30,13 @@ struct DatesView: View {
                 MonthGrid(month: shown, rowHeight: 44) { cell($0, marks[$0] ?? Estimate.Mark.none) }.frame(minHeight: 264, alignment: .top)
             }
             .padding(16).background(Theme.card, in: .rect(cornerRadius: 26)).padding(.top, 14).padding(.horizontal, -10)
-            if let dates { result(dates, estimate).padding(.top, 14).padding(.horizontal, -10) }
+            if let dates = picked.days { result(dates, estimate).padding(.top, 14).padding(.horizontal, -10) }
         } bottom: { EmptyView() }
         .fullScreenCover(isPresented: $pays) { PayView { pays = false } }
     }
 
     private func cell(_ day: Day, _ mark: Estimate.Mark) -> some View {
-        let on = dates?.contains(day) ?? false, isPeriod = mark == .logged || mark == .expected
+        let on = picked.days?.contains(day) ?? false, isPeriod = mark == .logged || mark == .expected
         return Button { picked.tap(day) } label: {
             Text(digits(day.parts.day)).font(.text(17, .bold)).foregroundStyle(on ? .white : isPeriod ? Theme.onExpected : day < model.today ? Theme.soft.opacity(0.6) : Theme.ink)
                 .frame(width: 37, height: 37)

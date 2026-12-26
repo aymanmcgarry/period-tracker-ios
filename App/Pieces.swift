@@ -156,19 +156,32 @@ struct Field: View {
     private var date: some View { Text(say(value)).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1).minimumScaleFactor(0.7) }
 }
 
+/// In one row, or one below the other in very large letters, where a row would break words in two.
+struct SideBySide<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder let content: Content
+    var body: some View {
+        (size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())) { content }
+    }
+}
+
 /// "Started   [date]", where the date opens Apple's date picker.
 struct DateField: View {
     let label: String
     @Binding var day: Day
     let range: ClosedRange<Day>
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack {
+        SideBySide {
             Text(say(label)).font(.text(17, .semibold)).foregroundStyle(Theme.soft)
-            Spacer()
+            if !size.isAccessibilitySize { Spacer() }
             DatePicker(say(label), selection: Binding { day.date() } set: { day = Day($0) }, in: range.lowerBound.date(hour: 0)...range.upperBound.date(hour: 23), displayedComponents: .date)
                 .labelsHidden().tint(Theme.accent).environment(\.calendar, Words.calendar)
+                // Apple's date button never wraps. In the two largest sizes it was wider than a small iPhone and pushed the whole page off its sides.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20).padding(.vertical, 10)
         .background(Theme.pink, in: .rect(cornerRadius: 20))
     }
@@ -222,9 +235,20 @@ struct MonthGrid<Cell: View>: View {
 
     var body: some View {
         let blanks = month.blanks(firstWeekday: Calendar.current.firstWeekday)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 0) {
-            ForEach(0..<blanks, id: \.self) { _ in Color.clear.frame(height: rowHeight).accessibilityHidden(true) }
-            ForEach(Array(month.days), id: \.self) { day in cell(day).frame(height: rowHeight) }
+        let squares: [Day?] = Array(repeating: nil, count: blanks) + month.days.map(Optional.some)
+        // Plain rows, all of a known height. A lazy grid inside the calendar's lazy list once kept measuring forever, and the app hung.
+        VStack(spacing: 0) {
+            ForEach(Array(stride(from: 0, to: squares.count, by: 7)), id: \.self) { first in
+                HStack(spacing: 0) {
+                    ForEach(first..<(first + 7), id: \.self) { index in
+                        if index < squares.count, let day = squares[index] {
+                            cell(day).frame(maxWidth: .infinity).frame(height: rowHeight)
+                        } else {
+                            Color.clear.frame(height: rowHeight).accessibilityHidden(true)
+                        }
+                    }
+                }
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
