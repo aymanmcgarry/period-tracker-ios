@@ -156,19 +156,32 @@ struct Field: View {
     private var date: some View { Text(say(value)).font(.text(isSet ? 20 : 17, isSet ? .bold : .medium)).foregroundStyle(isSet ? Theme.ink : Theme.soft).lineLimit(1).minimumScaleFactor(0.7) }
 }
 
+/// In one row, or one below the other in very large letters, where a row would break words in two.
+struct SideBySide<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder let content: Content
+    var body: some View {
+        (size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())) { content }
+    }
+}
+
 /// "Started   [date]", where the date opens Apple's date picker.
 struct DateField: View {
     let label: String
     @Binding var day: Day
     let range: ClosedRange<Day>
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack {
+        SideBySide {
             Text(say(label)).font(.text(17, .semibold)).foregroundStyle(Theme.soft)
-            Spacer()
+            if !size.isAccessibilitySize { Spacer() }
             DatePicker(say(label), selection: Binding { day.date() } set: { day = Day($0) }, in: range.lowerBound.date(hour: 0)...range.upperBound.date(hour: 23), displayedComponents: .date)
                 .labelsHidden().tint(Theme.accent).environment(\.calendar, Words.calendar)
+                // Apple's date button never wraps. In the two largest sizes it was wider than a small iPhone and pushed the whole page off its sides.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20).padding(.vertical, 10)
         .background(Theme.pink, in: .rect(cornerRadius: 20))
     }

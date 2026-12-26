@@ -50,6 +50,7 @@ struct StartSheet: View {
 struct EndedSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
     let period: Period
     @State private var changes = false
 
@@ -72,8 +73,8 @@ struct EndedSheet: View {
 
     private func line(_ label: String, _ value: String, last: Bool = false) -> some View {
         VStack(spacing: 0) {
-            HStack { Text(say(label)).font(.text(17, .semibold)); Spacer(); Text(value).font(.text(17, .bold)) }
-                .foregroundStyle(Theme.ink).padding(.vertical, 14)
+            SideBySide { Text(say(label)).font(.text(17, .semibold)); if !size.isAccessibilitySize { Spacer() }; Text(value).font(.text(17, .bold)) }
+                .frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Theme.ink).padding(.vertical, 14)
             if !last { Rectangle().fill(Theme.line).frame(height: 1.5) }
         }
         .accessibilityElement(children: .combine)

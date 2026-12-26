@@ -24,6 +24,12 @@ class PageEnds: PlanRobot {
         return all.element(boundBy: max(0, all.count - 1))
     }
 
+    /// The first words on a page, never the button with the same name on the page behind it.
+    private func title(_ app: XCUIApplication, _ words: String) -> XCUIElement {
+        let all = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)), count = all.count
+        return count > 0 ? all.element(boundBy: count - 1) : find(app, words)
+    }
+
     /// `lines` go from the first to the very last thing on the page. `bar` is the highest button that stays at the bottom, and its background starts 8 points higher.
     /// Without one, the last line has to stay clear of the bottom edge, where the corners are round.
     func read(_ app: XCUIApplication, _ page: String, _ lines: [String], above bar: XCUIElement? = nil, edge: CGFloat = 12) {
@@ -33,9 +39,9 @@ class PageEnds: PlanRobot {
         sleep(1)
         let end = bar.map { $0.frame.minY - 8 } ?? screen.maxY - edge
         for (index, words) in lines.enumerated() {
-            if index == 0, find(app, words).frame.minY < (isPad ? 65 : 4) { found.append("\(page): “\(words)” starts under the clock, at \(find(app, words).frame)") }
+            if index == 0, title(app, words).frame.minY < (isPad ? 65 : 4) { found.append("\(page): “\(words)” starts under the clock, at \(title(app, words).frame)") }
             scroll(app, to: words, above: end)
-            let line = find(app, words)
+            let line = index == 0 ? title(app, words) : find(app, words)
             guard line.exists else { found.append("\(page): “\(words)” is not there"); continue }
             let frame = line.frame
             if frame.maxY > end + 1 {
@@ -192,7 +198,9 @@ class PageEnds: PlanRobot {
             for _ in 0..<8 where !front(app, day).isHittable { drag(app, from: app.windows.firstMatch.frame.maxY - 60) }
             front(app, day).tap()
         }
-        for _ in 0..<6 { app.swipeDown() }
+        // In the largest letters the page is long, and six swipes were not always enough.
+        for _ in 0..<14 where find(app, "Plan around it").frame.minY < 12 { app.swipeDown() }
+        sleep(1)
         read(app, "plan-around-it", ["Plan around it", "Tap the first and last day of a trip", "January 2027", "Your period is likely then", "Expected Jan 9 to 13.", "Nearest dates that look clear", "An estimate, not birth control."])
         front(app, "Close").tap()
         app.buttons["Today"].tap()
