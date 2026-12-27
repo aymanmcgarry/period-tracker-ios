@@ -31,24 +31,7 @@ struct CalendarView: View {
             ScrollView {
                 list(isLong: wanted.isLong) {
                     ForEach(months, id: \.self) { month in
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 10) {
-                                Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
-                                    .font(.title(31)).tight(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                                    .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                // Beside the name of the month, so they scroll along and never lie on top of a day or another button.
-                                if month == now {
-                                    if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
-                                    CircleButton(symbol: "plus", label: "Add older periods", fill: Theme.card) { cover = .older }
-                                }
-                            }
-                            WeekdayRow()
-                            MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
-                            if month == now {
-                                if !model.journal.periods.isEmpty { planAround }
-                                card(estimate).padding(.top, 10)
-                            }
-                        }
+                        block(month, now: now, estimate: estimate, marks: marks, noted: noted)
                         // Inside each month, so a month fills the width and scrolling to it never moves the page sideways.
                         .padding(.horizontal, 24).id(month)
                         .onGeometryChange(for: CGFloat?.self) { month == now ? $0.frame(in: .scrollView).minY : nil } action: { if month == now { top = $0 } }
@@ -90,6 +73,28 @@ struct CalendarView: View {
         }
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
             if case .success = result { model.change { $0.settings.copyOffered = true } }
+        }
+    }
+
+    /// One month, with what goes under this one.
+    private func block(_ month: Month, now: Month, estimate: Estimate, marks: [Day: Estimate.Mark], noted: Set<Day>) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text(Words.atStart(month.year == now.year || month == now.advanced(by: 1) ? Words.month(month) : Words.monthAndYear(month)))
+                    .font(.title(31)).tight(-0.9).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                    .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // Beside the name of the month, so they scroll along and never lie on top of a day or another button.
+                if month == now {
+                    if model.paid { CircleButton(symbol: "square.grid.3x3.fill", label: "Next 12 months", fill: Theme.card) { cover = .year } }
+                    CircleButton(symbol: "plus", label: "Add older periods", fill: Theme.card) { cover = .older }
+                }
+            }
+            WeekdayRow()
+            MonthGrid(month: month) { cell($0, marks[$0] ?? Estimate.Mark.none, isNoted: noted.contains($0)) }
+            if month == now {
+                if !model.journal.periods.isEmpty { planAround }
+                card(estimate).padding(.top, 10)
+            }
         }
     }
 

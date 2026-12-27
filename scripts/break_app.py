@@ -22,12 +22,13 @@ OUT = ROOT / "out"
 COPY = Path("/tmp/broken")
 HERE = ROOT / "scripts/break_app"
 # Only for tests, or only addresses. Apple Health can't answer inside a test: RefusalTests and a real iPhone cover it.
+BEGAN = time.time()
 SKIP = {"Demo.swift", "WidgetGallery.swift", "Links.swift", "Health.swift"}
 LAYOUT = {"spacing", "size", "cornerRadius", "minHeight", "maxHeight", "minWidth", "maxWidth", "height", "width", "x", "y", "radius", "lineWidth", "dash", "red", "green", "blue", "opacity", "hex",
           "startRadius", "minLength", "alignment", "design", "relativeTo", "light", "dark", "rowHeight", "columns", "horizontalSpacing", "verticalSpacing", "control1", "control2", "center"}
 LAYOUT_CALLS = {"padding", "font", "title", "text", "fixedTitle", "fixedText", "tight", "opacity", "offset", "frame", "CGRect", "CGPoint", "CGSize", "stroke", "system", "scaleEffect", "minimumScaleFactor", "tracking", "Color",
                 "dynamicTypeSize", "environment", "ignoresSafeArea", "clipShape", "shadow", "gridCellColumns", "zIndex", "lineLimit", "degrees"}
-KEYWORDS = re.compile(r"(let|var|return|case|switch|if|guard|for|while|func|struct|enum|class|actor|extension|protocol|default|import|private|fileprivate|static|init|do|defer|else|typealias|final|mutating|deinit|override|continue|break|throw|some|nonisolated)\b|[@.#})\]]|//")
+KEYWORDS = re.compile(r"(let|var|return|case|switch|if|guard|for|while|func|struct|enum|class|actor|extension|protocol|default|import|private|fileprivate|static|init|do|defer|else|typealias|final|mutating|deinit|override|continue|break|throw|some|nonisolated|self\.init)\b|[@.#})\]]|//")
 OPEN, CLOSE = "([{", ")]}"
 
 
@@ -120,6 +121,9 @@ def arguments(code):
                 continue
             # Sizes are looks. A choice is broken where it is made.
             if re.search(r"space\.size|\bside\b|\bwidth\b|\bheight\b| \? ", value) or value in ("set", "nil", "self", "context") or " as " in value:
+                continue
+            # Swift's and Apple's own things, for which there is no broken one.
+            if re.match(r"(?!(Theme|Words|Color|Month|Day|Period|PickedDays|Estimate|Journal|PetalColor|Self|Lock|Links|CGFloat|Double|Int|String|Bool)\b)[A-Z]", value):
                 continue
             yield a, b
 
@@ -225,9 +229,29 @@ def sites():
             for (a, b), kind in sorted(spans.items(), key=lambda s: (s[0][0], -s[0][1])):
                 if not any(c < a < d < b for c, d in spans):
                     found.append(dict(file=str(file.relative_to(ROOT)), line=number, a=a, b=b, kind=kind, text=rows[number][a:b] if a < b else rows[number].strip()))
+    known = unfit()
+    found = [s for s in found if key(s) not in known]
     for number, site in enumerate(found):
         site["n"] = number
     return found
+
+
+def key(site):
+    """A break without its line number, so it is known again after the file changed elsewhere."""
+    return " :: ".join((site["file"], site["kind"], site["text"], (ROOT / site["file"]).read_text().splitlines()[site["line"]].strip()))
+
+
+def unfit():
+    """Breaks that Swift doesn't accept, from an earlier run. Finding them takes half an hour, so they are kept."""
+    file = HERE / "unfit.txt"
+    return set(file.read_text().splitlines()) if file.exists() else set()
+
+
+def leave_out(found, drop):
+    """Goes on without these, and writes them down for next time."""
+    with open(OUT / "unfit.txt", "a") as file:
+        file.writelines(key(s) + "\n" for s in found if s["n"] in drop)
+    return [s for s in found if s["n"] not in drop]
 
 
 def hand(site):
@@ -276,6 +300,33 @@ def prepare():
     shutil.copy(HERE / "BreakTests.swift", COPY / "Tests/BreakTests.swift")
 
 
+def complaints(log):
+    return {(m[1], int(m[2]) - 1, int(m[3]) - 1, m[4]) for m in re.finditer(r"^/.*?broken/(\S+?\.swift):(\d+):(\d+): error: (.*)", log, re.M)}
+
+
+def culprits(errors, found, attempt):
+    """The breaks that these errors are about."""
+    drop = set()
+    for file, line, column, why in errors:
+        here = [s for s in found if s["file"] == file and s["line"] == line]
+        if here and "reasonable time" not in why:
+            # The one Swift points at, or the ones around that place, or all of the line once pointing didn't help.
+            row = (COPY / file).read_text().splitlines()[line]
+            starts = {s["n"]: m.start() for s in here if (m := re.search(rf"\.?brk\w*\({s['n']}\b", row))}
+            exact = [n for n, at in starts.items() if at == column]
+            near = [s["n"] for s in here if starts.get(s["n"], -99) - 16 <= column <= starts.get(s["n"], -99) + 24 + s["b"] - s["a"]]
+            drop |= set((exact or near) if attempt < 6 and (exact or near) else [s["n"] for s in here])
+        else:
+            # Too much for Swift in one go, or it can't say where. Take out part of what is in the same function, the unclear kinds first.
+            rows = (ROOT / file).read_text().splitlines()
+            first = next((i for i in range(line, -1, -1) if re.match(r"    (@\w+ |\w+ )*(var|func|init)\b.*\{$", rows[i])), 0)
+            last = next((i for i in range(line + 1, len(rows)) if rows[i].startswith("    }") and len(rows[i]) == 5), len(rows))
+            inside = [s for s in found if s["file"] == file and first <= s["line"] <= last]
+            unclear = [s for s in inside if hand(s) == "brk" and s["kind"] not in ("line", "step", "one line")]
+            drop |= {s["n"] for s in (unclear[attempt % 2::2] or unclear or inside[attempt % 3::3] or inside)}
+    return drop
+
+
 def compiling(found):
     """Leaves out the breaks that Swift doesn't accept, until the rest builds."""
     sdk = subprocess.run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
@@ -283,42 +334,23 @@ def compiling(found):
     for attempt in range(40):
         began = time.time()
         write(found)
-        if time.time() - start > 30 * 60:
-            sys.exit("Building takes too long.")
+        if time.time() - start > 35 * 60:
+            sys.exit("Building takes too long. The next run goes on with out/unfit.txt in scripts/break_app.")
         files = [str(p) for d in ("App", "Shared") for p in sorted((COPY / d).rglob("*.swift"))]
         done = subprocess.run(["xcrun", "swiftc", "-typecheck", "-sdk", sdk, "-target", "arm64-apple-ios18.0-simulator", "-swift-version", "5", "-D", "DEBUG", "-module-name", "Cyclamen",
                                "-continue-building-after-errors", "-Xfrontend", "-solver-expression-time-threshold=8", "-j", "4", *files], capture_output=True, text=True)
-        errors = set()
-        for m in re.finditer(r"^/.*?broken/(\S+?\.swift):(\d+):(\d+): error: (.*)", done.stderr, re.M):
-            errors.add((m[1], int(m[2]) - 1, int(m[3]) - 1, m[4]))
+        errors = complaints(done.stderr)
         if not errors:
             if done.returncode:
                 print(done.stderr[-3000:])
                 sys.exit("The copy does not build, and no line says why.")
             return found
-        drop = set()
-        for file, line, column, why in errors:
-            here = [s for s in found if s["file"] == file and s["line"] == line]
-            if here and "reasonable time" not in why:
-                # The one Swift points at, or the ones around that place, or all of the line once pointing didn't help.
-                row = (COPY / file).read_text().splitlines()[line]
-                starts = {s["n"]: m.start() for s in here if (m := re.search(rf"\.?brk\w*\({s['n']}\b", row))}
-                exact = [n for n, at in starts.items() if at == column]
-                near = [s["n"] for s in here if starts.get(s["n"], -99) - 16 <= column <= starts.get(s["n"], -99) + 24 + s["b"] - s["a"]]
-                drop |= set((exact or near) if attempt < 6 and (exact or near) else [s["n"] for s in here])
-            else:
-                # Too much for Swift in one go, or it can't say where. Take out part of what is in the same function, the unclear kinds first.
-                rows = (ROOT / file).read_text().splitlines()
-                first = next((i for i in range(line, -1, -1) if re.match(r"    (@\w+ |\w+ )*(var|func|init)\b.*\{$", rows[i])), 0)
-                last = next((i for i in range(line + 1, len(rows)) if rows[i].startswith("    }") and len(rows[i]) == 5), len(rows))
-                inside = [s for s in found if s["file"] == file and first <= s["line"] <= last]
-                unclear = [s for s in inside if hand(s) == "brk" and s["kind"] not in ("line", "step", "one line")]
-                drop |= {s["n"] for s in (unclear[attempt % 2::2] or unclear or inside[attempt % 3::3] or inside)}
+        drop = culprits(errors, found, attempt)
         if not drop:
             print(*sorted(errors)[:20], sep="\n")
             sys.exit("Errors that no break explains.")
         print(f"Try {attempt + 1}, {time.time() - began:.0f} s: {len(errors)} errors, {len(drop)} breaks left out", *[f"  {e[0]}:{e[1] + 1} {e[3][:110]}" for e in sorted(errors)[:4]], sep="\n", flush=True)
-        found = [s for s in found if s["n"] not in drop]
+        found = leave_out(found, drop)
     sys.exit("It still does not build.")
 
 
@@ -370,7 +402,6 @@ def main():
         found = [s for s in found if Path(s["file"]).name in DEEP]
     found = compiling(found)
     print(f"{len(found)} breaks in the copy", flush=True)
-    names = {s["n"]: s for s in found}
     work = OUT / "breaks"
     work.mkdir(exist_ok=True)
 
@@ -401,9 +432,21 @@ def main():
                     return "quiet"
             return process.returncode
 
-    if xcodebuild("breaks-build.log", "build-for-testing"):
-        print(*[r for r in (OUT / "breaks-build.log").read_text(errors="replace").splitlines() if "error:" in r][:20], sep="\n")
+    for attempt in range(6):
+        (OUT / "breaks-build.log").unlink(missing_ok=True)
+        if not xcodebuild("breaks-build.log", "build-for-testing"):
+            break
+        # Some mistakes only show up in a whole build.
+        errors = complaints((OUT / "breaks-build.log").read_text(errors="replace"))
+        print(*sorted(errors)[:20], sep="\n", flush=True)
+        drop = culprits(errors, found, attempt)
+        if not drop:
+            sys.exit("The copy did not build.")
+        found = leave_out(found, drop)
+        write(found)
+    else:
         sys.exit("The copy did not build.")
+    names = {s["n"]: s for s in found}
     if deep:
         sys.exit(slowly(found[part - 1::of], xcodebuild))
     print("Built. First without a break.", flush=True)
@@ -415,7 +458,7 @@ def main():
     todo = [n for n in sorted(names) if n in seen][part - 1::of]
     results, began = {}, time.time()
     (work / "results.txt").write_text("")
-    while todo and time.time() - began < 50 * 60:
+    while todo and time.time() - BEGAN < 66 * 60:
         (work / "todo.json").write_text(json.dumps(todo))
         xcodebuild("breaks-each.log", "test-without-building", "-only-testing:CyclamenTests/BreakTests/testEachBreak", quiet=150)
         rows = (work / "results.txt").read_text().splitlines()

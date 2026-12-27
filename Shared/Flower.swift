@@ -13,6 +13,8 @@ struct Flower: View {
     var oneColor = false
     var colors = PetalColor.cyclamen
 
+    private struct Look: Hashable { let petals: [Part], today: Int?, colors: PetalColor, oneColor: Bool }
+
     static func whole(_ colors: PetalColor) -> Flower {
         var flower = plain
         flower.colors = colors
@@ -53,6 +55,8 @@ struct Flower: View {
                 petal.stroke(path, with: .color(Color(red: 70 / 255, green: 0, blue: 40 / 255, opacity: 0.28)), lineWidth: side * 0.0022)
             }
         }
+        // Once in a while a Canvas kept the petals of the day before while the number in the middle was already new. As a new one it can't.
+        .id(Look(petals: petals, today: today, colors: colors, oneColor: oneColor))
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
     }
