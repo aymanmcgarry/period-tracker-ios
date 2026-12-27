@@ -205,7 +205,7 @@ def sites():
             if code.strip().startswith(("#endif", "#else")):
                 testing = False
                 continue
-            if testing or not code.strip() or "#available" in code or re.match(r"\s*(@?\w+ )*(static let|import|case [\w, ()]*$|@Environment|@State|@Entry|enum |struct )", code):
+            if testing or not code.strip() or "#available" in code or re.match(r"\s*(@?\w+ )*(static let|typealias|import|case [\w, ()]*$|@Environment|@State|@Entry|enum |struct )", code):
                 continue
             declared = re.match(r"\s*(@\w+ |private\(set\) |\w+ )*(func |init\(|var \w+: )", code)
             if declared:
