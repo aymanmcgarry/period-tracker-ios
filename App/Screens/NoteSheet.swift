@@ -6,11 +6,16 @@ struct NoteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var size
     let day: Day
-    @State private var note: DayNote
+    /// What was changed here and not saved yet.
+    @State private var edited: DayNote?
 
-    init(day: Day, note: DayNote?) {
-        self.day = day
-        _note = State(initialValue: note ?? DayNote(day: day))
+    /// Starts from what is saved for that day, wherever this was opened.
+    private var note: DayNote { edited ?? model.journal.note(on: day) ?? DayNote(day: day) }
+
+    private func change(_ edit: (inout DayNote) -> Void) {
+        var new = note
+        edit(&new)
+        edited = new
     }
 
     var body: some View {
@@ -19,7 +24,7 @@ struct NoteSheet: View {
                 heading("Flow")
                 grid(3) {
                     ForEach(DayNote.Flow.allCases, id: \.self) { flow in
-                        choice(flow.name, on: note.flow == flow) { note.flow = note.flow == flow ? nil : flow }
+                        choice(flow.name, on: note.flow == flow) { change { $0.flow = $0.flow == flow ? nil : flow } }
                     }
                 }
                 .padding(.bottom, 8)
@@ -27,7 +32,7 @@ struct NoteSheet: View {
             heading("Symptoms")
             grid(2) {
                 ForEach(DayNote.Symptom.allCases, id: \.self) { symptom in
-                    choice(symptom.name, on: note.symptoms.contains(symptom)) { note.symptoms.formSymmetricDifference([symptom]) }
+                    choice(symptom.name, on: note.symptoms.contains(symptom)) { change { $0.symptoms.formSymmetricDifference([symptom]) } }
                 }
             }
             Text("Kept on this iPhone, never in Apple Health or a widget.").font(.text(14.5, .medium, .footnote)).foregroundStyle(Theme.soft).padding(.vertical, 6)

@@ -4,7 +4,8 @@ import Foundation
 /// Starting points for tests and pictures. Not part of the App Store version.
 @MainActor
 enum Demo {
-    private static let arguments = ProcessInfo.processInfo.arguments
+    /// Tests that run inside the app put their own here.
+    static var arguments = ProcessInfo.processInfo.arguments
     private static func value(_ name: String) -> String? {
         arguments.firstIndex(of: name).flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
     }
@@ -17,6 +18,8 @@ enum Demo {
     private static var hasEndedPlan: Bool { arguments.contains("-plan-ended") }
     /// Like a new iPhone that Apple has not told about a purchase yet, so only Restore can find it.
     static var hearsNoNews: Bool { arguments.contains("-no-news") }
+    /// `-price $4.99` shows the price page without asking the App Store.
+    static var price: String? { value("-price") }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }
     /// Otherwise Apple's passcode page covers the app's own locked screen.
     static var staysLocked: Bool { arguments.contains("-stay-locked") }
@@ -32,9 +35,11 @@ enum Demo {
         saved.settings.reminderOn = arguments.contains("-reminder")
         saved.settings.healthOn = arguments.contains("-health")
         saved.settings.locked = arguments.contains("-lock")
-        if arguments.contains("-paid") { saved.plan = Plan(until: .now + 30 * 86_400) }
+        // `-until 2040-01-26` keeps the words about the plan the same on every day a test runs.
+        let until = value("-until").flatMap(Day.init(text:))?.date() ?? .now + 30 * 86_400
+        if arguments.contains("-paid") { saved.plan = Plan(until: until) }
         // Cancelled, and still on until its last day.
-        if arguments.contains("-cancelled") { saved.plan = Plan(until: .now + 30 * 86_400, renews: false) }
+        if arguments.contains("-cancelled") { saved.plan = Plan(until: until, renews: false) }
         if hasEndedPlan { saved.plan = Plan(until: .now - 86_400, renews: false) }
         saved.settings.petals = value("-petals").flatMap(PetalColor.init(rawValue:))
         saved.journal.usualLength = 28

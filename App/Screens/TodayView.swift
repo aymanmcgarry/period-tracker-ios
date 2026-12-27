@@ -77,7 +77,7 @@ struct TodayView: View {
                 case .ended(let period): EndedSheet(period: period).onAppear { justEnded = true }
                 case .fix(let period): EditSheet(period: period)
                 case .first: AddPeriodSheet()
-                case .note: NoteSheet(day: model.today, note: model.journal.note(on: model.today))
+                case .note: NoteSheet(day: model.today)
                 }
             }
             .sheetLook(large: sheet == .first, height: sheet == .note ? 610 : 440)

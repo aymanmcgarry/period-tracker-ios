@@ -46,7 +46,10 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(state.line, "16 days to go")
         XCTAssertEqual(state.next, "about January 9")
         XCTAssertNil(state.link)
-        XCTAssertFalse(state.oneColor)
+        XCTAssertEqual(state.title, "Day 13")
+        XCTAssertEqual(WidgetState().title, "Cyclamen")
+        XCTAssertFalse(state.oneColor || state.tinted(false).oneColor)
+        XCTAssertTrue(state.tinted(true).oneColor)
     }
 
     /// iPhone changes a widget by itself for two weeks, so the plan has to end there without the app being opened.

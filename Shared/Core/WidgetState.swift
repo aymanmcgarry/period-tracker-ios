@@ -14,11 +14,20 @@ struct WidgetState {
     }()
 
     var day: Int? { paid && estimate?.moment != .longAgo ? estimate?.cycleDay : nil }
+    /// "Day 13", the same on every widget.
+    var title: String { day.map { say("Day {0}", $0) } ?? "Cyclamen" }
     /// Widgets never sell anything. Tapping one without a plan explains it inside the app.
     var line: String { paid ? estimate.map(Words.quiet) ?? say("Open the app") : say("Open the app") }
     /// "about January 9", under the day on the wider widget.
     var next: String? { day == nil ? nil : estimate?.nextPeriod.map { say("about {0}", Words.long($0)) } }
     var link: URL? { paid ? nil : URL(string: "cyclamen://widgets") }
+
+    /// The same day for an iPhone that paints widgets in one color.
+    func tinted(_ on: Bool) -> WidgetState {
+        var state = self
+        state.oneColor = on
+        return state
+    }
 }
 
 extension WidgetState {

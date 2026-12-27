@@ -6,7 +6,9 @@
 Pictures and logs go to out/. Test purchases always work on iOS 26.2 and older. Newer simulators answer only at times, and are skipped when they do not.
 """
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -74,6 +76,9 @@ PLANS = {
     # The calendar hung once. "scrollold" does the same with the calendar from before the fix, and writes down where it hangs.
     "scroll": [("iPhone 17", "26.2", [[UI + "ScrollTests", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
     "scrollold": [("iPhone 17", "26.2", [[UI + "ScrollTests"]])],
+    # Every page next to its kept picture. "record" makes new pictures, which someone has to look at before they are kept.
+    "pictures": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
+    "record": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -122,7 +127,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-store\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-store\0", b"-price\0", b"-until\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
@@ -135,6 +140,9 @@ def customer_build():
 
 OUT.mkdir(exist_ok=True)
 plan = sys.argv[1]
+if plan == "record":
+    # Xcode hands this to the test without the first part of its name.
+    os.environ["TEST_RUNNER_RECORD"] = "1"
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
@@ -207,6 +215,8 @@ for model, version, runs in PLANS[plan]:
             if film.stat().st_size > 40_000_000:
                 film.unlink()
     sim("shutdown", device)
+if plan == "record":
+    shutil.copytree("pictures", OUT / "pictures", dirs_exist_ok=True)
 if plan == "main":
     failed += customer_build()
 if plan == "faults":

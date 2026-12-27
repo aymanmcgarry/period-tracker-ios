@@ -102,7 +102,7 @@ struct EditSheet: View {
     }
 
     var body: some View {
-        if showsNote, let tapped { NoteSheet(day: tapped, note: model.journal.note(on: tapped)) } else { dates }
+        if showsNote, let tapped { NoteSheet(day: tapped) } else { dates }
     }
 
     private var dates: some View {
@@ -159,7 +159,7 @@ struct AddPeriodSheet: View {
     }
 
     var body: some View {
-        if showsNote, let tapped { NoteSheet(day: tapped, note: model.journal.note(on: tapped)) } else { picker }
+        if showsNote, let tapped { NoteSheet(day: tapped) } else { picker }
     }
 
     private var picker: some View {

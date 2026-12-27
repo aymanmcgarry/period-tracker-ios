@@ -36,13 +36,8 @@ private struct DayWidgetView: View {
     let state: WidgetState
 
     var body: some View {
-        let state = WidgetState(estimate: state.estimate, paid: state.paid, petals: state.petals, oneColor: mode != .fullColor)
-        switch family {
-        case .systemMedium: MediumFace(state: state).containerBackground(Theme.pink, for: .widget)
-        case .accessoryCircular: RoundFace(state: state).containerBackground(.clear, for: .widget)
-        case .accessoryRectangular: LineFace(state: state).containerBackground(.clear, for: .widget)
-        default: SmallFace(state: state).containerBackground(Theme.magenta, for: .widget)
-        }
+        let face = DayFace(family: family, state: state.tinted(mode != .fullColor))
+        face.containerBackground(face.fill, for: .widget)
     }
 }
 

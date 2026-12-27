@@ -39,6 +39,9 @@ final class Unlock {
     }
 
     func fetchPrice() async {
+        #if DEBUG
+        if let price = Demo.price { status = .ready(price: price); return }
+        #endif
         if item == nil {
             status = .loading
             item = try? await Product.products(for: [Self.productID]).first
