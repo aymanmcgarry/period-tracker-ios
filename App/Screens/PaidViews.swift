@@ -265,7 +265,7 @@ struct PatternsView: View {
 
     private func stat(_ number: String, _ name: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(number).font(.title(30)).tight(-0.9).foregroundStyle(Theme.accent)
+            Text(number).font(.title(30)).tight(-0.9).foregroundStyle(Theme.accent).lineLimit(1).minimumScaleFactor(0.5)
             Text(say(name)).font(.text(14.5, .semibold, .subheadline)).foregroundStyle(Theme.soft)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.card, in: .rect(cornerRadius: 22))

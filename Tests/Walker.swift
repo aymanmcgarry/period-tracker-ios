@@ -82,7 +82,8 @@ final class Walker {
 
     /// Taps what VoiceOver calls `label`, and looks.
     func tap(_ label: String, _ name: String? = nil) async throws {
-        try await settle()
+        // After a look nothing moves any more.
+        if steps.isEmpty { try await settle() }
         if let alert = front as? UIAlertController {
             guard let action = alert.actions.first(where: { $0.title == label }) else { throw Missing(description: "No \(label) in the question \(alert.title ?? "")") }
             typealias Handler = @convention(block) (UIAlertAction) -> Void
@@ -97,11 +98,19 @@ final class Walker {
 
     /// Picks another date or time in Apple's own button.
     func pick(_ index: Int, _ date: Date, _ name: String) async throws {
-        try await settle()
+        if steps.isEmpty { try await settle() }
         let pickers = front.view.every(UIDatePicker.self)
         guard index < pickers.count else { throw Missing(description: "There are \(pickers.count) date pickers") }
         pickers[index].date = date
         pickers[index].sendActions(for: .valueChanged)
+        try await look(name)
+    }
+
+    /// Apple's plus and minus.
+    func turn(_ by: Double, _ name: String) async throws {
+        guard let stepper = front.view.every(UIStepper.self).first else { throw Missing(description: "No plus and minus") }
+        stepper.value += by
+        stepper.sendActions(for: .valueChanged)
         try await look(name)
     }
 

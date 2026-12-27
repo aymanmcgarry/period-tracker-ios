@@ -315,7 +315,11 @@ enum Walks {
         Walk(name: "calendar-look-ahead", height: long, page: calendar()) { try await $0.tap("February and later, See the next 12 months, Look ahead") },
         Walk(name: "calendar-year", arguments: paid, height: long, page: calendar()) { try await $0.tap("Next 12 months") },
         Walk(name: "calendar-older", height: long, page: calendar()) { try await $0.tap("Add older periods") },
-        Walk(name: "calendar-many", arguments: "-demo many", page: calendar()),
+        Walk(name: "calendar-many", arguments: "-demo many", page: calendar()) {
+            // It takes a moment to find this month among 480.
+            try await Task.sleep(for: .seconds(2.5))
+            try await $0.look("Opened")
+        },
         Walk(name: "calendar-empty", height: 1200, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: calendar()),
         Walk(name: "calendar-health-on", arguments: "-demo five -health", height: long, page: calendar()),
         Walk(name: "older", page: page(OlderView())) {
@@ -439,8 +443,8 @@ enum Walks {
         Walk(name: "settings-ended", arguments: ended, height: whole, page: page(SettingsView())),
         Walk(name: "settings-one", arguments: "-demo one", height: whole, page: page(SettingsView())) {
             try await $0.look("Opened")
-            try await $0.tap("Usual cycle length, 28 days, Increment")
-            try await $0.tap("Usual cycle length, 29 days, Decrement")
+            try await $0.turn(1, "One more")
+            try await $0.turn(-1, "One less")
         },
         Walk(name: "settings-germany", height: whole, prepare: Walk.Change { $0.noteStore("DEU") }, page: page(SettingsView())),
         Walk(name: "settings-empty", height: whole, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(SettingsView())),
