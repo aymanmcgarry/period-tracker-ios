@@ -118,7 +118,8 @@ def arguments(code):
                 continue
             if name in LAYOUT_CALLS - {"opacity"} or label and label[1] in LAYOUT and not value.startswith("Theme"):
                 continue
-            if re.search(r" (\?\?|&&|\|\|) |\bin\b| \? ", value) and re.match(r"try|await", value):
+            # Sizes are looks. A choice is broken where it is made.
+            if re.search(r"space\.size|\bside\b|\bwidth\b|\bheight\b| \? ", value) or value in ("set", "nil", "self", "context") or " as " in value:
                 continue
             yield a, b
 
@@ -133,13 +134,14 @@ def assigned(code):
                 break
             depth += (code[i] in OPEN) - (code[i] in CLOSE)
         a, b = trimmed(code, m.end(), end)
-        if a < b and depth == 0 and not re.match(r"try|await|if |switch |\.|\{", code[a:b]) and not code[a:b].endswith("{") and not re.search(r"\bcase\b", code[:m.start()]):
+        if a < b and depth == 0 and not re.match(r"nil$|try|await|if |switch |\.|\{", code[a:b]) and not code[a:b].endswith("{") and not re.search(r"\bcase\b", code[:m.start()]):
             yield a, b
 
 
 def numbers(code):
     for m in re.finditer(r"(?<= [+\-] )\d+(?![\w.x*])|(?<=\.\.\.)\d+(?![\w.])|(?<=\.\.<)\d+(?![\w.])|(?<= [<>] )\d+(?![\w.])|(?<=[<>]= )\d+(?![\w.])", code):
-        yield m.start(), m.end()
+        if not re.search(r"space\.size|\bside\b|\bwidth\b|\bheight\b|\bLayout\b|\.position\(|p\.add", code):
+            yield m.start(), m.end()
 
 
 def statement(code, before, after):
@@ -203,7 +205,7 @@ def sites():
             if code.strip().startswith(("#endif", "#else")):
                 testing = False
                 continue
-            if testing or not code.strip() or re.match(r"\s*(@?\w+ )*(static let|import|case [\w, ()]*$|@Environment|@State|@Entry|enum |struct )", code):
+            if testing or not code.strip() or "#available" in code or re.match(r"\s*(@?\w+ )*(static let|import|case [\w, ()]*$|@Environment|@State|@Entry|enum |struct )", code):
                 continue
             declared = re.match(r"\s*(@\w+ |private\(set\) |\w+ )*(func |init\(|var \w+: )", code)
             if declared:
@@ -228,6 +230,19 @@ def sites():
     return found
 
 
+def hand(site):
+    """Which of the `brk` functions fits. Swift needs far less time when it doesn't have to find out the kind by itself."""
+    words = mask(site["text"])
+    if site["kind"] in ("condition", "choice") or re.fullmatch(r"true|false|!\S+", words) or re.search(r" (==|!=|&&|\|\||<=?|>=?) ", words) and "(" not in words and "??" not in words:
+        return "brkBool"
+    if re.fullmatch(r"Theme\.\w+|Color\([^()]*\)", words):
+        return "brkColor"
+    whole = re.match(r"(Words\.(short|medium|long|full|dated|weekday|month|shortMonth|monthAndYear|atStart|range|days|quiet)|say|digits)\(", words)
+    if whole and closing(words, whole.end() - 1) == len(words) - 1:
+        return "brkString"
+    return "brk"
+
+
 def write(found):
     """Puts every site that is still in use into the copy."""
     by_file = {}
@@ -243,9 +258,9 @@ def write(found):
             for s in here:
                 size = s["b"] - s["a"]
                 if s["kind"] == "one line":
-                    pieces.append((s["a"], 1, 0, f".brkLimit({s['n']})"))
+                    pieces.append((s["a"], -1, 0, f".brkLimit({s['n']})"))
                     continue
-                start, end = (f"if brk({s['n']}, true) {{ ", " }") if s["kind"] in ("line", "step") else (f"brk({s['n']}, ", ")")
+                start, end = (f"if brkBool({s['n']}, true) {{ ", " }") if s["kind"] in ("line", "step") else (f"{hand(s)}({s['n']}, ", ")")
                 pieces += [(s["a"], 2, -size, start), (s["b"], 0, size, end)]
             row = rows[line]
             for place, _, _, words in sorted(pieces, reverse=True):
@@ -264,11 +279,15 @@ def prepare():
 def compiling(found):
     """Leaves out the breaks that Swift doesn't accept, until the rest builds."""
     sdk = subprocess.run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
+    start = time.time()
     for attempt in range(40):
+        began = time.time()
         write(found)
+        if time.time() - start > 30 * 60:
+            sys.exit("Building takes too long.")
         files = [str(p) for d in ("App", "Shared") for p in sorted((COPY / d).rglob("*.swift"))]
         done = subprocess.run(["xcrun", "swiftc", "-typecheck", "-sdk", sdk, "-target", "arm64-apple-ios18.0-simulator", "-swift-version", "5", "-D", "DEBUG", "-module-name", "Cyclamen",
-                               "-continue-building-after-errors", *files], capture_output=True, text=True)
+                               "-continue-building-after-errors", "-Xfrontend", "-solver-expression-time-threshold=8", "-j", "4", *files], capture_output=True, text=True)
         errors = set()
         for m in re.finditer(r"^/.*?broken/(\S+?\.swift):(\d+):(\d+): error: (.*)", done.stderr, re.M):
             errors.add((m[1], int(m[2]) - 1, int(m[3]) - 1, m[4]))
@@ -280,19 +299,25 @@ def compiling(found):
         drop = set()
         for file, line, column, why in errors:
             here = [s for s in found if s["file"] == file and s["line"] == line]
-            if here:
-                # The one closest to where Swift points, or all of the line once pointing didn't help.
-                shifted = (COPY / file).read_text().splitlines()[line]
-                near = [s for s in here if (at := shifted.find(f"({s['n']}, " if s["kind"] != "one line" else f"brkLimit({s['n']})")) >= 0 and at - 16 <= column <= at + 12 + s["b"] - s["a"]]
-                drop |= {s["n"] for s in (near if near and attempt < 8 else here)}
+            if here and "reasonable time" not in why:
+                # The one Swift points at, or the ones around that place, or all of the line once pointing didn't help.
+                row = (COPY / file).read_text().splitlines()[line]
+                starts = {s["n"]: m.start() for s in here if (m := re.search(rf"\.?brk\w*\({s['n']}\b", row))}
+                exact = [n for n, at in starts.items() if at == column]
+                near = [s["n"] for s in here if starts.get(s["n"], -99) - 16 <= column <= starts.get(s["n"], -99) + 24 + s["b"] - s["a"]]
+                drop |= set((exact or near) if attempt < 6 and (exact or near) else [s["n"] for s in here])
             else:
-                # "Too complex", or a closure whose kind is unclear: thin out the nearest lines below and around.
-                after = [s for s in found if s["file"] == file and line - 2 <= s["line"] <= line + 60]
-                drop |= {s["n"] for s in after[attempt % 2::2]} or {s["n"] for s in after}
+                # Too much for Swift in one go, or it can't say where. Take out part of what is in the same function, the unclear kinds first.
+                rows = (ROOT / file).read_text().splitlines()
+                first = next((i for i in range(line, -1, -1) if re.match(r"    (@\w+ |\w+ )*(var|func|init)\b.*\{$", rows[i])), 0)
+                last = next((i for i in range(line + 1, len(rows)) if rows[i].startswith("    }") and len(rows[i]) == 5), len(rows))
+                inside = [s for s in found if s["file"] == file and first <= s["line"] <= last]
+                unclear = [s for s in inside if hand(s) == "brk" and s["kind"] not in ("line", "step", "one line")]
+                drop |= {s["n"] for s in (unclear[attempt % 2::2] or unclear or inside[attempt % 3::3] or inside)}
         if not drop:
             print(*sorted(errors)[:20], sep="\n")
             sys.exit("Errors that no break explains.")
-        print(f"Try {attempt + 1}: {len(errors)} errors, {len(drop)} breaks left out", *[f"  {e[0]}:{e[1] + 1} {e[3][:110]}" for e in sorted(errors)[:4]], sep="\n", flush=True)
+        print(f"Try {attempt + 1}, {time.time() - began:.0f} s: {len(errors)} errors, {len(drop)} breaks left out", *[f"  {e[0]}:{e[1] + 1} {e[3][:110]}" for e in sorted(errors)[:4]], sep="\n", flush=True)
         found = [s for s in found if s["n"] not in drop]
     sys.exit("It still does not build.")
 

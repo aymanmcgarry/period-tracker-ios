@@ -17,6 +17,11 @@ func brk<T: Breakable>(_ number: Int, _ value: T) -> T {
     return Breaks.active == number ? value.broken : value
 }
 
+// The same for what is known to be one kind of thing. Swift gives up on a long page full of the one above.
+func brkBool(_ number: Int, _ value: Bool) -> Bool { brk(number, value) }
+func brkColor(_ number: Int, _ value: Color) -> Color { brk(number, value) }
+func brkString(_ number: Int, _ value: String) -> String { brk(number, value) }
+
 extension View {
     @ViewBuilder func brkLimit(_ number: Int) -> some View {
         let _ = Breaks.note(number)
