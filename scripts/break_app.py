@@ -2,12 +2,14 @@
 """Breaks the screens, the widgets and the purchase code one small piece at a time, and says which breaks no test notices.
 
     python3 scripts/break_app.py list             every break, without a Mac
-    python3 scripts/break_app.py run [part/of]    on a Mac: builds one copy that holds them all, and switches them on one by one
+    python3 scripts/break_app.py run 1/2 <device> on a Mac: builds one copy that holds them all, and switches them on one by one
+    python3 scripts/break_app.py deep 1/1 <device> the same for saving, reminders and purchases, with the slower tests that need the whole app
 
 The app is never changed: everything happens in a copy. Breaks that no test notices land in out/slipped.txt. Each one needs a test,
 unless nobody could see the difference. Those are kept in scripts/break_app/unseen.txt with the reason.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -305,8 +307,32 @@ def unseen():
     return {tuple(row.split(" :: ")[:3]) for row in file.read_text().splitlines() if " :: " in row} if file.exists() else set()
 
 
+DEEP = {"AppModel.swift": ["AppTests"], "Store.swift": ["AppTests"], "Reminder.swift": ["AppTests"], "Unlock.swift": ["UnlockTests"]}
+
+
+def slowly(found, xcodebuild):
+    """One start of the app for each break."""
+    began, slipped, left = time.time(), [], []
+    for s in found:
+        if time.time() - began > 55 * 60:
+            left.append(s)
+            continue
+        (OUT / "deep.log").unlink(missing_ok=True)
+        how = xcodebuild("deep.log", "test-without-building", *[f"-only-testing:CyclamenTests/{t}" for t in DEEP[Path(s["file"]).name]], number=s["n"])
+        # Xcode's own number when a test failed or the app stopped.
+        print(describe(s), "\n        ", "slipped" if how == 0 else f"noticed: {how}", flush=True)
+        if how == 0:
+            slipped.append(s)
+    known = unseen()
+    slipped = [s for s in slipped if (s["file"], s["kind"], s["text"]) not in known]
+    (OUT / "slipped-deep.txt").write_text("\n".join(["Slipped through:", *map(describe, slipped), "", "No time left for:", *map(describe, left)]))
+    print(f"{len(slipped)} of {len(found)} slipped through, {len(left)} not tried yet")
+    return 1 if slipped or left else 0
+
+
 def main():
     found = sites()
+    deep = sys.argv[1:2] == ["deep"]
     if sys.argv[1:] in ([], ["list"]):
         for s in found:
             print(describe(s))
@@ -315,20 +341,30 @@ def main():
     device = sys.argv[3]
     OUT.mkdir(exist_ok=True)
     prepare()
+    if deep:
+        found = [s for s in found if Path(s["file"]).name in DEEP]
     found = compiling(found)
     print(f"{len(found)} breaks in the copy", flush=True)
     names = {s["n"]: s for s in found}
     work = OUT / "breaks"
     work.mkdir(exist_ok=True)
 
-    def xcodebuild(log, *words, quiet=None):
-        """Runs until it is done, or until `quiet` seconds pass without anything new in results.txt."""
+    def xcodebuild(log, *words, quiet=None, number=None):
+        """Runs until it is done, or until `quiet` seconds pass without anything new in results.txt. With a break switched on it stops at the first test that fails."""
         with open(OUT / log, "a") as file:
             process = subprocess.Popen(["xcodebuild", *words, "-project", str(COPY / "Cyclamen.xcodeproj"), "-scheme", "Cyclamen", "-derivedDataPath", "/tmp/broken-dd", "-destination", f"id={device}", "CODE_SIGN_IDENTITY=-"],
-                                       stdout=file, stderr=subprocess.STDOUT, env={**__import__("os").environ, "TEST_RUNNER_BREAK_OUT": str(work)})
+                                       stdout=file, stderr=subprocess.STDOUT, env={**os.environ, "TEST_RUNNER_BREAK_OUT": str(work), **({} if number is None else {"TEST_RUNNER_BREAK": str(number)})})
             last, size = time.time(), 0
             while process.poll() is None:
                 time.sleep(2)
+                if number is not None:
+                    failed = re.search(r"Test Case '-\[\w+\.(\w+ \w+)\]' failed", (OUT / log).read_text(errors="replace"))
+                    if failed or time.time() - last > 700:
+                        process.kill()
+                        process.wait()
+                        subprocess.run(["xcrun", "simctl", "terminate", device, "app.cyclamen.ios"], capture_output=True)
+                        return failed[1] if failed else "it never ended"
+                    continue
                 results = work / "results.txt"
                 new = results.stat().st_size if results.exists() else 0
                 if new != size:
@@ -343,6 +379,8 @@ def main():
     if xcodebuild("breaks-build.log", "build-for-testing"):
         print(*[r for r in (OUT / "breaks-build.log").read_text(errors="replace").splitlines() if "error:" in r][:20], sep="\n")
         sys.exit("The copy did not build.")
+    if deep:
+        sys.exit(slowly(found[part - 1::of], xcodebuild))
     print("Built. First without a break.", flush=True)
     code = xcodebuild("breaks-first.log", "test-without-building", "-only-testing:CyclamenTests/BreakTests/testFirstWithoutABreak")
     print(*[r for r in (OUT / "breaks-first.log").read_text(errors="replace").splitlines() if r.startswith("walk ") or "error:" in r], sep="\n", flush=True)
