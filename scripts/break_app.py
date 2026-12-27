@@ -138,7 +138,7 @@ def assigned(code):
                 break
             depth += (code[i] in OPEN) - (code[i] in CLOSE)
         a, b = trimmed(code, m.end(), end)
-        if a < b and depth == 0 and not re.match(r"nil$|try|await|if |switch |\.|\{", code[a:b]) and not code[a:b].endswith("{") and not re.search(r"\bcase\b", code[:m.start()]):
+        if a < b and depth == 0 and not re.match(r"nil$|State\(|try|await|if |switch |\.|\{", code[a:b]) and not code[a:b].endswith("{") and not re.search(r"\bcase\b", code[:m.start()]):
             yield a, b
 
 
@@ -218,13 +218,18 @@ def sites():
                 if body < 0 or code.rstrip().endswith("{"):
                     continue
                 code = " " * body + code[body:]
-            around = codes[number - 1] if number else "", codes[number + 1] if number + 1 < len(codes) else ""
+            # The lines around it, without comments and without empty ones.
+            around = next((c for c in reversed(codes[:number]) if c.strip()), ""), next((c for c in codes[number + 1:] if c.strip()), "")
+            returns = r"\s*(@?\w+ )*(func .*-> |var \w+: )(?!some View)[^{]*\{"
             spans = {}
             for kind, finder in KINDS:
                 for a, b in finder(code):
                     spans.setdefault((a, b), kind)
             for a, b in statement(code, *around):
                 spans[a, b] = "line"
+            # An answer can't be left out, and neither can the first value of something.
+            answers = declared and re.match(returns, codes[number]) and ";" not in code or re.match(returns + "$", around[0]) and around[1].strip() == "}"
+            spans = {(a, b): kind for (a, b), kind in spans.items() if kind not in ("line", "step") or not (answers or re.match(r"(self\.|_)\w+ = ", code[a:b]) and "init(" in codes[number] + around[0] or re.match(r"_|self\.(\w+) = \1$", code[a:b]))}
             # Two spans that only partly overlap can't both be wrapped.
             for (a, b), kind in sorted(spans.items(), key=lambda s: (s[0][0], -s[0][1])):
                 if not any(c < a < d < b for c, d in spans):
