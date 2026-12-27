@@ -9,7 +9,7 @@ final class BreakTests: XCTestCase {
 
     /// The same walk twice, because a page that never looks the same can't tell anything.
     func testFirstWithoutABreak() async throws {
-        var seen: [String: [Int]] = [:], lines: [String: [[String]]] = [:], times: [String: Double] = [:]
+        var seen: [String: [Int]] = [:], lines: [String: [[String]]] = [:], times: [String: Double] = [:], stuck: [String] = []
         for walk in Walks.all {
             _ = Breaks.takeSeen()
             let began = Date.now
@@ -18,7 +18,7 @@ final class BreakTests: XCTestCase {
             seen[walk.name] = Breaks.takeSeen().sorted()
             let second = await walk.go()
             lines[walk.name] = first.steps.map(\.lines)
-            if let problem = first.problem { print("walk \(walk.name) has a problem: \(problem)") }
+            if let problem = first.problem { print("walk \(walk.name) has a problem: \(problem)"); stuck.append(walk.name) }
             if first.steps.map(\.lines) != second.steps.map(\.lines) { print("walk \(walk.name) says something else the second time") }
             for (index, step) in first.steps.enumerated() {
                 try step.picture.pngData()?.write(to: folder.appendingPathComponent("\(walk.name)-\(index + 1).png"))
@@ -30,6 +30,7 @@ final class BreakTests: XCTestCase {
         }
         try JSONEncoder().encode(seen).write(to: folder.appendingPathComponent("seen.json"))
         try JSONEncoder().encode(lines).write(to: folder.appendingPathComponent("lines.json"))
+        try JSONEncoder().encode(stuck).write(to: folder.appendingPathComponent("stuck.json"))
         try JSONEncoder().encode(times).write(to: folder.appendingPathComponent("times.json"))
     }
 
@@ -37,6 +38,8 @@ final class BreakTests: XCTestCase {
     func testEachBreak() async throws {
         func read<T: Decodable>(_ name: String, _ kind: T.Type) throws -> T { try JSONDecoder().decode(kind, from: Data(contentsOf: folder.appendingPathComponent(name))) }
         let seen = try read("seen.json", [String: [Int]].self), lines = try read("lines.json", [String: [[String]]].self), times = try read("times.json", [String: Double].self)
+        // A walk that doesn't reach its end without a break either says nothing by stopping there.
+        let stuck = try read("stuck.json", [String].self)
         let log = try FileHandle(forWritingTo: folder.appendingPathComponent("results.txt"))
         try log.seekToEnd()
         func write(_ line: String) { try? log.write(contentsOf: Data((line + "\n").utf8)) }
@@ -58,7 +61,7 @@ final class BreakTests: XCTestCase {
                     return true
                 }
                 Breaks.active = -1
-                if noticed == nil, let problem { noticed = "\(walk.name): \(String(describing: problem).prefix(60))" }
+                if noticed == nil, let problem, !stuck.contains(walk.name) { noticed = "\(walk.name): \(String(describing: problem).prefix(60))" }
             }
             write("done \(number) \(noticed.map { "noticed \($0)" } ?? "slipped \(walks.count)")")
         }
