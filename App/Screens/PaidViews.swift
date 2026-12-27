@@ -80,9 +80,10 @@ struct PayView: View {
     private var offer: some View {
         VStack(spacing: 0) {
             if case .ready(let price) = unlock.status {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(price).font(.title(34)).tight(-1)
-                    Text("a month").font(.text(18, .bold))
+                // Beside each other the price broke in two in very large letters.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { priceWords(price) }
+                    VStack(spacing: 0) { priceWords(price) }
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel(say("{0} a month", price))
             }
@@ -97,6 +98,11 @@ struct PayView: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private func priceWords(_ price: String) -> some View {
+        Text(price).font(.title(34)).tight(-1).lineLimit(1).minimumScaleFactor(0.5)
+        Text("a month").font(.text(18, .bold)).lineLimit(1)
     }
 
     @ViewBuilder private var payButton: some View {

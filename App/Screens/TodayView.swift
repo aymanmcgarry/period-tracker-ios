@@ -98,8 +98,8 @@ struct TodayView: View {
             }
             .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
         }
-        .buttonStyle(.plain).padding(.horizontal, 28).accessibilityElement(children: .ignore)
-        .accessibilityLabel(say("Undo")).accessibilityHint(say("Tapped by mistake?")).accessibilityAddTraits(.isButton)
+        .buttonStyle(.plain).padding(.horizontal, 28)
+        .accessibilityLabel(say("Undo")).accessibilityHint(say("Tapped by mistake?"))
     }
 
     @ViewBuilder private var undoWords: some View {

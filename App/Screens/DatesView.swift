@@ -19,7 +19,7 @@ struct DatesView: View {
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
+                    Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.4)
                     Spacer()
                     CircleButton(symbol: "chevron.backward", label: "Month before") { shown = shown.advanced(by: -1) }
                         .disabled(shown <= Month(model.today)).opacity(shown <= Month(model.today) ? 0.35 : 1)

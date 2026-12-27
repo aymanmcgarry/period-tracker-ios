@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 @testable import Cyclamen
 
-/// One way through the app. `whole` pages are drawn taller than any iPhone, so nothing is out of sight.
+/// One way through the app. `whole` and `long` pages are drawn taller than any iPhone, so nothing is out of sight.
 @MainActor
 struct Walk {
     let name: String
@@ -30,7 +30,8 @@ struct Walk {
 
 @MainActor
 enum Walks {
-    static let whole: CGFloat = 1700, long: CGFloat = 3200
+    /// Above about 2,700 a simulator draws nothing but black.
+    static let whole: CGFloat = 1700, long: CGFloat = 2700
     static let all = [setup, today, sheets, calendar, dates, plan, reports, settings, locks, widgets, large].flatMap { $0 }
 
     private static func page(_ view: some View) -> Walk.Page { Walk.Page { _ in AnyView(view) } }
@@ -75,10 +76,14 @@ enum Walks {
         Walk(name: "setup-too-long", arguments: "-fresh") {
             try await $0.tap("Add my last period")
             try await $0.tap("Month before")
-            try await $0.tap("Sunday, November 1")
+            try await $0.tap("Month before", "October")
+            try await $0.tap("Saturday, October 31")
+            try await $0.tap("Month after")
             try await $0.tap("Monday, November 30")
             try await $0.tap("Save", "Too long")
             try await $0.tap("Sunday, November 1", "No problem any more")
+            try await $0.tap("Monday, November 30", "Thirty days are fine")
+            try await $0.tap("Save")
         },
         Walk(name: "setup-germany", arguments: "-fresh -store DEU", prepare: Walk.Change { $0.noteStore("DEU") }) {
             try await $0.tap("Add my last period")
@@ -267,7 +272,11 @@ enum Walks {
 
     static let calendar: [Walk] = [
         Walk(name: "calendar-free", arguments: noted, height: long, page: calendar()),
-        Walk(name: "calendar-paid", arguments: "-demo five -paid -notes", height: 7600, page: calendar()),
+        Walk(name: "calendar-paid", arguments: "-demo five -paid -notes", height: long, page: calendar()) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
+        Walk(name: "calendar-before", arguments: "-demo five -paid -notes", height: long, page: calendar(true)),
         Walk(name: "calendar-ended", arguments: ended, height: long, page: calendar()),
         Walk(name: "calendar-germany", arguments: noted, height: long, prepare: Walk.Change { $0.noteStore("DEU") }, page: calendar()),
         Walk(name: "calendar-gap", arguments: "-demo gap", height: long, page: calendar()) {
@@ -304,7 +313,7 @@ enum Walks {
         },
         Walk(name: "calendar-plan-around", height: long, page: calendar()) { try await $0.tap("Plan around it, Will a trip or a wedding land on your period?") },
         Walk(name: "calendar-look-ahead", height: long, page: calendar()) { try await $0.tap("February and later, See the next 12 months, Look ahead") },
-        Walk(name: "calendar-year", arguments: paid, height: 7600, page: calendar()) { try await $0.tap("Next 12 months") },
+        Walk(name: "calendar-year", arguments: paid, height: long, page: calendar()) { try await $0.tap("Next 12 months") },
         Walk(name: "calendar-older", height: long, page: calendar()) { try await $0.tap("Add older periods") },
         Walk(name: "calendar-many", arguments: "-demo many", page: calendar()),
         Walk(name: "calendar-empty", height: 1200, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: calendar()),
@@ -323,7 +332,7 @@ enum Walks {
             try await $0.tap("Month after")
             try await $0.tap("Friday, January 8")
             try await $0.tap("Sunday, January 10")
-            try await $0.tap("Jan 2 to 4")
+            try await $0.tap("Jan 3 to 5")
             try await $0.tap("Month after", "The price page")
         },
         Walk(name: "dates-paid", arguments: paid, height: 1100, page: page(DatesView(today: Day(2026, 12, 24)))) {
@@ -350,7 +359,7 @@ enum Walks {
             try await $0.tap("Privacy")
         },
         Walk(name: "pay-colors", page: page(PayView(isAboutColors: true) {})),
-        Walk(name: "pay-year-end", arguments: "-demo five -today 2026-12-02", page: page(PayView {})),
+        Walk(name: "pay-late", arguments: "-demo five -today 2027-01-12", page: page(PayView {})),
         Walk(name: "year", arguments: paid, height: 1300, page: page(YearView())),
         Walk(name: "year-usual", arguments: "-demo one -paid", height: 1300, page: page(YearView())),
         Walk(name: "year-empty", arguments: paid, height: 1300, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(YearView())),
@@ -430,17 +439,16 @@ enum Walks {
         Walk(name: "settings-ended", arguments: ended, height: whole, page: page(SettingsView())),
         Walk(name: "settings-one", arguments: "-demo one", height: whole, page: page(SettingsView())) {
             try await $0.look("Opened")
-            try await $0.more("Usual cycle length, 28 days")
-            try await $0.less("Usual cycle length, 29 days")
-            try await $0.less("Usual cycle length, 28 days")
+            try await $0.tap("Usual cycle length, 28 days, Increment")
+            try await $0.tap("Usual cycle length, 29 days, Decrement")
         },
         Walk(name: "settings-germany", height: whole, prepare: Walk.Change { $0.noteStore("DEU") }, page: page(SettingsView())),
         Walk(name: "settings-empty", height: whole, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(SettingsView())),
         Walk(name: "settings-lock", arguments: "-demo five -unlock", height: whole, page: page(SettingsView())) {
-            try await $0.tap("Lock with passcode")
-            try await $0.tap("Lock with passcode", "Off again")
+            try await $0.tap("Lock with Face ID")
+            try await $0.tap("Lock with Face ID", "Off again")
         },
-        Walk(name: "settings-no-lock", arguments: "-demo five -stay-locked", height: whole, page: page(SettingsView())) { try await $0.tap("Lock with passcode", "Refused") },
+        Walk(name: "settings-no-lock", arguments: "-demo five -stay-locked", height: whole, page: page(SettingsView())) { try await $0.tap("Lock with Face ID", "Refused") },
         Walk(name: "settings-how", height: whole, page: page(SettingsView())) { try await $0.tap("How estimates work") },
         Walk(name: "settings-privacy", height: whole, page: page(SettingsView())) { try await $0.tap("Privacy") },
         Walk(name: "settings-older", height: whole, page: page(SettingsView())) { try await $0.tap("Add older periods, From Health, by hand or a saved copy") },
@@ -495,7 +503,7 @@ enum Walks {
     private static let largest = UIContentSizeCategory.accessibilityExtraExtraExtraLarge
     static let large: [Walk] = [
         Walk(name: "large-setup", arguments: "-fresh", letters: largest) { try await $0.tap("Add my last period") },
-        Walk(name: "large-today", height: 1500, letters: largest) {
+        Walk(name: "large-today", height: 1800, letters: largest) {
             try await $0.look("Opened")
             try await $0.tap("My period started")
             try await $0.tap("Other, Pick")
@@ -506,16 +514,31 @@ enum Walks {
             try await $0.tap("Change dates")
         },
         Walk(name: "large-note", height: 1700, letters: largest, page: page(NoteSheet(day: Day(2026, 12, 14)))),
-        Walk(name: "large-calendar", arguments: "-demo gap", height: 5200, letters: largest, page: calendar()),
+        Walk(name: "large-calendar", arguments: "-demo gap", height: long, letters: largest, page: calendar()) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
         Walk(name: "large-dates", height: 2400, letters: largest, page: page(DatesView(today: Day(2026, 12, 24)))) { try await $0.tap("Monday, December 28") },
-        Walk(name: "large-pay", height: 1900, letters: largest, page: page(PayView {})),
+        Walk(name: "large-pay", height: 2300, letters: largest, page: page(PayView {})),
         Walk(name: "large-year", arguments: paid, height: 1900, letters: largest, page: page(YearView())),
-        Walk(name: "large-patterns", arguments: "-demo five -paid -notes", height: 3200, letters: largest, page: page(PatternsView())),
+        Walk(name: "large-patterns", arguments: "-demo five -paid -notes", height: long, letters: largest, page: page(PatternsView())) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
         Walk(name: "large-colors", height: 1500, letters: largest, page: page(ColorsView())),
         Walk(name: "large-doctor", arguments: noted, height: 1700, letters: largest, page: page(DoctorView())),
-        Walk(name: "large-settings", arguments: "-demo five -reminder", height: 5200, letters: largest, page: page(SettingsView())),
-        Walk(name: "large-how", height: 3600, letters: largest, page: page(HowView())),
-        Walk(name: "large-privacy", height: 3600, letters: largest, page: page(PrivacyView())),
+        Walk(name: "large-settings", arguments: "-demo five -reminder", height: long, letters: largest, page: page(SettingsView())) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
+        Walk(name: "large-how", height: long, letters: largest, page: page(HowView())) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
+        Walk(name: "large-privacy", height: long, letters: largest, page: page(PrivacyView())) {
+            try await $0.look("Opened")
+            try await $0.end()
+        },
         Walk(name: "large-offer", height: 1900, letters: largest, page: page(ReminderOffer())),
         Walk(name: "dark-calendar", arguments: noted, height: long, dark: true, page: calendar()),
         Walk(name: "dark-patterns", arguments: "-demo five -paid", height: 1300, dark: true, page: page(PatternsView())),

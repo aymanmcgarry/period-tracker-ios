@@ -154,7 +154,7 @@ struct PeriodPicker: View {
         // A little closer together on the smallest screens, or the button covers the foot of the last line.
         VStack(alignment: .leading, spacing: isShort ? 8 : 12) {
             HStack {
-                Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink)
+                Text(Words.atStart(Words.monthAndYear(shown))).font(.title(20, .headline)).tight(-0.4).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.4)
                 Spacer()
                 CircleButton(symbol: "chevron.backward", label: "Month before") { shown = shown.advanced(by: -1) }
                 CircleButton(symbol: "chevron.forward", label: "Month after") { shown = shown.advanced(by: 1) }

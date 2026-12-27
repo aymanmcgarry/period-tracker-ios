@@ -50,8 +50,12 @@ final class Walker {
         window.traitOverrides.preferredContentSizeCategory = letters
         window.overrideUserInterfaceStyle = dark ? .dark : .light
         window.rootViewController = UIHostingController(rootView: Root(place: place, content: page(model)).environment(model).environment(unlock).environment(lock))
-        window.isHidden = false
         waiting = { [weak self] in self?.reminder = $0 }
+        model.updateReminder()
+        window.isHidden = false
+        // The app does this at opening.
+        let unlock = unlock
+        Task { await unlock.fetchPrice() }
     }
 
     private struct Root: View {
@@ -101,6 +105,14 @@ final class Walker {
         try await look(name)
     }
 
+    /// To the end of a page that is longer than the window.
+    func end(_ name: String = "The end") async throws {
+        try await settle()
+        guard let page = front.view.every(UIScrollView.self).max(by: { $0.contentSize.height < $1.contentSize.height }) else { throw Missing(description: "Nothing scrolls") }
+        page.setContentOffset(CGPoint(x: 0, y: max(0, page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height)), animated: false)
+        try await look(name)
+    }
+
     func more(_ label: String) async throws { try element(label).accessibilityIncrement(); try await look("\(label) up") }
     func less(_ label: String) async throws { try element(label).accessibilityDecrement(); try await look("\(label) down") }
 
@@ -143,7 +155,7 @@ final class Walker {
                 return ([element.accessibilityLabel ?? ""] + more.compactMap { $0 }).joined(separator: " | ")
             }
         }
-        all.append("Page: \(type(of: front)) \(depth)")
+        all.append("Pages open: \(depth)")
         // The plan's end is kept as a moment, which is in another place on Macs in another time zone.
         var saved = model.saved
         let plan = saved.plan.map { "\($0.isOn(at: .now) ? "on" : "ended") \($0.renews)" } ?? "none"
@@ -184,6 +196,7 @@ final class Walker {
             if let last, last.differences(from: now) == 0 { return }
             last = now
         }
+        print("never still: \(steps.last?.name ?? "the first page")")
     }
 
     /// VoiceOver's words are only there when something asks for them. This is the switch Xcode's own robots use.
@@ -195,7 +208,7 @@ final class Walker {
 }
 
 private extension UIView {
-    func every<T: UIView>(_ kind: T.Type) -> [T] { (self as? T).map { [$0] } ?? subviews.flatMap { $0.every(kind) } }
+    func every<T: UIView>(_ kind: T.Type) -> [T] { ((self as? T).map { [$0] } ?? []) + subviews.flatMap { $0.every(kind) } }
 }
 
 /// A picture as plain numbers, to compare with another one.
@@ -220,8 +233,11 @@ struct Pixels {
             other.bytes.withUnsafeBufferPointer { b in
                 if memcmp(a.baseAddress!, b.baseAddress!, a.count) == 0 { return 0 }
                 var count = 0
-                for spot in stride(from: 0, to: a.count, by: 4) {
-                    if abs(Int(a[spot]) - Int(b[spot])) > 24 || abs(Int(a[spot + 1]) - Int(b[spot + 1])) > 24 || abs(Int(a[spot + 2]) - Int(b[spot + 2])) > 24 { count += 1 }
+                let row = width * 4
+                for start in stride(from: 0, to: a.count, by: row) where memcmp(a.baseAddress! + start, b.baseAddress! + start, row) != 0 {
+                    for spot in stride(from: start, to: start + row, by: 4) {
+                        if abs(Int(a[spot]) - Int(b[spot])) > 24 || abs(Int(a[spot + 1]) - Int(b[spot + 1])) > 24 || abs(Int(a[spot + 2]) - Int(b[spot + 2])) > 24 { count += 1 }
+                    }
                 }
                 return count
             }
