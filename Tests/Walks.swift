@@ -10,13 +10,16 @@ struct Walk {
     var height: CGFloat = 874
     var letters = UIContentSizeCategory.large
     var dark = false
-    var prepare: (AppModel) -> Void = { _ in }
-    var page: (AppModel) -> AnyView = { _ in AnyView(RootView()) }
+    /// Not plain closures, or Swift takes the steps after the brackets for one of these.
+    struct Change { let make: (AppModel) -> Void }
+    struct Page { let make: (AppModel) -> AnyView }
+    var prepare = Change { _ in }
+    var page = Page { _ in AnyView(RootView()) }
     var steps: (Walker) async throws -> Void = { try await $0.look("Opened") }
 
     func go(_ goesOn: @escaping (Walker.Step) -> Bool = { _ in true }) async -> (steps: [Walker.Step], problem: Error?) {
         do {
-            let walker = try Walker(arguments, height: height, letters: letters, dark: dark, prepare: prepare, page: page)
+            let walker = try Walker(arguments, height: height, letters: letters, dark: dark, prepare: prepare.make, page: page.make)
             walker.goesOn = goesOn
             defer { walker.leave() }
             do { try await steps(walker) } catch is Walker.Stopped {} catch { return (walker.steps, error) }
@@ -30,7 +33,7 @@ enum Walks {
     static let whole: CGFloat = 1700, long: CGFloat = 3200
     static let all = [setup, today, sheets, calendar, dates, plan, reports, settings, locks, widgets, large].flatMap { $0 }
 
-    private static func page(_ view: some View) -> (AppModel) -> AnyView { { _ in AnyView(view) } }
+    private static func page(_ view: some View) -> Walk.Page { Walk.Page { _ in AnyView(view) } }
     private static let noted = "-demo five -notes", paid = "-demo five -paid", ended = "-demo five -plan-ended -petals iris -notes"
 
     // MARK: Setup
@@ -77,18 +80,18 @@ enum Walks {
             try await $0.tap("Save", "Too long")
             try await $0.tap("Sunday, November 1", "No problem any more")
         },
-        Walk(name: "setup-germany", arguments: "-fresh -store DEU", prepare: { $0.noteStore("DEU") }) {
+        Walk(name: "setup-germany", arguments: "-fresh -store DEU", prepare: Walk.Change { $0.noteStore("DEU") }) {
             try await $0.tap("Add my last period")
             try await $0.tap("Saturday, December 12")
             try await $0.tap("Wednesday, December 16")
             try await $0.tap("Save")
             try await $0.tap("Continue", "Straight to Today")
         },
-        Walk(name: "setup-shortest", arguments: "-fresh", prepare: { $0.change { $0.setup = SetupAnswers(step: .length, start: Day(2026, 12, 12), end: Day(2026, 12, 16), length: 21) } }) {
+        Walk(name: "setup-shortest", arguments: "-fresh", prepare: Walk.Change { $0.change { $0.setup = SetupAnswers(step: .length, start: Day(2026, 12, 12), end: Day(2026, 12, 16), length: 21) } }) {
             try await $0.less("Usual cycle length")
             try await $0.less("Usual cycle length")
         },
-        Walk(name: "setup-longest", arguments: "-fresh", prepare: { $0.change { $0.setup = SetupAnswers(step: .length, start: Day(2026, 12, 12), end: Day(2026, 12, 16), length: 59) } }) {
+        Walk(name: "setup-longest", arguments: "-fresh", prepare: Walk.Change { $0.change { $0.setup = SetupAnswers(step: .length, start: Day(2026, 12, 12), end: Day(2026, 12, 16), length: 59) } }) {
             try await $0.more("Usual cycle length")
             try await $0.more("Usual cycle length")
         },
@@ -106,7 +109,7 @@ enum Walks {
             try await $0.tap("My period started")
             try await $0.tap("Friday, Jan 8")
             try await $0.tap("Other, Pick")
-            try await $0.pick(Day(2027, 1, 5).date(), "January 5")
+            try await $0.pick(0, Day(2027, 1, 5).date(), "January 5")
             try await $0.tap("Today, Jan 9")
             try await $0.tap("Friday, Jan 8", "Yesterday again")
             try await $0.tap("Save start date")
@@ -115,9 +118,9 @@ enum Walks {
         Walk(name: "today-start-other", arguments: "-demo five -today 2027-01-09") {
             try await $0.tap("My period started")
             try await $0.tap("Other, Pick")
-            try await $0.pick(Day(2026, 12, 14).date(), "December 14")
+            try await $0.pick(0, Day(2026, 12, 14).date(), "December 14")
             try await $0.tap("Save start date", "Overlaps")
-            try await $0.pick(Day(2027, 1, 6).date(), "January 6")
+            try await $0.pick(0, Day(2027, 1, 6).date(), "January 6")
             try await $0.tap("Cancel")
         },
         Walk(name: "today-end", arguments: "-demo open -today 2027-01-12") {
@@ -129,7 +132,7 @@ enum Walks {
             try await $0.tap("Save changes")
             try await $0.tap("Change dates", "From Today")
         },
-        Walk(name: "today-end-done", arguments: "-demo open -today 2027-01-12", prepare: { $0.change { $0.settings.ratingAsked = Day(2027, 1, 1) } }) {
+        Walk(name: "today-end-done", arguments: "-demo open -today 2027-01-12", prepare: Walk.Change { $0.change { $0.settings.ratingAsked = Day(2027, 1, 1) } }) {
             try await $0.tap("My period ended")
             try await $0.tap("Done")
         },
@@ -157,7 +160,7 @@ enum Walks {
             try await $0.tap("Medium")
             try await $0.tap("Save")
         },
-        Walk(name: "today-empty", prepare: { model in model.change { $0.journal = Journal() } }) {
+        Walk(name: "today-empty", prepare: Walk.Change { model in model.change { $0.journal = Journal() } }) {
             try await $0.look("Opened")
             try await $0.tap("My period started")
             try await $0.tap("Cancel")
@@ -168,7 +171,7 @@ enum Walks {
         Walk(name: "today-fertile", arguments: "-demo five -today 2026-12-25 -paid -petals iris"),
         Walk(name: "today-waiting", arguments: "-demo five -today 2026-12-30"),
         Walk(name: "today-plan-ended", arguments: ended),
-        Walk(name: "today-plan-by-itself", prepare: { model in model.change { $0.settings.firstVisit = Day(2026, 12, 20) } }) {
+        Walk(name: "today-plan-by-itself", prepare: Walk.Change { model in model.change { $0.settings.firstVisit = Day(2026, 12, 20) } }) {
             try await $0.look("Opened")
             try await Task.sleep(for: .seconds(1.2))
             try await $0.look("The price page")
@@ -176,7 +179,7 @@ enum Walks {
             try await Task.sleep(for: .seconds(1.2))
             try await $0.look("Not twice")
         },
-        Walk(name: "today-no-plan-when-late", arguments: "-demo five -today 2027-01-12", prepare: { model in model.change { $0.settings.firstVisit = Day(2026, 12, 20) } }) {
+        Walk(name: "today-no-plan-when-late", arguments: "-demo five -today 2027-01-12", prepare: Walk.Change { model in model.change { $0.settings.firstVisit = Day(2026, 12, 20) } }) {
             try await Task.sleep(for: .seconds(1.2))
             try await $0.look("Nothing comes")
         },
@@ -197,7 +200,7 @@ enum Walks {
             walker.place.phase = .active
             try await walker.look("The next day")
         },
-        Walk(name: "file-does-not-open", prepare: { model in
+        Walk(name: "file-does-not-open", prepare: Walk.Change { model in
             for file in [Store.file, Store.spare] { try? Data("{".utf8).write(to: file) }
             model.load()
         }) {
@@ -260,13 +263,13 @@ enum Walks {
 
     // MARK: Calendar
 
-    private static func calendar(_ covered: Bool = false) -> (AppModel) -> AnyView { page(CalendarView(isCovered: covered)) }
+    private static func calendar(_ covered: Bool = false) -> Walk.Page { page(CalendarView(isCovered: covered)) }
 
     static let calendar: [Walk] = [
         Walk(name: "calendar-free", arguments: noted, height: long, page: calendar()),
         Walk(name: "calendar-paid", arguments: "-demo five -paid -notes", height: 7600, page: calendar()),
         Walk(name: "calendar-ended", arguments: ended, height: long, page: calendar()),
-        Walk(name: "calendar-germany", arguments: noted, height: long, prepare: { $0.noteStore("DEU") }, page: calendar()),
+        Walk(name: "calendar-germany", arguments: noted, height: long, prepare: Walk.Change { $0.noteStore("DEU") }, page: calendar()),
         Walk(name: "calendar-gap", arguments: "-demo gap", height: long, page: calendar()) {
             try await $0.look("Opened")
             try await $0.tap("Add it")
@@ -304,7 +307,7 @@ enum Walks {
         Walk(name: "calendar-year", arguments: paid, height: 7600, page: calendar()) { try await $0.tap("Next 12 months") },
         Walk(name: "calendar-older", height: long, page: calendar()) { try await $0.tap("Add older periods") },
         Walk(name: "calendar-many", arguments: "-demo many", page: calendar()),
-        Walk(name: "calendar-empty", height: 1200, prepare: { model in model.change { $0.journal = Journal() } }, page: calendar()),
+        Walk(name: "calendar-empty", height: 1200, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: calendar()),
         Walk(name: "calendar-health-on", arguments: "-demo five -health", height: long, page: calendar()),
         Walk(name: "older", page: page(OlderView())) {
             try await $0.look("Opened")
@@ -336,7 +339,7 @@ enum Walks {
             try await $0.tap("Wednesday, January 6")
         },
         Walk(name: "dates-clear", height: 1100, page: page(DatesView(today: Day(2026, 12, 24)))) { try await $0.tap("Monday, December 28") },
-        Walk(name: "dates-empty", height: 1100, prepare: { model in model.change { $0.journal = Journal() } }, page: page(DatesView(today: Day(2026, 12, 24)))) { try await $0.tap("Monday, December 28") },
+        Walk(name: "dates-empty", height: 1100, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(DatesView(today: Day(2026, 12, 24)))) { try await $0.tap("Monday, December 28") },
     ]
 
     // MARK: The plan
@@ -350,7 +353,7 @@ enum Walks {
         Walk(name: "pay-year-end", arguments: "-demo five -today 2026-12-02", page: page(PayView {})),
         Walk(name: "year", arguments: paid, height: 1300, page: page(YearView())),
         Walk(name: "year-usual", arguments: "-demo one -paid", height: 1300, page: page(YearView())),
-        Walk(name: "year-empty", arguments: paid, height: 1300, prepare: { model in model.change { $0.journal = Journal() } }, page: page(YearView())),
+        Walk(name: "year-empty", arguments: paid, height: 1300, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(YearView())),
         Walk(name: "patterns-free", height: 1000, page: page(PatternsView())) {
             try await $0.look("Opened")
             try await $0.tap("Page for my doctor")
@@ -366,7 +369,7 @@ enum Walks {
             try await $0.look("Opened")
             try await $0.tap("Page for my doctor")
         },
-        Walk(name: "patterns-two", arguments: "-demo one -paid", height: 1100, prepare: { _ = $0.merge([Period(start: Day(2026, 11, 14), end: Day(2026, 11, 14))]) }, page: page(PatternsView())),
+        Walk(name: "patterns-two", arguments: "-demo one -paid", height: 1100, prepare: Walk.Change { _ = $0.merge([Period(start: Day(2026, 11, 14), end: Day(2026, 11, 14))]) }, page: page(PatternsView())),
         Walk(name: "tabs", arguments: "-demo five -paid -offer") {
             try await $0.look("Opened")
             try await $0.tap("Calendar", "Offers a reminder")
@@ -398,12 +401,12 @@ enum Walks {
             try await $0.look("Opened")
             try await $0.tap("Add flow and symptoms")
         },
-        Walk(name: "doctor-full", arguments: noted, page: { model in
+        Walk(name: "doctor-full", arguments: noted, page: Walk.Page { model in
             for back in 0..<5 { for (index, flow) in DayNote.Flow.allCases.enumerated() { model.change { $0.journal.save(DayNote(day: Day(2026, 12, 12) - back * 28 + index, flow: flow, symptoms: Set(DayNote.Symptom.allCases))) } } }
             return AnyView(DoctorPage(estimate: model.estimate).scaleEffect(402 / 612))
         }),
-        Walk(name: "doctor-gap", arguments: "-demo gap", page: { AnyView(DoctorPage(estimate: $0.estimate).scaleEffect(402 / 612)) }),
-        Walk(name: "doctor-open", arguments: "-demo open -today 2027-01-12", page: { AnyView(DoctorPage(estimate: $0.estimate).scaleEffect(402 / 612)) }),
+        Walk(name: "doctor-gap", arguments: "-demo gap", page: Walk.Page { AnyView(DoctorPage(estimate: $0.estimate).scaleEffect(402 / 612)) }),
+        Walk(name: "doctor-open", arguments: "-demo open -today 2027-01-12", page: Walk.Page { AnyView(DoctorPage(estimate: $0.estimate).scaleEffect(402 / 612)) }),
     ]
 
     // MARK: Settings
@@ -420,7 +423,7 @@ enum Walks {
         },
         Walk(name: "settings-paid", arguments: "-demo five -paid -reminder", height: whole, page: page(SettingsView())) {
             try await $0.look("Opened")
-            try await $0.pick(Day(2026, 12, 24).date(hour: 20, minute: 45), "Quarter to nine")
+            try await $0.pick(0, Day(2026, 12, 24).date(hour: 20, minute: 45), "Quarter to nine")
             try await $0.tap("Reminder, Before your next period", "Off")
         },
         Walk(name: "settings-cancelled", arguments: "-demo five -cancelled -health", height: whole, page: page(SettingsView())),
@@ -431,8 +434,8 @@ enum Walks {
             try await $0.less("Usual cycle length, 29 days")
             try await $0.less("Usual cycle length, 28 days")
         },
-        Walk(name: "settings-germany", height: whole, prepare: { $0.noteStore("DEU") }, page: page(SettingsView())),
-        Walk(name: "settings-empty", height: whole, prepare: { model in model.change { $0.journal = Journal() } }, page: page(SettingsView())),
+        Walk(name: "settings-germany", height: whole, prepare: Walk.Change { $0.noteStore("DEU") }, page: page(SettingsView())),
+        Walk(name: "settings-empty", height: whole, prepare: Walk.Change { model in model.change { $0.journal = Journal() } }, page: page(SettingsView())),
         Walk(name: "settings-lock", arguments: "-demo five -unlock", height: whole, page: page(SettingsView())) {
             try await $0.tap("Lock with passcode")
             try await $0.tap("Lock with passcode", "Off again")
@@ -444,7 +447,7 @@ enum Walks {
         Walk(name: "settings-doctor", height: whole, page: page(SettingsView())) { try await $0.tap("Page for my doctor, Your dates on one page, to share or print") },
         Walk(name: "settings-colors", height: whole, page: page(SettingsView())) { try await $0.tap("New each month, Flower colors and cycle reports") },
         Walk(name: "settings-pay", height: whole, page: page(SettingsView())) { try await $0.tap("Cyclamen Plus, 12 months, widgets, patterns, reports") },
-        Walk(name: "how-germany", height: 1000, prepare: { $0.noteStore("DEU") }, page: page(HowView())),
+        Walk(name: "how-germany", height: 1000, prepare: Walk.Change { $0.noteStore("DEU") }, page: page(HowView())),
         Walk(name: "reminder-offer", page: page(ReminderOffer())) {
             try await $0.look("Opened")
             try await $0.tap("Not now")

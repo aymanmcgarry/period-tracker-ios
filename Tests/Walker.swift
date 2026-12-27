@@ -92,7 +92,7 @@ final class Walker {
     }
 
     /// Picks another date or time in Apple's own button.
-    func pick(_ index: Int = 0, _ date: Date, _ name: String) async throws {
+    func pick(_ index: Int, _ date: Date, _ name: String) async throws {
         try await settle()
         let pickers = front.view.every(UIDatePicker.self)
         guard index < pickers.count else { throw Missing(description: "There are \(pickers.count) date pickers") }
