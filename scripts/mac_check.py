@@ -79,6 +79,9 @@ PLANS = {
     # Every page next to its kept picture. "record" makes new pictures, which someone has to look at before they are kept.
     "pictures": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
     "record": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
+    # Every line of the screens, broken one at a time (scripts/break_app.py), in two parts because one Mac may only be used for 75 minutes.
+    "breaks": [("iPhone 17", "26.2", ["1/2"])],
+    "breaksrest": [("iPhone 17", "26.2", ["2/2"])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
@@ -162,6 +165,9 @@ for model, version, runs in PLANS[plan]:
     if not device:
         failed.append(f"{model} on iOS {version} is not on this Mac")
         continue
+    if plan.startswith("breaks"):
+        sim("bootstatus", device, "-b")
+        sys.exit(subprocess.run([sys.executable, "-u", "scripts/break_app.py", "run", runs[0], device]).returncode)
     if not built:
         if xcodebuild("build.log", "build-for-testing", "-destination", f"id={device}"):
             sys.exit("The app did not build.")

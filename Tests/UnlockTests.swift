@@ -222,6 +222,48 @@ final class UnlockTests: XCTestCase {
         XCTAssertEqual(shop.allTransactions().count, before + 1, "exactly one new month is sold")
     }
 
+    /// The plan ended, or was paid back, while the app was closed. The file on the phone still says it is on.
+    func testOpeningTheAppNoticesThatThePlanIsOver() async throws {
+        let (model, unlock) = try await newPhone()
+        await unlock.pay()
+        XCTAssertTrue(model.paid)
+        try shop.expireSubscription(productIdentifier: Unlock.productID)
+        // Nobody listens here until the app is opened again.
+        let next = AppModel()
+        next.change { $0.plan = self.on }
+        XCTAssertTrue(next.paid)
+        let opened = Unlock(next)
+        opened.start()
+        try await wait(20) { !next.paid && opened.status == .ready(price: "$4.99") }
+        XCTAssertFalse(next.paid, "a plan that ended is still on after opening the app")
+        XCTAssertEqual(opened.status, .ready(price: "$4.99"), "the price is asked for at opening")
+    }
+
+    /// The other way round: a renewal this phone hasn't heard of.
+    func testOpeningTheAppFindsThePlan() async throws {
+        let (_, unlock) = try await newPhone()
+        await unlock.pay()
+        try Store.save(Saved())
+        let next = AppModel()
+        XCTAssertFalse(next.paid)
+        Unlock(next).start()
+        try await wait(20) { next.paid }
+        XCTAssertTrue(next.paid)
+    }
+
+    func testOpeningTheAppAsksWhichCountryTheStoreIsIn() async throws {
+        let (_, _) = try await newPhone()
+        shop.storefront = "DEU"
+        let model = AppModel(), unlock = Unlock(model)
+        XCTAssertTrue(model.mayShowFertileWindow)
+        unlock.start()
+        try await wait(20) { !model.mayShowFertileWindow }
+        XCTAssertFalse(model.mayShowFertileWindow)
+        shop.storefront = "USA"
+        try await wait(20) { model.mayShowFertileWindow }
+        XCTAssertTrue(model.mayShowFertileWindow, "moving to another store counts while the app is open")
+    }
+
     func testCancellingKeepsThePaidMonth() async throws {
         let (model, unlock) = try await subscriber()
         XCTAssertEqual(model.saved.plan?.renews, true)

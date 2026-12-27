@@ -281,17 +281,7 @@ final class BuyingTests: PlanRobot {
         for name in ["Restore purchase", "Restore"] {
             let session = try shop()
             defer { session.clearTransactions() }
-            let bought = expectation(description: "bought elsewhere")
-            let outcome = Outcome()
-            Task.detached {
-                do { _ = try await session.buyProduct(identifier: "app.cyclamen.ios.plus.monthly") } catch { outcome.problem = error }
-                bought.fulfill()
-            }
-            wait(for: [bought], timeout: 60)
-            if let problem = outcome.problem {
-                if #available(iOS 26.3, *) { throw XCTSkip("This simulator's App Store doesn't answer: \(problem)") }
-                throw problem
-            }
+            try buyElsewhere(session)
             let app = open("-demo", "five", "-no-news", "-today", "2026-12-24")
             openRestore(app, name)
             if name == "Restore purchase" {
@@ -313,6 +303,46 @@ final class BuyingTests: PlanRobot {
             front(app, "Close").tap()
             app.buttons["Calendar"].tap()
             need(app.buttons["Next 12 months"])
+        }
+    }
+
+    private func buyElsewhere(_ session: SKTestSession) throws {
+        let bought = expectation(description: "bought elsewhere")
+        let outcome = Outcome()
+        Task.detached {
+            do { _ = try await session.buyProduct(identifier: "app.cyclamen.ios.plus.monthly") } catch { outcome.problem = error }
+            bought.fulfill()
+        }
+        wait(for: [bought], timeout: 60)
+        guard let problem = outcome.problem else { return }
+        if #available(iOS 26.3, *) { throw XCTSkip("This simulator's App Store doesn't answer: \(problem)") }
+        throw problem
+    }
+
+    /// The plan ends while the app is closed, or while another app is in front. Either way it is over the moment someone looks again.
+    func testAPlanThatEndedIsOverAtTheNextLook() throws {
+        for isClosed in [true, false] {
+            let session = try shop()
+            defer { session.clearTransactions() }
+            try buyElsewhere(session)
+            let app = open("-demo", "five", "-today", "2026-12-24")
+            need(app.buttons["Calendar"], 30)
+            app.buttons["Calendar"].tap()
+            need(app.buttons["Next 12 months"], 60)
+            if isClosed { app.terminate() } else { XCUIDevice.shared.press(.home); sleep(2) }
+            try session.expireSubscription(productIdentifier: "app.cyclamen.ios.plus.monthly")
+            sleep(2)
+            if isClosed {
+                reopen(app, today: "2026-12-24")
+                need(app.buttons["Calendar"], 30)
+                app.buttons["Calendar"].tap()
+            } else {
+                app.activate()
+            }
+            need(app.buttons["Add older periods"], 30)
+            for _ in 0..<20 where app.buttons["Next 12 months"].exists { sleep(1) }
+            XCTAssertFalse(app.buttons["Next 12 months"].exists, isClosed ? "still on after opening" : "still on after coming back")
+            need(lookAhead(app))
         }
     }
 
