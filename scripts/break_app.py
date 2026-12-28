@@ -191,6 +191,18 @@ def one_liners(code):
             yield end + 1, end + 1
 
 
+def last_modifier(site):
+    """A Text whose looks go on in the next lines ends after the last one of them."""
+    rows = [mask(r) for r in (ROOT / site["file"]).read_text().splitlines()]
+    line, place = site["line"], site["a"]
+    if rows[line][place:].strip():
+        return line, place
+    while line + 1 < len(rows) and rows[line + 1].strip().startswith(".") and all(rows[line + 1].count(o) == rows[line + 1].count(c) for o, c in zip(OPEN, CLOSE)):
+        line += 1
+        place = len(rows[line].rstrip())
+    return line, place
+
+
 KINDS = [("condition", conditions), ("choice", ternaries), ("value", arguments), ("value", assigned), ("number", numbers), ("step", small_statements), ("one line", one_liners)]
 
 
@@ -234,6 +246,10 @@ def sites():
             for (a, b), kind in sorted(spans.items(), key=lambda s: (s[0][0], -s[0][1])):
                 if not any(c < a < d < b for c, d in spans):
                     found.append(dict(file=str(file.relative_to(ROOT)), line=number, a=a, b=b, kind=kind, text=rows[number][a:b] if a < b else rows[number].strip()))
+    for site in found:
+        if site["kind"] == "one line":
+            site["line"], site["a"] = last_modifier(site)
+            site["b"] = site["a"]
     known = unfit()
     found = [s for s in found if key(s) not in known]
     for number, site in enumerate(found):
@@ -312,15 +328,22 @@ def complaints(log):
 def culprits(errors, found, attempt):
     """The breaks that these errors are about."""
     drop = set()
-    for file, line, column, why in errors:
+    # One wrong kind of value makes Swift complain about everything around it, so those go first, and what is too much for it last.
+    direct = {e for e in errors if "conform to 'Breakable'" in e[3]}
+    clear = {e for e in errors if "reasonable time" not in e[3]}
+    for file, line, column, why in direct or clear or errors:
         here = [s for s in found if s["file"] == file and s["line"] == line]
-        if here and "reasonable time" not in why:
+        if "missing return" in why or "without initializing" in why:
+            # Something was left out that has to be there: the nearest step before this place.
+            steps = [s for s in found if s["file"] == file and s["kind"] in ("line", "step") and line - 12 <= s["line"] <= line]
+            drop |= {s["n"] for s in steps if s["line"] == max(t["line"] for t in steps)}
+        elif here and "reasonable time" not in why:
             # The one Swift points at, or the ones around that place, or all of the line once pointing didn't help.
             row = (COPY / file).read_text().splitlines()[line]
             starts = {s["n"]: m.start() for s in here if (m := re.search(rf"\.?brk\w*\({s['n']}\b", row))}
             exact = [n for n, at in starts.items() if at == column]
             near = [s["n"] for s in here if starts.get(s["n"], -99) - 16 <= column <= starts.get(s["n"], -99) + 24 + s["b"] - s["a"]]
-            drop |= set((exact or near) if attempt < 6 and (exact or near) else [s["n"] for s in here])
+            drop |= set((exact or near) if attempt < 15 and (exact or near) else [s["n"] for s in here])
         else:
             # Too much for Swift in one go, or it can't say where. Take out part of what is in the same function, the unclear kinds first.
             rows = (ROOT / file).read_text().splitlines()
@@ -437,7 +460,7 @@ def main():
                     return "quiet"
             return process.returncode
 
-    for attempt in range(6):
+    for attempt in range(12):
         (OUT / "breaks-build.log").unlink(missing_ok=True)
         if not xcodebuild("breaks-build.log", "build-for-testing"):
             break
