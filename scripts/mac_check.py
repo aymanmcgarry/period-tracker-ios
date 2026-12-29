@@ -79,13 +79,16 @@ PLANS = {
     # Every page next to its kept picture. "record" makes new pictures, which someone has to look at before they are kept.
     "pictures": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
     "record": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
-    # Every line of the screens, broken one at a time (scripts/break_app.py), in two parts because one Mac may only be used for 75 minutes.
-    "breaks": [("iPhone 17", "26.2", ["1/2"])],
-    "breaksrest": [("iPhone 17", "26.2", ["2/2"])],
-    "breaksdeep": [("iPhone 17", "26.2", ["1/1"])],
+    # The five faults of the last round. Each has to be noticed by the test, or the page, that is named in LAST_FAULTS.
+    "faultslast": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests", "CyclamenTests/UnlockTests/testOpeningTheAppNoticesThatThePlanIsOver"]])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
+LAST_FAULTS = {"the flower keeps a paid color after the plan": r"error: .*today-plan-ended-1 \(.*looks different",
+               "opening the app doesn't ask Apple about the plan": r"testOpeningTheAppNoticesThatThePlanIsOver\]' failed",
+               "a saved note opens empty": r"error: .*edit-sheet-note-2 \(.*says something else",
+               "the Lock Screen line is a day ahead": r"error: .*widgets-paid-1 \(.*says something else",
+               "the symptoms for the doctor are cut off": r"error: .*doctor-full-1 \(.*looks different"}
 
 
 def sim(*words):
@@ -150,8 +153,8 @@ if plan == "record":
 known = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
 print([r["version"] for r in known if r.get("isAvailable")])
 failed, built = [], False
-if plan == "faults":
-    subprocess.run(["git", "apply", "ci/planted-faults.patch"], check=True)
+if plan.startswith("faults"):
+    subprocess.run(["git", "apply", f"ci/planted-{plan}.patch"], check=True)
 if plan == "scrollold":
     subprocess.run(["git", "fetch", "--depth", "1", "origin", "c4f9ac6789e243366aca024fccdeadc29f8317f8"], check=True)
     subprocess.run(["git", "checkout", "c4f9ac6789e243366aca024fccdeadc29f8317f8", "--", "App", "Shared", "Widgets"], check=True)
@@ -166,9 +169,6 @@ for model, version, runs in PLANS[plan]:
     if not device:
         failed.append(f"{model} on iOS {version} is not on this Mac")
         continue
-    if plan.startswith("breaks"):
-        sim("bootstatus", device, "-b")
-        sys.exit(subprocess.run([sys.executable, "-u", "scripts/break_app.py", "deep" if plan == "breaksdeep" else "run", runs[0], device]).returncode)
     if not built:
         if xcodebuild("build.log", "build-for-testing", "-destination", f"id={device}"):
             sys.exit("The app did not build.")
@@ -230,4 +230,9 @@ if plan == "faults":
     log = "".join(f.read_text(errors="replace") for f in OUT.glob("iPhone-17*.log"))
     missed = [t for _, _, runs in PLANS[plan] for tests in runs for t in tests if not re.search(rf"{t.split('/')[1]} {t.split('/')[2]}\]' failed", log)]
     sys.exit(f"Planted faults not noticed by: {', '.join(missed)}" if missed else print("Every planted fault was noticed.") or 0)
+if plan == "faultslast":
+    log = "".join(f.read_text(errors="replace") for f in OUT.glob("iPhone-17*.log"))
+    for fault, sign in LAST_FAULTS.items():
+        print(f"{fault}: {'noticed' if re.search(sign, log) else 'NOT NOTICED'}")
+    sys.exit(0 if all(re.search(sign, log) for sign in LAST_FAULTS.values()) else "Not every planted fault was noticed.")
 sys.exit(f"Failed on: {', '.join(failed)}" if failed else 0)

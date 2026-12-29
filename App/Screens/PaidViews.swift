@@ -147,14 +147,7 @@ struct YearView: View {
                     .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: 3), spacing: 26) {
                     ForEach(Array(year.items.enumerated()), id: \.element.month) { index, item in
-                        let month = item.month, starts = item.starts
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
-                            dots(month, year.periods, strength: 1 - Double(index) * 0.05)
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Words.month(month))
-                        .accessibilityValue(starts.isEmpty ? say("No period expected to start") : say("Period expected around {0}", starts.map(Words.long).formatted(.list(type: .and).locale(Words.locale))))
+                        tile(item.month, starts: item.starts, periods: year.periods, strength: 1 - Double(index) * 0.05)
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge).padding(.top, 26)
@@ -165,6 +158,16 @@ struct YearView: View {
         }
         .clockCover(Theme.wine)
         .background(Theme.wine.ignoresSafeArea())
+    }
+
+    private func tile(_ month: Month, starts: [Day], periods: [ClosedRange<Day>], strength: Double) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
+            dots(month, periods, strength: strength)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Words.month(month))
+        .accessibilityValue(starts.isEmpty ? say("No period expected to start") : say("Period expected around {0}", starts.map(Words.long).formatted(.list(type: .and).locale(Words.locale))))
     }
 
     private func dots(_ month: Month, _ periods: [ClosedRange<Day>], strength: Double) -> some View {

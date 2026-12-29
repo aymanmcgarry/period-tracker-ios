@@ -1,7 +1,7 @@
 import XCTest
 @testable import Cyclamen
 
-/// Compares every page with the picture and the words kept in `pictures/`. A page that changed on purpose gets new ones: `RECORD=1`, then look at them.
+/// Compares every page with the picture and the words kept in `pictures/`. A page that changed on purpose gets new ones: run the plan "record", look at them, then scripts/keep_pictures.py.
 @MainActor
 final class PictureTests: XCTestCase {
     static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("pictures")
@@ -28,15 +28,14 @@ final class PictureTests: XCTestCase {
             for (index, step) in steps.enumerated() {
                 let name = "\(walk.name)-\(index + 1)"
                 XCTAssertTrue(seen.insert(name).inserted, "two walks are called \(walk.name)")
-                let file = Self.folder.appendingPathComponent(name + ".png")
                 if records {
                     kept[name] = [step.name] + step.lines
-                    try step.picture.pngData()?.write(to: file)
+                    try step.picture.pngData()?.write(to: Self.folder.appendingPathComponent(name + ".png"))
                     continue
                 }
                 let before = Set(kept[name] ?? []), now = Set([step.name] + step.lines)
                 XCTAssertTrue(before == now, "\(name) (\(step.name)) says something else. Gone: \(before.subtracting(now).sorted()). New: \(now.subtracting(before).sorted())")
-                let spots = UIImage(contentsOfFile: file.path).map { Pixels($0).differences(from: Pixels(step.picture)) } ?? .max
+                let spots = UIImage(contentsOfFile: Self.folder.appendingPathComponent(name + ".webp").path).map { Pixels($0).differences(from: Pixels(step.picture)) } ?? .max
                 if spots > Self.allowed {
                     XCTFail("\(name) (\(step.name)) looks different in \(spots) spots")
                     let shot = XCTAttachment(image: step.picture)

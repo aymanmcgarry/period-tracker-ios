@@ -22,26 +22,26 @@
          let estimate = model.estimate, marks = estimate.marks(in: shown.first...shown.last)
 --- a/App/Screens/PaidViews.swift
 +++ b/App/Screens/PaidViews.swift
-@@ -141,7 +141,7 @@
+@@ -147,7 +147,7 @@
                      .font(.text(16)).foregroundStyle(Color(hex: 0xFFD0E4)).fixedSize(horizontal: false, vertical: true)
                  LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .top), count: 3), spacing: 26) {
                      ForEach(Array(year.items.enumerated()), id: \.element.month) { index, item in
--                        let month = item.month, starts = item.starts
-+                        let month = item.month, starts = year.periods.map(\.upperBound).filter { Month($0) == item.month }
-                         VStack(alignment: .leading, spacing: 8) {
-                             Text(Words.atStart(Words.shortMonth(month)) + (starts.isEmpty ? "" : " " + starts.map { digits($0.parts.day) }.joined(separator: isArabic ? " و " : " & "))).font(.text(15, .bold))
-                             dots(month, year.periods, strength: 1 - Double(index) * 0.05)
---- a/App/Screens/SettingsView.swift
-+++ b/App/Screens/SettingsView.swift
-@@ -165,7 +165,7 @@
-                     } else {
-                         link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
-                         line
--                        link("Restore purchase") { Task { await unlock.restore() } }
-+                        link("Restore purchase") { Task { await unlock.fetchPrice() } }
+-                        tile(item.month, starts: item.starts, periods: year.periods, strength: 1 - Double(index) * 0.05)
++                        tile(item.month, starts: year.periods.map(\.upperBound).filter { Month($0) == item.month }, periods: year.periods, strength: 1 - Double(index) * 0.05)
                      }
                  }
-                 Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
+                 .dynamicTypeSize(...DynamicTypeSize.xLarge).padding(.top, 26)
+--- a/App/Screens/SettingsView.swift
++++ b/App/Screens/SettingsView.swift
+@@ -207,7 +207,7 @@
+         } else {
+             link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
+             line
+-            link("Restore purchase") { Task { await unlock.restore() } }
++            link("Restore purchase") { Task { await unlock.fetchPrice() } }
+         }
+     }
+ 
 --- a/App/Screens/SetupView.swift
 +++ b/App/Screens/SetupView.swift
 @@ -110,7 +110,7 @@
@@ -55,7 +55,7 @@
  
 --- a/App/Screens/PeriodSheets.swift
 +++ b/App/Screens/PeriodSheets.swift
-@@ -63,6 +63,7 @@
+@@ -64,6 +64,7 @@
                      line("Ended", period.end.map(Words.medium) ?? "")
                      line("Next period", model.estimate.nextPeriod.map { say("about {0}", Words.short($0)) } ?? "", last: true)
                  }
@@ -63,7 +63,7 @@
              } bottom: {
                  Button("Done") { dismiss() }.buttonStyle(BigButton())
                  Button("Change dates") { changes = true }.buttonStyle(QuietButton())
-@@ -121,7 +122,7 @@
+@@ -122,7 +123,7 @@
              Problem(text: problem)
          } bottom: {
              Button("Save changes") {

@@ -42,15 +42,7 @@ struct CalendarView: View {
             }
             // Opens on this month however many years come before it. A jump only guesses how tall the months above are, so it repeats until the month stays put.
             .task(id: isCovered ? nil : wanted) {
-                guard !isCovered, placed != wanted else { return }
-                var last: CGFloat?
-                for _ in 0..<40 {
-                    place.scrollTo(now, anchor: .top)
-                    guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
-                    if let top, let last, abs(top - last) < 1, abs(top) < 200 { break }
-                    last = top
-                }
-                placed = wanted
+                if !isCovered, placed != wanted, await open(on: now, place) { placed = wanted }
             }
         }
         .clockCover(Theme.screen)
@@ -74,6 +66,18 @@ struct CalendarView: View {
         .fileExporter(isPresented: Binding { copy != nil } set: { if !$0 { copy = nil } }, document: copy, contentType: .json, defaultFilename: CopyFile.name(model.today)) { result in
             if case .success = result { model.change { $0.settings.copyOffered = true } }
         }
+    }
+
+    /// False when the page went away before the month was in its place.
+    private func open(on now: Month, _ place: ScrollViewProxy) async -> Bool {
+        var last: CGFloat?
+        for _ in 0..<40 {
+            place.scrollTo(now, anchor: .top)
+            guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return false }
+            if let top, let last, abs(top - last) < 1, abs(top) < 200 { break }
+            last = top
+        }
+        return true
     }
 
     /// One month, with what goes under this one.

@@ -114,60 +114,9 @@ struct SettingsView: View {
     var body: some View {
         Page(fill: Theme.screen, chip: Theme.card, title: "Settings", close: { dismiss() }) {
             VStack(spacing: 12) {
-                card {
-                    toggle(say("Lock with {0}", say(Lock.name)), on: model.settings.locked) { on in Task { await setLock(on) } }
-                    if model.mayShowFertileWindow {
-                        line
-                        toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
-                    }
-                    if !model.estimate.usesOwnDates {
-                        line
-                        let length = model.journal.usualLength ?? Estimate.defaultLength
-                        Stepper(value: Binding { length } set: { new in model.change { $0.journal.usualLength = new } }, in: 20...60) { label("Usual cycle length", Words.days(length)) }
-                            .frame(minHeight: 58)
-                    }
-                    line
-                    toggle("Reminder", notificationsOff ? "Notifications are off in iPhone Settings" : "Before your next period", on: model.settings.reminderOn && !notificationsOff) { on in Task { await setReminder(on) } }
-                    if model.settings.reminderOn, !notificationsOff { ReminderTimes() }
-                }
-                card {
-                    if model.health.isAvailable {
-                        toggle("Apple Health", healthRefused ? "Not allowed in Health, so nothing is saved there" : "Read and save period dates", on: model.settings.healthOn && !healthRefused) { on in Task { await setHealth(on) } }
-                        line
-                    }
-                    link("Add older periods", "From Health, by hand or a saved copy") { cover = .older }
-                    line
-                    link("Save a copy", "A file you keep, to move phones") { copy = CopyFile(model.journal) }
-                    line
-                    if !model.journal.periods.isEmpty {
-                        link("Page for my doctor", "Your dates on one page, to share or print") { cover = .doctor }
-                        line
-                    }
-                    link("Delete everything", "Erases every date and note in this app") { asksDelete = true }
-                }
-                card {
-                    link("How estimates work") { cover = .how }
-                    line
-                    link("Privacy") { cover = .privacy }
-                    line
-                    link("Send feedback", "By email. Please leave out health details.") {
-                        openURL(Links.contact) { opened in if !opened { notice = say("Write to {0}", Links.contactAddress) } }
-                    }
-                    line
-                    link("New each month", "Flower colors and cycle reports") { cover = .colors }
-                    line
-                    if let plan = model.saved.planLine(at: .now) {
-                        label("Cyclamen Plus", plan).frame(minHeight: 58)
-                        line
-                        link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
-                        line
-                        label("Add a widget", "Hold your Home Screen, tap Edit, then Add Widget, and search Cyclamen.").frame(minHeight: 58)
-                    } else {
-                        link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
-                        line
-                        link("Restore purchase") { Task { await unlock.restore() } }
-                    }
-                }
+                card { everyDay }
+                card { dates }
+                card { more }
                 Text("Your dates live on this iPhone. We never see them.").font(.text(15, .semibold)).foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center).padding(.top, 10)
             }
@@ -203,6 +152,63 @@ struct SettingsView: View {
         }
         .alert(unlock.notice ?? "", isPresented: Binding { unlock.notice != nil && cover == nil } set: { if !$0 { unlock.notice = nil } }) {}
         .alert(say(notice ?? ""), isPresented: Binding { notice != nil } set: { if !$0 { notice = nil } }) {}
+    }
+
+    @ViewBuilder private var everyDay: some View {
+        toggle(say("Lock with {0}", say(Lock.name)), on: model.settings.locked) { on in Task { await setLock(on) } }
+        if model.mayShowFertileWindow {
+            line
+            toggle("Show fertile window", on: model.journal.showsFertileWindow) { on in model.change { $0.journal.showsFertileWindow = on } }
+        }
+        if !model.estimate.usesOwnDates {
+            line
+            let length = model.journal.usualLength ?? Estimate.defaultLength
+            Stepper(value: Binding { length } set: { new in model.change { $0.journal.usualLength = new } }, in: 20...60) { label("Usual cycle length", Words.days(length)) }
+                .frame(minHeight: 58)
+        }
+        line
+        toggle("Reminder", notificationsOff ? "Notifications are off in iPhone Settings" : "Before your next period", on: model.settings.reminderOn && !notificationsOff) { on in Task { await setReminder(on) } }
+        if model.settings.reminderOn, !notificationsOff { ReminderTimes() }
+    }
+
+    @ViewBuilder private var dates: some View {
+        if model.health.isAvailable {
+            toggle("Apple Health", healthRefused ? "Not allowed in Health, so nothing is saved there" : "Read and save period dates", on: model.settings.healthOn && !healthRefused) { on in Task { await setHealth(on) } }
+            line
+        }
+        link("Add older periods", "From Health, by hand or a saved copy") { cover = .older }
+        line
+        link("Save a copy", "A file you keep, to move phones") { copy = CopyFile(model.journal) }
+        line
+        if !model.journal.periods.isEmpty {
+            link("Page for my doctor", "Your dates on one page, to share or print") { cover = .doctor }
+            line
+        }
+        link("Delete everything", "Erases every date and note in this app") { asksDelete = true }
+    }
+
+    @ViewBuilder private var more: some View {
+        link("How estimates work") { cover = .how }
+        line
+        link("Privacy") { cover = .privacy }
+        line
+        link("Send feedback", "By email. Please leave out health details.") {
+            openURL(Links.contact) { opened in if !opened { notice = say("Write to {0}", Links.contactAddress) } }
+        }
+        line
+        link("New each month", "Flower colors and cycle reports") { cover = .colors }
+        line
+        if let plan = model.saved.planLine(at: .now) {
+            label("Cyclamen Plus", plan).frame(minHeight: 58)
+            line
+            link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
+            line
+            label("Add a widget", "Hold your Home Screen, tap Edit, then Add Widget, and search Cyclamen.").frame(minHeight: 58)
+        } else {
+            link("Cyclamen Plus", "12 months, widgets, patterns, reports") { cover = .pay }
+            line
+            link("Restore purchase") { Task { await unlock.restore() } }
+        }
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

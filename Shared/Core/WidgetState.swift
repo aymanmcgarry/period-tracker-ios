@@ -16,6 +16,13 @@ struct WidgetState {
     var day: Int? { paid && estimate?.moment != .longAgo ? estimate?.cycleDay : nil }
     /// "Day 13", the same on every widget.
     var title: String { day.map { say("Day {0}", $0) } ?? "Cyclamen" }
+    /// The day alone, inside the round one.
+    var number: String { day.map(digits) ?? "–" }
+    /// How far around the round widget goes: never past a whole circle, however late a period is.
+    var ring: (now: Double, end: Double) {
+        let length = max(1, estimate?.cycleLength ?? 28)
+        return (Double(min(day ?? 0, length)), Double(length))
+    }
     /// Widgets never sell anything. Tapping one without a plan explains it inside the app.
     var line: String { paid ? estimate.map(Words.quiet) ?? say("Open the app") : say("Open the app") }
     /// "about January 9", under the day on the wider widget.

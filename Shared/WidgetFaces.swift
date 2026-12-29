@@ -85,8 +85,7 @@ struct MediumFace: View {
 struct RoundFace: View {
     let state: WidgetState
     var body: some View {
-        let length = max(1, state.estimate?.cycleLength ?? 28)
-        Gauge(value: Double(min(state.day ?? 0, length)), in: 0...Double(length)) { Text("day") } currentValueLabel: { Text(state.day.map(digits) ?? "–") }
+        Gauge(value: state.ring.now, in: 0...state.ring.end) { Text("day") } currentValueLabel: { Text(state.number) }
             .gaugeStyle(.accessoryCircular).privacySensitive()
             .accessibilityLabel(state.day == nil ? state.line : state.title)
     }

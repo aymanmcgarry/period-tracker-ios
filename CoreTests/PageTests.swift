@@ -50,6 +50,11 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(WidgetState().title, "Cyclamen")
         XCTAssertFalse(state.oneColor || state.tinted(false).oneColor)
         XCTAssertTrue(state.tinted(true).oneColor)
+        XCTAssertEqual([state.number, WidgetState().number], ["13", "–"])
+        XCTAssertEqual([state.ring.now, state.ring.end], [13, 28])
+        XCTAssertEqual([WidgetState().ring.now, WidgetState().ring.end], [0, 28])
+        let late = WidgetState(with(Plan(until: after(60))), day: Day(2027, 1, 12), at: noon)
+        XCTAssertEqual([late.number, "\(late.ring.now)", "\(late.ring.end)"], ["32", "28.0", "28.0"], "a late period fills the circle and no more")
     }
 
     /// iPhone changes a widget by itself for two weeks, so the plan has to end there without the app being opened.
