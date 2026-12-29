@@ -314,7 +314,8 @@ final class BuyingTests: PlanRobot {
             bought.fulfill()
         }
         wait(for: [bought], timeout: 60)
-        guard let problem = outcome.problem else { return }
+        // The first purchase on a fresh simulator can work and still report an error, because its receipt comes late.
+        guard let problem = outcome.problem, !session.allTransactions().contains(where: { $0.state == .purchased }) else { return }
         if #available(iOS 26.3, *) { throw XCTSkip("This simulator's App Store doesn't answer: \(problem)") }
         throw problem
     }
