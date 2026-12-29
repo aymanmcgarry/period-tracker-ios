@@ -16,18 +16,19 @@ final class Unlock {
 
     init(_ model: AppModel) { self.model = model }
 
-    func start() {
+    /// Asks Apple about everything once, and then listens. Tests turn the listening off, because news that arrives at the same moment hides a question that was never asked.
+    func start(listens: Bool = true) {
         guard listeners.isEmpty else { return }
         #if DEBUG
         if Demo.hearsNoNews { Task { await noteStore(); await fetchPrice() }; return }
         #endif
-        listeners = [
+        if listens { listeners = [
             // Renewals, approvals by a parent, refunds and purchases made on another device.
             Task { [weak self] in for await result in Transaction.updates { await self?.receive(result) } },
             // Cancelling, a card that failed, and the end of the plan.
             Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
             Task { [weak self] in for await _ in Storefront.updates { await self?.noteStore() } },
-        ]
+        ] }
         Task { await noteStore(); await check(); await fetchPrice() }
     }
 

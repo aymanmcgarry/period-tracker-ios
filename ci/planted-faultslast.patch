@@ -11,10 +11,10 @@
  
 --- a/App/Unlock.swift
 +++ b/App/Unlock.swift
-@@ -28,7 +28,7 @@
+@@ -29,7 +29,7 @@
              Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
              Task { [weak self] in for await _ in Storefront.updates { await self?.noteStore() } },
-         ]
+         ] }
 -        Task { await noteStore(); await check(); await fetchPrice() }
 +        Task { await noteStore(); await fetchPrice() }
      }

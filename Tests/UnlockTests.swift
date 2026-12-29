@@ -228,12 +228,13 @@ final class UnlockTests: XCTestCase {
         await unlock.pay()
         XCTAssertTrue(model.paid)
         try shop.expireSubscription(productIdentifier: Unlock.productID)
-        // Nobody listens here until the app is opened again.
+        try await keepAsking(unlock) { !model.paid }
+        XCTAssertFalse(model.paid)
         let next = AppModel()
         next.change { $0.plan = self.on }
         XCTAssertTrue(next.paid)
         let opened = Unlock(next)
-        opened.start()
+        opened.start(listens: false)
         try await wait(20) { !next.paid && opened.status == .ready(price: "$4.99") }
         XCTAssertFalse(next.paid, "a plan that ended is still on after opening the app")
         XCTAssertEqual(opened.status, .ready(price: "$4.99"), "the price is asked for at opening")
@@ -246,7 +247,8 @@ final class UnlockTests: XCTestCase {
         try Store.save(Saved())
         let next = AppModel()
         XCTAssertFalse(next.paid)
-        Unlock(next).start()
+        let opened = Unlock(next)
+        opened.start(listens: false)
         try await wait(20) { next.paid }
         XCTAssertTrue(next.paid)
     }
