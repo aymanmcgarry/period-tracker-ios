@@ -67,7 +67,9 @@ PLANS = {
     "arabic": [("iPhone SE (3rd generation)", "26.2", [ARABIC, ARABIC_DARK]), ("iPhone 17", "26.2", [ARABIC[:2]])],
     "newarabic": [("iPhone 18 Pro Max", "27.2", [ARABIC[:2]])],
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
-    "strict": [("iPhone 17", "26.2", [STRICT, ["CyclamenTests/AppTests"] + ENDS])],
+    # In three parts, because a slow Mac needs more than the 40 minutes that one part gets.
+    "strict": [("iPhone 17", "26.2", [STRICT[:2], STRICT[2:], ["CyclamenTests/AppTests"] + ENDS])],
+    "strictsaving": [("iPhone 17", "26.2", [[UI + "SavingTests"]])],
     "planends": [("iPhone 17", "26.2", [[UI + "BuyingTests/testAPlanThatEndedIsOverAtTheNextLook", UI + "BuyingTests/testRestoringAPlanBoughtElsewhere"]])],
     # Whether a quick second tap on a date gets lost on iOS 18, and the two tests that failed there. The test App Store there answers late, so buying comes last.
     "smalltaps": [("iPhone 16", "18.6", [[UI + "HabitTests/testTwoDatesInARowAreAlwaysTaken", UI + "TourTests/testSetupReminderAndCalendar"], [UI + "TourTests/testLookingAheadAndPaying"]])],
