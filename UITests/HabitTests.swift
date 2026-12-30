@@ -1,6 +1,27 @@
 import StoreKitTest
 import XCTest
 
+    /// Two dates tapped quickly, again and again. Once on iOS 18.6 the second one lit up and was not taken.
+    func testTwoDatesInARowAreAlwaysTaken() {
+        let app = open("-fresh", "-today", "2026-12-24")
+        need(app.buttons["Add my last period"], 30)
+        app.buttons["Add my last period"].tap()
+        let first = app.buttons["Saturday, December 12"], last = app.buttons["Wednesday, December 16"], save = app.buttons["Save"]
+        need(first)
+        var missed: [Int] = []
+        for round in 1...40 {
+            first.tap()
+            last.tap()
+            if !save.isEnabled { sleep(1) }
+            guard !save.isEnabled else { continue }
+            missed.append(round)
+            picture("35-date-not-taken-\(round)")
+            last.tap()
+            sleep(1)
+        }
+        XCTAssertEqual(missed, [], "\(missed.count) of 40 rounds lost a tap")
+    }
+
 /// Things people do that a tidy walk-through never does.
 final class HabitTests: Robot {
     /// Closing the app halfway through setup brings it back to the same question with the same answers.
