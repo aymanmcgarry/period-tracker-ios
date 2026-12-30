@@ -68,6 +68,7 @@ PLANS = {
     "newarabicagain": [("iPhone 18 Pro Max", "27.2", [ARABIC[:1]])],
     "strict": [("iPhone 17", "26.2", [STRICT, ["CyclamenTests/AppTests"] + ENDS])],
     "planends": [("iPhone 17", "26.2", [[UI + "BuyingTests/testAPlanThatEndedIsOverAtTheNextLook", UI + "BuyingTests/testRestoringAPlanBoughtElsewhere"]])],
+    "smallscreens": [("iPhone SE (3rd generation)", "26.2", [[UI + "ScreenCheckTests/testMainScreens"]])],
     "strictagain": [("iPhone 17", "26.2", [[UI + "LimitTests/testFreeStopsAtTheNextPeriod", UI + "LimitTests/testFreeStopsThereAgainWhenThePlanHasEnded", UI + "SavingTests/testTheAnswersFromSetupAreKept"]])],
     "strictlargest": [("iPhone SE (3rd generation)", "26.2", [ENDS_LARGEST]), ("iPhone 17", "26.2", [[UI + "PageEndLargestTests/testPricePage", UI + "PageEndLargestTests/testCalendar", UI + "PageEndLargestTests/testPlanAroundAndTheYear", UI + "SavingTests/testEverySettingIsKept", UI + "LimitTests"]])],
     "strictends": [("iPhone SE (3rd generation)", "26.2", [ENDS + [UI + "LimitTests"], ENDS_LARGEST])],
