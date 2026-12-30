@@ -9,6 +9,22 @@ final class PlusTests: XCTestCase {
         Plan.read(expires: now + expires * day, refunded: refunded, status: status, graceEnds: grace.map { now + $0 * day }, renews: renews, now: now)
     }
 
+    /// "Manage subscription": Apple's sheet first, and the browser only when the sheet never came.
+    func testManagingThePlan() {
+        var page = PlanPage()
+        XCTAssertEqual(page.press(at: now), .sheet)
+        XCTAssertEqual(page.press(at: now + 0.3), .nothing, "a quick double tap stays in the app")
+        XCTAssertEqual(page.press(at: now + 3), .nothing)
+        XCTAssertEqual(page.press(at: now + 3.1), .browser)
+        XCTAssertEqual(page.press(at: now + 20), .sheet, "back from the browser")
+        page.closed(at: now + 21)
+        XCTAssertEqual(page.press(at: now + 30), .sheet, "open, close, open again")
+        page.closed(at: now + 30.9)
+        XCTAssertEqual(page.press(at: now + 40), .browser, "gone at once, so nobody saw it")
+        XCTAssertEqual(page.press(at: now + 50), .sheet)
+        XCTAssertEqual(page.press(at: now - 500), .sheet, "the clock was set back")
+    }
+
     func testAnActivePlan() {
         XCTAssertEqual(read(.active, expires: 20), Plan(until: now + 20 * day))
         XCTAssertEqual(read(.active, expires: -1)?.isOn(at: now), true, "renewed, but the new date hasn't arrived")

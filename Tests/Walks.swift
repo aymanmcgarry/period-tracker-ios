@@ -167,7 +167,7 @@ enum Walks {
         },
         Walk(name: "today-empty", prepare: Walk.Change { model in model.change { $0.journal = Journal() } }) {
             try await $0.look("Opened")
-            try await $0.tap("My period started")
+            try await $0.tap("Add my last period")
             try await $0.tap("Cancel")
         },
         Walk(name: "today-late", arguments: "-demo five -today 2027-01-12"),

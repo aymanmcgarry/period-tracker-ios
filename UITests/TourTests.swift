@@ -426,7 +426,7 @@ final class TourTests: Robot {
         let manage = row(app, "Manage subscription")
         reach(app, manage)
         manage.tap()
-        XCTAssertFalse(browser.wait(for: .runningForeground, timeout: 3), "the first press is for Apple's sheet")
+        XCTAssertFalse(browser.wait(for: .runningForeground, timeout: 4), "the first press is for Apple's sheet")
         manage.tap()
         XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 30), "the second press opens Apple's page in the browser")
         picture("34-plan-page-in-the-browser")

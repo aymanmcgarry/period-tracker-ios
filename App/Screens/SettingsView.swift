@@ -103,7 +103,7 @@ struct SettingsView: View {
     @State private var cover: Cover?
     @State private var notice: String?
     @State private var managesPlan = false
-    @State private var askedForPlanPage = false
+    @State private var planPage = PlanPage()
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
     // Either permission can be taken away later, in iPhone Settings or in Health. The switches then show what is true.
@@ -130,7 +130,11 @@ struct SettingsView: View {
         }
         // Apple's own sheet. Afterwards the plan may have changed.
         .manageSubscriptionsSheet(isPresented: $managesPlan)
-        .onChange(of: managesPlan) { _, isOpen in if !isOpen { Task { await unlock.check() } } }
+        .onChange(of: managesPlan) { _, isOpen in
+            guard !isOpen else { return }
+            planPage.closed(at: .now)
+            Task { await unlock.check() }
+        }
         .fullScreenCover(item: $cover) { cover in
             switch cover {
             case .how: HowView()
@@ -212,14 +216,19 @@ struct SettingsView: View {
         }
     }
 
-    /// On iOS 27 Apple's sheet sometimes never comes, and nothing says so. Whoever presses again gets Apple's page in the browser.
     private func managePlan() {
-        if askedForPlanPage { return openURL(Links.subscriptions) }
-        askedForPlanPage = true
-        #if DEBUG
-        if Demo.losesPlanPage { return }
-        #endif
-        managesPlan = true
+        switch planPage.press(at: .now) {
+        case .sheet:
+            #if DEBUG
+            if Demo.losesPlanPage { return }
+            #endif
+            managesPlan = true
+        case .browser:
+            // Otherwise the sheet still counts as open, and could not be asked for again.
+            managesPlan = false
+            openURL(Links.subscriptions)
+        case .nothing: break
+        }
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

@@ -135,6 +135,7 @@ struct TodayWords: Equatable {
         switch e.moment {
         case .nothingLogged:
             title = say("Add your last period"); detail = say("Then you’ll see where you are."); label = ""; foot = ""
+            button = say("Add my last period")
         case .period(let day):
             let last = e.journal.last!
             title = say("Day {0} of your period", day)

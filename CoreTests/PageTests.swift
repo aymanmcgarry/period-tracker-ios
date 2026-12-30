@@ -175,7 +175,7 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(say(Day(2027, 1, 16))[1], "This is common. Cycles shift.")
         XCTAssertEqual(say(Day(2027, 1, 17)), ["8 days late", "It may help to talk with a doctor.", "Expected", "January 9", start, "start", "If you could be pregnant, a test can tell you."])
         XCTAssertEqual(say(Day(2027, 3, 11)), ["Time to catch up", "Add your latest dates to restart the estimates.", "Last started", "December 12", start, "start", "If your periods have stopped, see a doctor."])
-        XCTAssertEqual(say(today) { $0.journal = Journal() }, ["Add your last period", "Then you’ll see where you are.", "", "", start, "start", ""])
+        XCTAssertEqual(say(today) { $0.journal = Journal() }, ["Add your last period", "Then you’ll see where you are.", "", "", "Add my last period", "start", ""])
         XCTAssertEqual(say(today) { $0.withoutFertileWindow = true }, ["Period in 16 days", "Could be a few days either way", "Next period", "about January 9", start, "start", "An estimate. Cycles shift."])
         let open: (inout Saved) -> Void = { try! $0.journal.save(Period(start: Day(2027, 1, 9)), today: Day(2027, 1, 9)) }
         XCTAssertEqual(say(Day(2027, 1, 11), open), ["Day 3 of your period", "Started Saturday, January 9", "Usually lasts", "5 days", "My period ended", "end", "Tap when it’s over. You can fix dates later."])
