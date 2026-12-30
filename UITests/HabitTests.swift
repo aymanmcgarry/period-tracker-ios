@@ -1,6 +1,8 @@
 import StoreKitTest
 import XCTest
 
+/// Things people do that a tidy walk-through never does.
+final class HabitTests: Robot {
     /// Two dates tapped quickly, again and again. Once on iOS 18.6 the second one lit up and was not taken.
     func testTwoDatesInARowAreAlwaysTaken() {
         let app = open("-fresh", "-today", "2026-12-24")
@@ -22,8 +24,6 @@ import XCTest
         XCTAssertEqual(missed, [], "\(missed.count) of 40 rounds lost a tap")
     }
 
-/// Things people do that a tidy walk-through never does.
-final class HabitTests: Robot {
     /// Closing the app halfway through setup brings it back to the same question with the same answers.
     func testLeavingSetupHalfwayLosesNothing() {
         let app = open("-fresh", "-today", "2026-12-24")
