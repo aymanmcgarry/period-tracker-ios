@@ -83,6 +83,7 @@ PLANS = {
     "record": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests"]])],
     # The five faults of the last round. Each has to be noticed by the test, or the page, that is named in LAST_FAULTS.
     "faultslast": [("iPhone 17", "26.2", [["CyclamenTests/PictureTests", "CyclamenTests/UnlockTests/testOpeningTheAppNoticesThatThePlanIsOver"]])],
+    "random": [("iPhone 17", "26.2", [RANDOM])],
     "newrandom": [("iPhone 17", "27.2", [RANDOM])],
 }
 BUNDLE = "app.cyclamen.ios"
