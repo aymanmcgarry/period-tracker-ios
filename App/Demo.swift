@@ -18,6 +18,8 @@ enum Demo {
     private static var hasEndedPlan: Bool { arguments.contains("-plan-ended") }
     /// Like a new iPhone that Apple has not told about a purchase yet, so only Restore can find it.
     static var hearsNoNews: Bool { arguments.contains("-no-news") }
+    /// Apple's page for the subscription never comes, as sometimes happens on iOS 27.
+    static var losesPlanPage: Bool { arguments.contains("-no-plan-page") }
     /// `-price $4.99` shows the price page without asking the App Store.
     static var price: String? { value("-price") }
     static var unlocksByItself: Bool { arguments.contains("-unlock") }

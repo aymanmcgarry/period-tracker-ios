@@ -103,6 +103,7 @@ struct SettingsView: View {
     @State private var cover: Cover?
     @State private var notice: String?
     @State private var managesPlan = false
+    @State private var askedForPlanPage = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
     // Either permission can be taken away later, in iPhone Settings or in Health. The switches then show what is true.
@@ -201,7 +202,7 @@ struct SettingsView: View {
         if let plan = model.saved.planLine(at: .now) {
             label("Cyclamen Plus", plan).frame(minHeight: 58)
             line
-            link("Manage subscription", "Change or cancel it with Apple") { managesPlan = true }
+            link("Manage subscription", "Change or cancel it with Apple") { managePlan() }
             line
             label("Add a widget", "Hold your Home Screen, tap Edit, then Add Widget, and search Cyclamen.").frame(minHeight: 58)
         } else {
@@ -209,6 +210,16 @@ struct SettingsView: View {
             line
             link("Restore purchase") { Task { await unlock.restore() } }
         }
+    }
+
+    /// On iOS 27 Apple's sheet sometimes never comes, and nothing says so. Whoever presses again gets Apple's page in the browser.
+    private func managePlan() {
+        if askedForPlanPage { return openURL(Links.subscriptions) }
+        askedForPlanPage = true
+        #if DEBUG
+        if Demo.losesPlanPage { return }
+        #endif
+        managesPlan = true
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1.5) }

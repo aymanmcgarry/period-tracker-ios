@@ -11,5 +11,8 @@ enum Links {
     static let doctor = URL(string: "https://womenshealth.gov/menstrual-cycle/your-menstrual-cycle")!
     static let method = URL(string: "https://support.apple.com/120356")!
 
+    /// Apple's own page for every subscription, for when its sheet inside the app does not come.
+    static let subscriptions = URL(string: "https://apps.apple.com/account/subscriptions")!
+
     static let contact = URL(string: "mailto:\(contactAddress)")!
 }

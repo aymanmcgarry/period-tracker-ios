@@ -417,6 +417,23 @@ final class TourTests: Robot {
         picture("33-long-ago")
     }
 
+    /// On iOS 27 Apple's sheet for the subscription sometimes never comes. The second press has to lead somewhere.
+    func testThePlanPageThatDoesNotCome() {
+        let browser = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        let app = open("-demo", "five", "-paid", "-no-plan-page", "-today", "2026-12-24")
+        need(app.buttons["Settings"], 30)
+        app.buttons["Settings"].tap()
+        let manage = row(app, "Manage subscription")
+        reach(app, manage)
+        manage.tap()
+        XCTAssertFalse(browser.wait(for: .runningForeground, timeout: 3), "the first press is for Apple's sheet")
+        manage.tap()
+        XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 30), "the second press opens Apple's page in the browser")
+        picture("34-plan-page-in-the-browser")
+        app.activate()
+        need(manage)
+    }
+
     func testBiggestText() {
         let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         let app = XCUIApplication()

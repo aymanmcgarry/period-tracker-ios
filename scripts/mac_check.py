@@ -18,7 +18,7 @@ from pathlib import Path
 OUT = Path("out")
 UI = "CyclamenUITests/"
 TOUR = [UI + "TourTests"]
-WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDueLateAndLogging", "testLookingAheadAndPaying", "testNewEachMonth", "testAroundTheApp", "testPlanningAroundIt", "testHowWasToday", "testTheDoctorPageIsFree")]
+WALK = [UI + "TourTests/" + t for t in ("testSetupReminderAndCalendar", "testDueLateAndLogging", "testLookingAheadAndPaying", "testNewEachMonth", "testAroundTheApp", "testPlanningAroundIt", "testHowWasToday", "testTheDoctorPageIsFree", "testThePlanPageThatDoesNotCome")]
 ALL = ["CyclamenTests", UI + "TourTests", UI + "HabitTests", UI + "ScreenCheckTests"]
 REFUSE = [UI + "RefusalTests"]
 RANDOM = [UI + "RandomTests"]
