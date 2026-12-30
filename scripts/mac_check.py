@@ -50,6 +50,7 @@ PLANS = {
     "buyingagain": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests"]])],
     # An iPhone app runs in its own smaller window on an iPad, and Apple's reviewers do try it.
     "newsizes": [("iPhone 18 Pro Max", "27.2", [TOUR]), ("iPad (A16)", "27.2", [WALK]), ("iPhone Duo", "27.2", [WALK])],
+    "newduoagain": [("iPhone Duo", "27.2", [[UI + "TourTests/testDueLateAndLogging"]])],
     "newsizesagain": [("iPad (A16)", "27.2", [[UI + "TourTests/testDueLateAndLogging", UI + "TourTests/testSetupReminderAndCalendar"]])],
     "newlargest": [("iPhone 18 Pro Max", "27.2", [[UI + "TourTests/testNothingLiesOnTopInTheCalendar"]])],
     # The two delete questions, which now have a Cancel button.
