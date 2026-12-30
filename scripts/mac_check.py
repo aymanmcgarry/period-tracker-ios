@@ -44,7 +44,7 @@ PLANS = {
     # Only what failed or changed in the last full run.
     "again": [("iPhone 17", "26.2", [[UI + "ScreenCheckTests", UI + "TourTests/testAroundTheApp"]])],
     "new": [("iPhone 17", "27.2", [ALL, REFUSE, DARK])],
-    "newagain": [("iPhone 17", "27.2", [[REFUSE[0] + "/testRefusingAppleHealth", UI + "TourTests/testAParentSaysNo"]])],
+    "newagain": [("iPhone 17", "27.2", [[UI + "HabitTests/testLeavingSetupHalfwayLosesNothing"]])],
     # The test App Store on iOS 27 often gives no answer until the app has been started again. So whatever has not passed is started again, and nothing may stay skipped.
     "newbuying": [("iPhone 17", "27.2", [["CyclamenTests/UnlockTests"]] * 5)],
     "buyingagain": [("iPhone 17", "26.2", [["CyclamenTests/UnlockTests"]])],
