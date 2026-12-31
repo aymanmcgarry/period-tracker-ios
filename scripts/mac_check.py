@@ -142,7 +142,7 @@ def customer_build():
     left = []
     for file in [f for f in app.rglob("*") if f.is_file()]:
         data = file.read_bytes()
-        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-store\0", b"-price\0", b"-until\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
+        for word in (b"-demo", b"-fresh", b"-reminder", b"-health", b"-today", b"-unlock", b"-stay-locked", b"-tinted", b"-offer", b"-notes\0", b"-petals", b"-plan-ended", b"-cancelled", b"-no-news", b"-no-plan-page", b"-store\0", b"-price\0", b"-until\0", b"WidgetGallery", b"storekit_test", b"PLACEHOLDER"):
             if word in data:
                 left.append(f"{file.name} contains {word.decode()}")
         if file.suffix == ".storekit":
@@ -232,7 +232,7 @@ for model, version, runs in PLANS[plan]:
     sim("shutdown", device)
 if plan == "record":
     shutil.copytree("pictures", OUT / "pictures", dirs_exist_ok=True)
-if plan == "main":
+if plan in ("main", "pictures"):
     failed += customer_build()
 if plan == "faults":
     log = "".join(f.read_text(errors="replace") for f in OUT.glob("iPhone-17*.log"))
