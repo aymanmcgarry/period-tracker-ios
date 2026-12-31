@@ -13,5 +13,8 @@ def flower(S,day=13,per=5,f0=11,f1=16,n=28,pal=None,mark=True,inner=.2,spread=1.
     o=[petal(d) for d in range(1,n+1)]
     if mark: o=o[:day-1]+o[day:]+[o[day-1]]
     return f'<svg width="{S}" height="{S}" viewBox="0 0 {S} {S}" style="display:block"><defs>{defs}</defs>{"".join(o)}</svg>'
+# The app's colors, the same as Shared/Flower.swift: period, before, fertile, after, each from the middle out
+COLORS=dict(Cyclamen='C4001A FF3B3B FF8FC0 FFD0E4 FF9A00 FFE14A 8E1BD1 D98BFF',Iris='2A1AA0 5A4BFF 9C8CFF D2C8FF FFB000 FFE66B 0068B8 4CC3FF',Camellia='8E0020 D91E38 FF8C7A FFC6B5 FFC23A FFEA9A FF4F2E FF9670',Daffodil='F04E00 FF8A1A FFD54A FFEFA0 00935C 6FE0A0 E89B00 FFC93A',Tulip='5410A8 9A48FF FF86BE FFC4DE FF6A00 FFC04D B312C9 F573F5',Poppy='C4001A FF4A2B FFA78C FFD6C4 1F9E60 92E8AC FF7200 FFB04A',Hydrangea='1A3CC0 4B80FF 7CCBF7 C4EAFF FFC91A FFF08A 5646D6 A096FF')
+def pal(n): return dict(zip(('per','per2','a','a2','f','f2','b','b2'),['#'+c for c in COLORS[n].split()]),today='#fff',edge='rgba(70,0,40,.28)')
 if __name__=='__main__':
     open('/tmp/p/f.html','w').write('<body style="margin:0;display:flex">'+''.join(f'<div style="background:{b};padding:20px">{flower(440,pal=None)}</div>' for b in('#D6006C','#FFE4EF','#3A0030'))+'</body>')

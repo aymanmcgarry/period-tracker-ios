@@ -1,0 +1,55 @@
+--- a/App/Screens/TodayView.swift
++++ b/App/Screens/TodayView.swift
+@@ -134,7 +134,7 @@
+ 
+     private func flower(_ estimate: Estimate) -> Flower {
+         var flower = Flower(estimate)
+-        flower.colors = model.petals
++        flower.colors = model.settings.petals ?? .cyclamen
+         return flower
+     }
+ 
+--- a/App/Unlock.swift
++++ b/App/Unlock.swift
+@@ -29,7 +29,7 @@
+             Task { [weak self] in for await _ in Product.SubscriptionInfo.Status.updates { await self?.check() } },
+             Task { [weak self] in for await _ in Storefront.updates { await self?.noteStore() } },
+         ] }
+-        Task { await noteStore(); await check(); await fetchPrice() }
++        Task { await noteStore(); await fetchPrice() }
+     }
+ 
+     private func noteStore() async {
+--- a/App/Screens/NoteSheet.swift
++++ b/App/Screens/NoteSheet.swift
+@@ -10,7 +10,7 @@
+     @State private var edited: DayNote?
+ 
+     /// Starts from what is saved for that day, wherever this was opened.
+-    private var note: DayNote { edited ?? model.journal.note(on: day) ?? DayNote(day: day) }
++    private var note: DayNote { edited ?? DayNote(day: day) }
+ 
+     private func change(_ edit: (inout DayNote) -> Void) {
+         var new = note
+--- a/Shared/WidgetFaces.swift
++++ b/Shared/WidgetFaces.swift
+@@ -95,7 +95,7 @@
+     let state: WidgetState
+     var body: some View {
+         VStack(alignment: .leading, spacing: 1) {
+-            Text(state.title).font(.headline)
++            Text(say("Day {0}", (state.day ?? 0) + 1)).font(.headline)
+             Text(state.line).font(.subheadline)
+         }
+         .frame(maxWidth: .infinity, alignment: .leading).privacySensitive()
+--- a/App/Screens/DoctorView.swift
++++ b/App/Screens/DoctorView.swift
+@@ -52,7 +52,7 @@
+             row(["Start", "End", "Days", "Cycle"].map { say($0) }, bold: true).padding(.top, 22)
+             ForEach(words.rows, id: \.self) { row($0) }
+             if let summary = words.summary { Text(summary).font(face(14, bold: true)).padding(.top, 20) }
+-            if let noted = words.noted { Text(noted).font(face(13)).fixedSize(horizontal: false, vertical: true).padding(.top, 10) }
++            if let noted = words.noted { Text(noted).font(face(13)).lineLimit(1).padding(.top, 10) }
+             if words.hasGap { Text("* A period may not have been logged in this gap, so it is left out of the average.").font(face(12)).foregroundStyle(grey).padding(.top, 8) }
+             Text("Cycle is the number of days from one start to the next. Everything was entered by the user. No name on this page.")
+                 .font(face(12)).foregroundStyle(grey).padding(.top, 8)

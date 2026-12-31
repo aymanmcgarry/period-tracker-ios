@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2600" version="1.7">
+<BuildAction buildImplicitDependencies="YES"><BuildActionEntries>
+<BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="F75B9A7910F553357F48BCAC" BuildableName="Cyclamen.app" BlueprintName="Cyclamen" ReferencedContainer="container:Cyclamen.xcodeproj"/></BuildActionEntry>
+</BuildActionEntries></BuildAction>
+<TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="2E35A215B7B6D2E3AA942A92" BuildableName="CyclamenTests.xctest" BlueprintName="CyclamenTests" ReferencedContainer="container:Cyclamen.xcodeproj"/></TestableReference><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="7271AFC66FE27D921578041E" BuildableName="CyclamenUITests.xctest" BlueprintName="CyclamenUITests" ReferencedContainer="container:Cyclamen.xcodeproj"/></TestableReference></Testables></TestAction>
+<LaunchAction buildConfiguration="Debug"><BuildableProductRunnable><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="F75B9A7910F553357F48BCAC" BuildableName="Cyclamen.app" BlueprintName="Cyclamen" ReferencedContainer="container:Cyclamen.xcodeproj"/></BuildableProductRunnable>
+<StoreKitConfigurationFileReference identifier="../../TestStore/Cyclamen.storekit"/></LaunchAction>
+<ArchiveAction buildConfiguration="Release"/>
+</Scheme>
